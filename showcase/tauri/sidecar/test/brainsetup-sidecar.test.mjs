@@ -45,6 +45,8 @@ function start(home) {
     async hello() { const from = out.length; send({ type: 'ob_hello' }); return (await next((m) => m.type === 'onboard' && m.msg?.kind === 'state', 'state', from)).msg; },
     // Sends one ob_brain and resolves with the guide's answer (kind 'brain').
     async brain(m) { const from = out.length; send({ type: 'ob_brain', ...m }); return (await next((x) => x.type === 'onboard' && x.msg?.kind === 'brain', 'brain reply', from)).msg; },
+    async openPanel() { const from = out.length; send({ type: 'panel_open' }); await next((x) => x.type === 'panel' && x.msg?.kind === 'state', 'panel state', from); },
+    async panelBrain(op, form) { const from = out.length; send({ type: 'secondbrain', op, form }); return (await next((x) => x.type === 'panel' && x.msg?.kind === 'note', 'panel note', from)).msg; },
     async stop() { child.stdin.end(); child.kill(); await new Promise((r) => (child.exitCode != null ? r() : child.once('exit', r))); },
   };
 }
@@ -130,15 +132,45 @@ try {
     assert.ok(!fs.existsSync(path.join(home, 'Desktop', NAME)), 'and makes nothing');
     const bad = await s.brain({ choice: 'existing', root: os.tmpdir() });
     assert.equal(bad.ok, false, 'a folder outside the home folder is refused');
-    assert.match(bad.error, /inside your home folder/);
+    assert.equal(bad.error, 'La carpeta del segundo cerebro debe estar dentro de tu carpeta personal.');
+    assert.equal((() => { try { return s.config().secondBrain ?? null; } catch { return null; } })(), before);
     const none = await s.brain({ choice: 'existing', root: '' });
     assert.equal(none.ok, false, 'no folder chosen is refused');
+    assert.equal(none.error, 'Elige una carpeta primero.');
     const r = await s.brain({ choice: 'existing', root: notes });
     assert.equal(r.ok, true);
     const c = await saved(s, (x) => x.secondBrain?.root === notes, 'the chosen folder is saved');
     assert.equal(c.secondBrain.raw, '', 'its locations are found in it at each chat');
     assert.deepEqual(fs.readdirSync(notes), [], 'nothing is made in a chosen folder');
     await s.stop();
+  }
+
+  // Panel validation and success notes preserve the settings and report the same paths and counts.
+  {
+    const home = tmp(); homes.push(home);
+    const notes = path.join(home, 'Notes');
+    fs.mkdirSync(path.join(notes, '_raw'), { recursive: true });
+    const s = start(home);
+    try {
+      await s.hello();
+      await s.openPanel();
+      const empty = await s.panelBrain('save', {});
+      assert.equal(empty.text, 'Elige primero la carpeta raíz.');
+      assert.equal(empty.bad, true);
+      const bad = await s.panelBrain('save', { root: notes, research: os.tmpdir() });
+      assert.equal(bad.text, 'Investigación: Debe estar dentro de tu carpeta personal.');
+      assert.equal(bad.bad, true);
+      assert.equal((() => { try { return s.config().secondBrain ?? null; } catch { return null; } })(), null);
+      const savedNote = await s.panelBrain('save', { root: notes });
+      assert.equal(savedNote.text, 'Guardado. Trabajaré desde Notes a partir del próximo mensaje. Encontrado: evidencia original.');
+      assert.equal(savedNote.bad, false);
+      assert.equal((await saved(s, (x) => x.secondBrain?.root === notes, 'panel root saved')).secondBrain.root, notes);
+      const created = await s.panelBrain('create', { root: path.join(home, 'New') });
+      assert.equal(created.text, 'Creado New: 2 nuevos. Trabajaré desde ahí a partir de ahora.');
+      assert.equal(created.bad, false);
+      const kept = await s.panelBrain('create', { root: path.join(home, 'New') });
+      assert.equal(kept.text, 'Creado New: 0 nuevos, 1 conservados como estaban. Trabajaré desde ahí a partir de ahora.');
+    } finally { await s.stop(); }
   }
 
   // Running the guide again with a second brain already saved (from the menu's Setup entry, or after a re-prompt):

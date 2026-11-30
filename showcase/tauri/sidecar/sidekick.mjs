@@ -69,7 +69,7 @@ import { createMcp, createMcpTools } from './mcp.mjs';
 import { createLiveBrain } from './livebrain.mjs';
 import { guardTools } from './loopguard.mjs';
 import { deleteSkill, listSkills, readSkill, saveSkill, setExtraSkillsDir, skillIndex } from './skills.mjs';
-import { accountNames, brainLayout, brainName, checkForm, checkSecondBrain, createBrain, desktopBrainDir, KEYS as BRAIN_KEYS, layoutFound, makeDesktopBrain, migrateBrain, resolveBrain, secondBrainBlock } from './secondbrain.mjs';
+import { accountNames, brainLayout, brainName, checkForm, checkSecondBrain, createBrain, desktopBrainDir, KEYS as BRAIN_KEYS, LOCATIONS as BRAIN_LOCATIONS, layoutFound, makeDesktopBrain, migrateBrain, resolveBrain, secondBrainBlock } from './secondbrain.mjs';
 import { getJob, jobBrief, jobsText, listJobs, markRun, nextJobDue, removeJob, takeDueJobs, updateJob } from './jobs.mjs';
 import { z } from 'zod';
 
@@ -2266,14 +2266,15 @@ function onSecondBrain(m) {
   if (m.op === 'check') return reply({ op: 'check', ...checkForm(form, HOME, { create: m.mode === 'create' }) });
   if (m.op === 'save') {
     const r = checkSecondBrain(form.root, HOME);
-    if (!r.ok) return panelNote(r.why === 'empty' ? 'Choose the root folder first.' : `Root: ${r.why}`, true);
+    if (!r.ok) return panelNote(r.why === 'empty' ? 'Elige primero la carpeta raíz.' : `Raíz: ${r.why}`, true);
     const { status } = checkForm(form, HOME);
     const bad = BRAIN_KEYS.find((k) => status[k].status === 'bad');
-    if (bad) return panelNote(`${bad[0].toUpperCase()}${bad.slice(1)}: ${status[bad].why}`, true);
+    if (bad) return panelNote(`${BRAIN_LOCATIONS.find((l) => l.key === bad).label}: ${status[bad].why}`, true);
     config.secondBrain = Object.fromEntries(BRAIN_KEYS.map((k) => [k, k === 'root' ? r.dir : status[k].path]));
     saveConfig(); agentStale = true; menu();
     const found = layoutFound(brainLayout(brain()));
-    return panelNote(`Saved. I work from ${path.basename(r.dir)} from the next message on.${found.length ? ` Found: ${found.join(', ')}.` : ''}`);
+    const names = { raw: 'evidencia original', context: 'contexto', 'context (wiki)': 'contexto (wiki)', wiki: 'wiki', research: 'investigación', projects: 'proyectos', skills: 'habilidades' };
+    return panelNote(`Guardado. Trabajaré desde ${path.basename(r.dir)} a partir del próximo mensaje.${found.length ? ` Encontrado: ${found.map((name) => names[name] ?? name).join(', ')}.` : ''}`);
   }
   if (m.op === 'create') {
     const r = createBrain(form, HOME);
@@ -2281,7 +2282,7 @@ function onSecondBrain(m) {
     config.secondBrain = r.locations;
     saveConfig(); agentStale = true; menu();
     reply({ op: 'created' });
-    return panelNote(`Made ${path.basename(r.locations.root)}: ${r.made.length} new${r.kept.length ? `, ${r.kept.length} kept as they were` : ''}. I work from it from now on.`);
+    return panelNote(`Creado ${path.basename(r.locations.root)}: ${r.made.length} nuevos${r.kept.length ? `, ${r.kept.length} conservados como estaban` : ''}. Trabajaré desde ahí a partir de ahora.`);
   }
 }
 function panelState() {
@@ -2895,7 +2896,7 @@ function obBrain(m) {
   }
   if (m.choice === 'existing') {
     const r = checkSecondBrain(String(m.root ?? '').slice(0, 1000), HOME);
-    if (!r.ok) return done({ ok: false, error: r.why === 'empty' ? 'Choose a folder first.' : r.why });
+    if (!r.ok) return done({ ok: false, error: r.why === 'empty' ? 'Elige una carpeta primero.' : r.why });
     // The saved folder again (the guide preselects it on a rerun): keep the locations picked on the Second brain page.
     const had = migrateBrain(config.secondBrain), hadDir = had && checkSecondBrain(had.root, HOME);
     if (hadDir?.ok && hadDir.dir === r.dir) return done({ ok: true, choice: 'existing', root: r.dir });

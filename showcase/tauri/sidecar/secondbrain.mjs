@@ -18,13 +18,13 @@ export function checkSecondBrain(raw, home) {
   let d = String(raw ?? '').trim().replace(/^["']|["']$/g, '');
   if (!d) return { ok: false, why: 'empty' };
   if (d === '~' || d.startsWith('~/') || d.startsWith('~\\')) d = path.join(home, d.slice(1));
-  if (!path.isAbsolute(d)) return { ok: false, why: 'Give the full path of the folder, like ~/Documents/Notes.' };
+  if (!path.isAbsolute(d)) return { ok: false, why: 'Indica la ruta completa de la carpeta, por ejemplo ~/Documents/Notes.' };
   d = path.resolve(d);
   let real, h;
-  try { if (!statSync(d).isDirectory()) return { ok: false, why: "That's a file, not a folder." }; real = realpathSync(d); } catch { return { ok: false, why: "I can't find that folder on this computer." }; }
+  try { if (!statSync(d).isDirectory()) return { ok: false, why: 'Eso es un archivo, no una carpeta.' }; real = realpathSync(d); } catch { return { ok: false, why: 'No encuentro esa carpeta en este equipo.' }; }
   try { h = realpathSync(home); } catch { h = path.resolve(home); }
-  if (real === h) return { ok: false, why: 'Pick the second brain folder itself, not your whole home folder.' };
-  if (!real.startsWith(h + path.sep)) return { ok: false, why: 'The second brain folder has to be inside your home folder.' };
+  if (real === h) return { ok: false, why: 'Elige la carpeta del segundo cerebro, no toda tu carpeta personal.' };
+  if (!real.startsWith(h + path.sep)) return { ok: false, why: 'La carpeta del segundo cerebro debe estar dentro de tu carpeta personal.' };
   return { ok: true, dir: d };
 }
 
@@ -52,12 +52,12 @@ export function rulesOf(dir) {
 // Each place the setting names, with its default folder name (looked for in root in any letter case, and made by
 // "Create a new one") and the one-line role the prompt gives it.
 export const LOCATIONS = [
-  { key: 'root', label: 'Root' },
-  { key: 'raw', label: 'Raw evidence', name: '_raw', role: 'raw evidence, unedited: the proof. Read and cite it; never change it' },
-  { key: 'context', label: 'Context (wiki)', name: '_context', also: ['wiki'], role: 'memory and the wiki: summarised context, notes and decisions. Memory, not proof' },
-  { key: 'research', label: 'Research', name: '_research', role: 'research write-ups built from the context' },
-  { key: 'projects', label: 'Projects', name: 'projects', role: 'projects, each self-contained with its own rules' },
-  { key: 'agents', label: 'Agents folder', name: '.agents', role: 'agent files; its skills/ folder holds skills (how-tos), listed beside your own' },
+  { key: 'root', label: 'Raíz' },
+  { key: 'raw', label: 'Evidencia original', name: '_raw', role: 'raw evidence, unedited: the proof. Read and cite it; never change it' },
+  { key: 'context', label: 'Contexto (wiki)', name: '_context', also: ['wiki'], role: 'memory and the wiki: summarised context, notes and decisions. Memory, not proof' },
+  { key: 'research', label: 'Investigación', name: '_research', role: 'research write-ups built from the context' },
+  { key: 'projects', label: 'Proyectos', name: 'projects', role: 'projects, each self-contained with its own rules' },
+  { key: 'agents', label: 'Carpeta de agentes', name: '.agents', role: 'agent files; its skills/ folder holds skills (how-tos), listed beside your own' },
 ];
 export const KEYS = LOCATIONS.map((l) => l.key);
 export const SUBS = KEYS.slice(1);
@@ -89,11 +89,11 @@ const inside = (p, dir) => p.startsWith(dir + path.sep);
 export function checkLocation(raw, home) {
   const d = fullPath(raw, home);
   if (d === '') return { ok: false, why: 'empty' };
-  if (d == null) return { ok: false, why: 'Give the full path of the folder, like ~/Documents/Notes.' };
-  try { if (!statSync(d).isDirectory()) return { ok: false, why: "That's a file, not a folder." }; } catch {}
+  if (d == null) return { ok: false, why: 'Indica la ruta completa de la carpeta, por ejemplo ~/Documents/Notes.' };
+  try { if (!statSync(d).isDirectory()) return { ok: false, why: 'Eso es un archivo, no una carpeta.' }; } catch {}
   const real = realOf(d), h = homeOf(home);
-  if (real === h) return { ok: false, why: 'Pick a folder in it, not your whole home folder.' };
-  if (!inside(real, h)) return { ok: false, why: 'It has to be inside your home folder.' };
+  if (real === h) return { ok: false, why: 'Elige una carpeta dentro de tu carpeta personal, no toda la carpeta.' };
+  if (!inside(real, h)) return { ok: false, why: 'Debe estar dentro de tu carpeta personal.' };
   return { ok: true, dir: d };
 }
 
@@ -154,7 +154,7 @@ export function checkForm(form = {}, home, { create = false } = {}) {
     let there = false;
     try { there = statSync(c.dir).isDirectory(); } catch {}
     out[k] = { path: c.dir, status: there ? 'found' : create ? 'will create' : 'missing' };
-    if (k !== 'root' && root && !inside(c.dir, root) && c.dir !== root) out[k].warn = "Outside the root folder. That's fine while it's in your home folder.";
+    if (k !== 'root' && root && !inside(c.dir, root) && c.dir !== root) out[k].warn = 'Está fuera de la carpeta raíz. No hay problema mientras esté dentro de tu carpeta personal.';
   }
   if (!create && out.root.status === 'found' && root) { const r = checkSecondBrain(root, home); if (!r.ok) out.root = { path: root, status: 'bad', why: r.why }; }
   return { status: out, found };
@@ -211,7 +211,7 @@ export function createBrain(locations, home) {
   const l = { root: '' };
   for (const k of KEYS) {
     const typed = String(locations?.[k] ?? '').trim();
-    if (!typed) { if (k === 'root') return { ok: false, why: 'Choose where to make it and give it a name.' }; l[k] = ''; continue; }
+    if (!typed) { if (k === 'root') return { ok: false, why: 'Elige dónde crearlo y dale un nombre.' }; l[k] = ''; continue; }
     const c = checkLocation(typed, home);
     if (!c.ok) return { ok: false, why: `${LOC[k].label}: ${c.why}` };
     l[k] = c.dir;
@@ -231,7 +231,7 @@ export function createBrain(locations, home) {
       if (ownRules && f === path.join(l.root, 'AGENTS.md')) { kept.push(ownRules); continue; }
       try { writeFileSync(f, text, { flag: 'wx' }); made.push(f); } catch (e) { if (e.code === 'EEXIST') kept.push(f); else throw e; }
     }
-  } catch (e) { return { ok: false, why: `I couldn't make it: ${e.message}`, made }; }
+  } catch (e) { return { ok: false, why: `No pude crearlo: ${e.message}`, made }; }
   return { ok: true, locations: l, made, kept };
 }
 

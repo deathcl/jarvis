@@ -24,15 +24,15 @@ fs.writeFileSync(path.join(brain, '_context', 'source-map.md'), '# Sources');
 fs.writeFileSync(path.join(HOME, 'note.txt'), 'x');
 
 // ---------- the typed path ----------
-assert.equal(B.checkSecondBrain('', HOME).why, 'empty');
-assert.equal(B.checkSecondBrain('  ', HOME).why, 'empty');
+assert.deepEqual(B.checkSecondBrain('', HOME), { ok: false, why: 'empty' });
+assert.deepEqual(B.checkSecondBrain('  ', HOME), { ok: false, why: 'empty' });
 assert.deepEqual(B.checkSecondBrain('~/SecondBrain', HOME), { ok: true, dir: brain }, '~ is the home folder');
 assert.deepEqual(B.checkSecondBrain(`"${brain}/"`, HOME), { ok: true, dir: brain }, 'quotes and a trailing slash are fine');
-assert.equal(B.checkSecondBrain('SecondBrain', HOME).ok, false, 'a relative path is refused');
-assert.equal(B.checkSecondBrain('~/Nope', HOME).ok, false, 'a missing folder is refused');
-assert.match(B.checkSecondBrain('~/note.txt', HOME).why, /file, not a folder/);
-assert.match(B.checkSecondBrain('~', HOME).why, /not your whole home folder/);
-assert.match(B.checkSecondBrain(TMP, HOME).why, /inside your home folder/, 'outside home is refused');
+assert.deepEqual(B.checkSecondBrain('SecondBrain', HOME), { ok: false, why: 'Indica la ruta completa de la carpeta, por ejemplo ~/Documents/Notes.' });
+assert.deepEqual(B.checkSecondBrain('~/Nope', HOME), { ok: false, why: 'No encuentro esa carpeta en este equipo.' });
+assert.deepEqual(B.checkSecondBrain('~/note.txt', HOME), { ok: false, why: 'Eso es un archivo, no una carpeta.' });
+assert.deepEqual(B.checkSecondBrain('~', HOME), { ok: false, why: 'Elige la carpeta del segundo cerebro, no toda tu carpeta personal.' });
+assert.deepEqual(B.checkSecondBrain(TMP, HOME), { ok: false, why: 'La carpeta del segundo cerebro debe estar dentro de tu carpeta personal.' });
 if (process.platform !== 'win32') {
   fs.symlinkSync(TMP, path.join(HOME, 'out'));
   assert.equal(B.checkSecondBrain('~/out', HOME).ok, false, 'a link that leads out of home is refused');
@@ -103,7 +103,7 @@ assert.ok(B.secondBrainBlock(brain, { max: 400 }).includes('_raw/: raw evidence'
 
 // The chat's system prompt takes it last, from the folder that's set, and the file tools start there.
 const side = fs.readFileSync(fileURLToPath(new URL('../sidekick.mjs', import.meta.url)), 'utf8');
-assert.match(side, /const system = \(\) => \(config\.lite \? litePrompt\(\) : stablePrompt\(\)\) \+ secondBrainBlock\(brain\(\)\);/);
+assert.match(side, /const system = \(\) => \(config\.lite \? litePrompt\(\) : `\$\{stablePrompt\(\)\}\\n\$\{RESPONSE_LANGUAGE\}`\) \+ secondBrainBlock\(brain\(\)\);/);
 assert.match(side, /workdir: WORKDIR, fileDir: brainDir,/, 'the chat passes the folder to its file tools');
 assert.match(side, /secondBrain: null,/, 'off by default');
 
@@ -254,17 +254,17 @@ K.setExtraSkillsDir('');
 
 // ---------- every location inside the home folder ----------
 assert.deepEqual(B.checkLocation('~/Somewhere/New', HOME), { ok: true, dir: path.join(HOME, 'Somewhere', 'New') }, "needn't exist yet");
-assert.match(B.checkLocation(TMP, HOME).why, /inside your home folder/);
-assert.match(B.checkLocation(path.join(TMP, 'x'), HOME).why, /inside your home folder/, 'a new one outside home too');
-assert.match(B.checkLocation('~', HOME).why, /not your whole home folder/);
-assert.match(B.checkLocation('rel/path', HOME).why, /full path/);
-assert.match(B.checkLocation('~/note.txt', HOME).why, /file, not a folder/);
-assert.equal(B.checkLocation('', HOME).why, 'empty');
+assert.deepEqual(B.checkLocation(TMP, HOME), { ok: false, why: 'Debe estar dentro de tu carpeta personal.' });
+assert.deepEqual(B.checkLocation(path.join(TMP, 'x'), HOME), { ok: false, why: 'Debe estar dentro de tu carpeta personal.' });
+assert.deepEqual(B.checkLocation('~', HOME), { ok: false, why: 'Elige una carpeta dentro de tu carpeta personal, no toda la carpeta.' });
+assert.deepEqual(B.checkLocation('rel/path', HOME), { ok: false, why: 'Indica la ruta completa de la carpeta, por ejemplo ~/Documents/Notes.' });
+assert.deepEqual(B.checkLocation('~/note.txt', HOME), { ok: false, why: 'Eso es un archivo, no una carpeta.' });
+assert.deepEqual(B.checkLocation('', HOME), { ok: false, why: 'empty' });
 if (process.platform !== 'win32') assert.equal(B.checkLocation('~/out/new', HOME).ok, false, 'through a link that leads out of home');
 let chk = B.checkForm({ root: notes, raw: evidence, context: path.join(notes, '_context'), research: path.join(notes, 'nope'), projects: TMP, agents: '' }, HOME);
 assert.equal(chk.status.root.status, 'found');
 assert.equal(chk.status.raw.status, 'found');
-assert.match(chk.status.raw.warn, /Outside the root/, 'outside root: a warning, still allowed');
+assert.equal(chk.status.raw.warn, 'Está fuera de la carpeta raíz. No hay problema mientras esté dentro de tu carpeta personal.');
 assert.equal(chk.status.context.warn, undefined);
 assert.equal(chk.status.research.status, 'missing');
 assert.equal(chk.status.projects.status, 'bad', 'outside home: refused');
@@ -307,6 +307,7 @@ assert.equal(B.createBrain({ root: path.join(TMP, 'Out') }, HOME).ok, false, 'ou
 assert.ok(!fs.existsSync(path.join(TMP, 'Out')), 'and nothing made');
 assert.equal(B.createBrain({ root: path.join(HOME, 'X'), raw: TMP }, HOME).ok, false, 'a subfolder outside home: refused');
 assert.ok(!fs.existsSync(path.join(HOME, 'X')), 'and nothing made, not even root');
-assert.equal(B.createBrain({ root: '' }, HOME).ok, false);
+assert.deepEqual(B.createBrain({ root: '' }, HOME), { ok: false, why: 'Elige dónde crearlo y dale un nombre.' });
+assert.deepEqual(B.createBrain({ root: path.join(HOME, 'X'), raw: TMP }, HOME), { ok: false, why: 'Evidencia original: Debe estar dentro de tu carpeta personal.' });
 
 console.log('secondbrain ok');
