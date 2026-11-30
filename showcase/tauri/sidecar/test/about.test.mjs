@@ -6,36 +6,36 @@ const base = { name: 'JARVIS', looks: ['JARVIS', 'GlayOS', 'Sarah'], mac: false,
 const mac = aboutJarvis({ ...base, mac: true, snap: true, pointer: true, voice: true, hotkeys: true, wake: true });
 const win = aboutJarvis(base);
 const linux = aboutJarvis({ ...base, linux: true, voice: true, wake: true });
-assert.match(mac, /lives in the menu bar at the top of the screen/);
-assert.match(mac, /Show JARVIS, Ask JARVIS…, Ask About an Area…, Stop, Quit Jarvis/);
-assert.match(mac, /Look: JARVIS, GlayOS or Sarah/);
-assert.match(mac, /Wake word \(say "Hey Jarvis"/);
-assert.match(mac, /Voice Provider: Fish Audio, Gemini or VoiceStudio/);
-assert.match(win, /bottom right of the taskbar/);
-assert.ok(!/Ask About an Area|Wake word|Voice Control|Cursor, a little arrow/.test(win), 'features this copy lacks are left out');
-assert.match(linux, /AppIndicator extension/);
-assert.match(linux, /In-app updates are off in this build/);
-assert.match(linux, /Wake word \(say "Hey Jarvis"/, 'the wake word on Windows and Linux too (#97)');
+assert.match(mac, /aparece en la barra de menús de la parte superior de la pantalla/);
+assert.match(mac, /Mostrar a JARVIS, Preguntar a JARVIS…, Preguntar sobre un área…, Detener y Salir de Jarvis/);
+assert.match(mac, /aspecto: JARVIS, GlayOS o Sarah/);
+assert.match(mac, /Frase de activación: di “Hola Jarvis”/);
+assert.match(mac, /Proveedor de voz: Fish Audio, Gemini o VoiceStudio/);
+assert.match(win, /parte inferior derecha de la barra de tareas/);
+assert.ok(!/Preguntar sobre un área|Frase de activación|Control por voz|cursor con una flecha pequeña/.test(win), 'features this copy lacks are left out');
+assert.match(linux, /extensión AppIndicator/);
+assert.match(linux, /Las actualizaciones desde la aplicación están desactivadas/);
+assert.match(linux, /Frase de activación: di “Hola Jarvis”/, 'the wake word on Windows and Linux too (#97)');
 // The settings pages as the panel names them (Speaking, Listening, Shortcuts, General since the split; Routines is an Abilities tab).
-assert.match(mac, /Speaking \(Replies:.*Listening \(Voice Control.*Shortcuts \(.*General \(Sound Effects/);
-assert.match(linux, /Shortcuts \(the commands to bind/, 'no global keys there: the commands to bind');
-for (const t of [mac, win, linux]) assert.ok(!/Behavior \(|, Voice \(/.test(t), 'no old page names');
+assert.match(mac, /Voz \(Respuestas:[^]*Escucha \(Control por voz[^]*Atajos \([^]*General \(Efectos de sonido/);
+assert.match(linux, /Atajos \(copia los comandos/, 'no global keys there: the commands to bind');
+for (const t of [mac, win, linux]) assert.ok(!/Comportamiento \(|, Voz \(/.test(t), 'no old page names');
 // The Model page's local servers (#63, #66): Ollama, LM Studio and any other server, as the panel names them.
-assert.match(win, /Model \(.*Ollama and LM Studio, each with Connect or Disconnect.*Another server with Add server.*Its models can see images/);
+assert.match(win, /Modelo \(.*Ollama y LM Studio tienen las opciones Conectar o Desconectar.*Otro servidor permite Añadir servidor.*modelos pueden ver imágenes/);
 for (const t of [mac, win, linux]) {
-  assert.match(t, /Save Diagnostics/);
+  assert.match(t, /Guardar diagnósticos/);
   assert.match(t, /github\.com\/EricTechPro\/jarvis/);
   assert.ok(!/\$\{|undefined/.test(t), 'every part is filled in');
 }
 console.log('about tests: passed');
 // Scheduled jobs, skills and connections: one Abilities page with a tab each, and that they're made by asking.
 for (const t of [mac, win, linux]) {
-  assert.match(t, /Memory: two tabs, What I Remember[^]*and Commitments \(/);
-  assert.match(t, /Abilities: three tabs, Skills \(how-tos you learned, each with View[^]*Learn Skills on the General page[^]*Connections \([^]*and Routines \(Morning Briefing/);
-  assert.ok(!/, (Routines|Connections) \(/.test(t.slice(t.indexOf('Then the settings pages'))), 'not settings pages any more');
-  assert.match(t, /Scheduled Jobs: work a background agent does at set times, made by asking you \(schedule_job\)[^]*Run Now, Pause or Resume, and Remove/);
-  assert.match(t, /Connections \(apps and services you use through their MCP servers[^]*only added by asking you[^]*the button Connect an App/);
+  assert.match(t, /Memoria: dos pestañas, Lo que recuerdo[^]*y Compromisos \(/);
+  assert.match(t, /Capacidades: tres pestañas: Habilidades \(abre el archivo SKILL.md con Ver[^]*Conexiones \([^]*y Rutinas \(resumen matutino[^]*Aprender habilidades está desactivado en General/);
+  assert.ok(!/, (Rutinas|Conexiones) \(/.test(t.slice(t.indexOf('Páginas de configuración'))), 'not settings pages any more');
+  assert.match(t, /Tareas programadas: un agente en segundo plano trabaja a las horas indicadas\. Pide a Jarvis que las cree \(schedule_job\)[^]*ejecutar ahora, pausar o reanudar y quitar/);
+  assert.match(t, /Conexiones \(aplicaciones y servicios que usas mediante servidores MCP[^]*Conectar una aplicación o pídele a Jarvis que lo conecte/);
 }
-assert.match(mac, /kept in the Keychain\) and Routines/);
-assert.match(win, /kept in the Windows key store\) and Routines/);
+assert.match(mac, /en el Llavero\. Tareas programadas/);
+assert.match(win, /en el almacén de claves de Windows\. Tareas programadas/);
 console.log('about (jobs, skills, connections) tests: passed');
