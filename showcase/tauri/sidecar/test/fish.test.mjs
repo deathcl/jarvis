@@ -116,8 +116,14 @@ assert.deepEqual(await fishAccount('k', { fetchImpl: async () => { throw new Err
 console.log('fish voice tests: passed');
 { // The choices the panel offers: real paid models, priciest first (falling back only goes cheaper), prices set.
   const { FISH_CHOICES, FISH_MODELS, FREE_MODEL } = await import('../fish.mjs');
-  assert.deepEqual(FISH_CHOICES.map((c) => c.id), ['drama-3', 's2.1-pro']);
-  for (const c of FISH_CHOICES) { assert.ok(FISH_MODELS.includes(c.id) && c.id !== FREE_MODEL, c.id); assert.ok(c.perM > 0 && c.name, c.id); }
+  assert.deepEqual(FISH_CHOICES.map((c) => c.id), ['drama-3', 's2.1-pro', 's2.1-pro-free']);
+  for (const c of FISH_CHOICES) {
+    assert.ok(FISH_MODELS.includes(c.id), c.id);
+    assert.ok(c.name, c.id);
+    // The free tier has no price, and the paid ones are quoted.
+    if (c.id === FREE_MODEL) assert.equal(c.perM, 0);
+    else assert.ok(c.perM > 0);
+  }
   assert.ok(FISH_MODELS.indexOf('drama-3') < FISH_MODELS.indexOf('s2.1-pro'), 'priciest first');
   assert.ok(!Number.isNaN(Date.parse(FISH_CHOICES[0].promo.until)));
 }
