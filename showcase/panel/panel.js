@@ -186,14 +186,16 @@
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
   const tokens = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
   // Why pick each voice model: a line under the choice, and more in its tooltip with the cost.
-  const WHY = { 'drama-3': 'Más emoción. Más lento y más caro.', 's2.1-pro': 'Ritmo natural. Menos emoción y más económico.' };
+  const WHY = { 'drama-3': 'Más emoción. Más lento y más caro.', 's2.1-pro': 'Ritmo natural. Menos emoción y más económico.', 's2.1-pro-free': 'Sin costo. El único que se usa.' };
   const WHY_LONG = {
     'drama-3': 'El más expresivo: susurros, risas y emoción real. Habla más despacio, con pausas entre frases.',
     's2.1-pro': 'Un ritmo natural y más rápido, con emociones más sutiles.',
+    's2.1-pro-free': 'El nivel gratuito de Fish Audio: mismo ritmo que S2.1 Pro, sin costo y con más espera. Elegido, es el único modelo que se usa.',
   };
   // A spoken reply is about 200 characters (1 to 3 short sentences), so 100 replies are about 20,000. The offer's
   // last day is shown in Pacific time, as Fish states it (it ends Dec 1, 00:00 PT).
   const price = (c) => {
+    if (!c.perM) return 'Sin costo: no se cobra en tu cuenta de Fish Audio.';
     const per100 = (perM) => `$${(perM * 0.02).toFixed(2)}`;
     const promo = c.promo && Date.now() < Date.parse(c.promo.until)
       ? ` (${per100(c.promo.perM)} hasta ${new Date(Date.parse(c.promo.until) - 1).toLocaleDateString('es', { day: 'numeric', month: 'short', timeZone: 'America/Los_Angeles' })})` : '';
