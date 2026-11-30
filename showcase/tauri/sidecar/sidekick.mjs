@@ -276,7 +276,7 @@ const speech = createSpeaker({
       if (Date.now() - voiceProblemAt < 60_000) return;
       voiceProblemAt = Date.now();
       if (panelOpen) panel();
-      return say(`${what.message} Replies are text until then; I won't switch to a paid voice on my own.`, 'concerned');
+      return say(`${what.message} Las respuestas serán solo texto hasta entonces; no cambiaré a una voz de pago por mi cuenta.`, 'concerned');
     }
     if (Date.now() - voiceProblemAt < 10 * 60_000) return;
     voiceProblemAt = Date.now();
@@ -513,7 +513,7 @@ async function addServer({ label, baseUrl, key, images }) {
   if (made.error) return panelNote(made.error, true);
   const s = serverList([made.server]).at(-1);
   const r = await connectLocal(auth, s, { save: true, apiKey: key || undefined, windows: local.windows }).catch(() => ({ ok: false, models: [], all: 0 }));
-  if (!r.ok) return panelNote(/rejected/.test(r.reason ?? '') ? `${s.label} rejected that key. Check it and try again.` : `I couldn't reach ${s.baseUrl}. Check the address and that the server is running, then try again.`, true);
+  if (!r.ok) return panelNote(/rejected/.test(r.reason ?? '') ? `${s.label} rechazó esa clave. Revísala e inténtalo de nuevo.` : `No pude conectar con ${s.baseUrl}. Comprueba la dirección y que el servidor esté en marcha, e inténtalo de nuevo.`, true);
   config.localServers = [...(Array.isArray(config.localServers) ? config.localServers : []), made.server]; saveConfig();
   local.status.set(s.id, r);
   logLine('local_server', { kind: 'add', models: r.models.length, all: r.all });
@@ -525,14 +525,14 @@ async function removeServer(id) {
   if (!s) return;
   try { await auth.removeLocalEndpoint(id); } catch (e) {
     console.error('remove server', e);
-    return panelNote(`I couldn't remove ${s.label}. Try again in a moment.`, true);
+    return panelNote(`No pude quitar ${s.label}. Inténtalo de nuevo en un momento.`, true);
   }
   forgetLocal(id); local.status.delete(id);
   if (s.custom) { config.localServers = config.localServers.filter((x) => x?.id !== id); saveConfig(); }
   await refreshAuth();
   if (config.provider === 'local' && serverFor([s], config.model)) { config.provider = null; config.model = null; ensureModel(); saveConfig(); }
   agent = null; menu();
-  panelNote(`${s.label} is ${s.custom ? 'removed' : 'disconnected'}.`);
+  panelNote(`${s.label} está ${s.custom ? 'eliminado' : 'desconectado'}.`);
 }
 // Some models run on only one kind of key (Kimi K2.8 Preview on a Kimi Code plan key, MiMo UltraSpeed on API Credits).
 const canRun = (p, id) => !!signedIn.get(p) && seesImages(p, id) && getAuthStorageKeys(p, id).some((k) => k === p || storedKeys.has(k));
@@ -1715,7 +1715,7 @@ async function oauthLogin(provider, id = `l${++loginSeq}`) {
         if (!live()) return;
         openUrl(url);
         if (onboarding) tell({ phase: 'browser' });
-        else say(`Opening ${PROVIDER_LABELS[provider]} in your browser. Sign in there!`, 'happy');
+        else say(`Abro ${PROVIDER_LABELS[provider]} en tu navegador. Inicia sesión allí.`, 'happy');
       },
       onPromptCode: async (message, signal) => {
         // ChatGPT's browser comes back to this computer by itself; pasting is only for a browser on another machine.
@@ -1741,7 +1741,7 @@ async function oauthLogin(provider, id = `l${++loginSeq}`) {
     agent = null;
     if (onboarding) { tell({ phase: 'done' }); obState(); }
     else {
-      say(`Signed in to ${PROVIDER_LABELS[provider]}. Let's go!`, 'happy');
+      say(`Sesión iniciada en ${PROVIDER_LABELS[provider]}. ¡Vamos!`, 'happy');
       ui({ kind: 'agent', e: { type: 'emote', action: 'hype' } });
     }
   } catch (err) {
@@ -1774,7 +1774,7 @@ async function apiKeyLogin(id, given) {
   if (provider === 'gemini') await syncGeminiVoiceKey();
   menu();
   if (onboarding) { ob({ kind: 'login', provider: id, phase: 'done' }); obState(); }
-  else say(`Got it. ${PROVIDER_LABELS[provider]} is connected.`, 'happy');
+  else say(`Perfecto. ${PROVIDER_LABELS[provider]} está conectado.`, 'happy');
 }
 
 // Removes a provider from Jarvis: its sign-in and every kind of key it has saved (or Ollama's connection).
@@ -1800,7 +1800,7 @@ async function signOut(provider) {
   if (provider === 'gemini') await syncGeminiVoiceKey();
   if (config.provider === provider || !signedIn.get(config.provider)) { config.provider = null; config.model = null; ensureModel(); saveConfig(); }
   agent = null; menu();
-  say(`${label} is removed.`, 'happy'); panelNote(`${label} is removed.`);
+  say(`${label} se quitó.`, 'happy'); panelNote(`${label} se quitó.`);
 }
 
 function openUrl(url) {
@@ -1840,7 +1840,7 @@ async function setReplies(mode) {
   if (mode === 'text') { speech.stop(); speech.stopWarm?.(); } // no spoken replies: VoiceStudio isn't kept warm either
   menu(); if (onboarding) obState();
   if (mode === 'voice') speakLine('Voice is on. This is how I sound.');
-  else say('Text only from now on.', 'happy');
+  else say('Desde ahora solo texto.', 'happy');
 }
 
 // A line from the app itself (not the model), shown and spoken.
@@ -1861,7 +1861,7 @@ async function setTts(id) {
   menu(); if (onboarding) obState();
   if (TTS[id].local) {
     if (!(await studioReady())) return;
-    if (!VOICE_ON()) return say('VoiceStudio is ready. Turn on Voice and text to hear it.', 'happy');
+    if (!VOICE_ON()) return say('VoiceStudio está listo. Activa «Voz y texto» para escucharlo.', 'happy');
   }
   if (VOICE_ON()) speakLine('This is how I sound.');
 }
@@ -1903,7 +1903,7 @@ function setGeminiVoice(v) {
 async function removeVoiceKey(id = tts().id) {
   const t = TTS[id];
   if (!t) return;
-  try { await secrets.delete(t.secret); } catch { return say(`I couldn't remove the key${MAC ? ' from your Keychain' : LINUX ? ' from your keyring' : ''}. Try again in a moment.`, 'concerned'); }
+  try { await secrets.delete(t.secret); } catch { return say(`No pude quitar la clave${MAC ? ' del llavero' : LINUX ? ' del depósito de claves' : ''}. Inténtalo de nuevo en un momento.`, 'concerned'); }
   if (config[`${id}KeySaved`]) { config[`${id}KeySaved`] = false; saveConfig(); }
   ttsKeys[id] = false;
   const used = t === tts();
@@ -1911,7 +1911,7 @@ async function removeVoiceKey(id = tts().id) {
   else ttsKeys[id] = (await voiceKey(id).catch(() => [null, false]))[1];
   if (used && !speech.on && config.replies === 'voice') { config.replies = 'text'; saveConfig(); agentStale = true; }
   menu();
-  say(`${t.name} key removed.${ttsKeys[id] === 'shared' ? " I'll use the Gemini key from the Model page." : used ? ' Replies are text only.' : ''}`, 'happy');
+  say(`Clave de ${t.name} quitada.${ttsKeys[id] === 'shared' ? " Usaré la clave de Gemini de la página Modelo." : used ? ' Las respuestas serán solo texto.' : ''}`, 'happy');
 }
 
 // A key for Fish Audio or Gemini: checked, saved, and that service is then the one that speaks.
@@ -1923,19 +1923,19 @@ async function voiceKeyLogin({ provider = tts().id, thenVoice = false, given = n
   const say = note ? (text, mood, p) => { sayOut(text, mood); note(text, mood === 'concerned', p); } : sayOut;
   const key = (given ?? (await ask({ prompt: `Paste your ${t.name} API key`, placeholder: `${t.name} API key`, mask: true })))?.trim();
   if (!key) return note?.(`Paste your ${t.name} key first.`, true);
-  if (!/^[\x21-\x7e]{8,512}$/.test(key)) return say(`That doesn't look like a ${t.name} key. Copy it again from ${t.site}.`, 'concerned');
+  if (!/^[\x21-\x7e]{8,512}$/.test(key)) return say(`Eso no parece una clave de ${t.name}. Cópiala de nuevo desde ${t.site}.`, 'concerned');
   const was = tts().id;
   await useTts(t.id, key);
   const a = await speech.check();
   if (!a.ok) {
     await useTts(was);
-    return say(a.reason === 'key' ? `That key didn't work. Copy it again from ${t.site} and retry.` : `I couldn't reach ${t.name}. Check the connection and try again.`, 'concerned');
+    return say(a.reason === 'key' ? `Esa clave no funcionó. Cópiala de nuevo desde ${t.site} y reintenta.` : `No pude conectar con ${t.name}. Comprueba la conexión e inténtalo de nuevo.`, 'concerned');
   }
   // Gemini's account check passes for keys it then won't speak with (a region it refuses, say): try a word first.
   const tried = t.id === 'gemini' ? await speech.probe() : { ok: true };
   if (!tried.ok && tried.status >= 400 && tried.status < 500 && tried.status !== 429) {
     await useTts(was);
-    return say(`${t.name} took that key but won't speak with it: ${voiceWhy(tried.message)}.`, 'concerned');
+    return say(`${t.name} aceptó la clave pero no habla con ella: ${voiceWhy(tried.message)}.`, 'concerned');
   }
   try { await secrets.set(t.secret, key); config[`${t.id}KeySaved`] = true; } catch (e) {
     console.error('voice key save', e.message);
@@ -1949,7 +1949,7 @@ async function voiceKeyLogin({ provider = tts().id, thenVoice = false, given = n
   saveConfig(); agentStale = true;
   menu(); if (onboarding) obState();
   voiceProblemAt = 0; // a new key's first failure is said straight away
-  if (!tried.ok) return say(`${t.name} key saved, but it won't speak yet: ${voiceWhy(tried.message)}. Replies are text until it does.`, 'concerned');
+  if (!tried.ok) return say(`Clave de ${t.name} guardada, pero todavía no habla: ${voiceWhy(tried.message)}. Las respuestas serán texto hasta que lo haga.`, 'concerned');
   note?.(`${t.name} key saved. Voice is on.`);
   speakLine(speech.model.endsWith('-free') ? "Voice is on, on Fish Audio's free model since the account has no credit." : 'Voice is on. This is how I sound.');
 }
@@ -1964,7 +1964,7 @@ function onLoginStatus(m) {
     config.openAtLogin = true; saveConfig();
     if (!m.on) return send({ type: 'login_item', on: true });
   } else if (login.supported) { config.openAtLogin = login.on; saveConfig(); }
-  if (login.asked && m.approval) say('macOS wants your OK first: System Settings → General → Login Items, then switch Jarvis on.', 'concerned');
+  if (login.asked && m.approval) say('macOS necesita tu permiso: Ajustes del Sistema → General → Objetos de inicio de sesión, y activa Jarvis.', 'concerned');
   login.asked = false;
   menu(); if (onboarding) obState();
 }
@@ -1994,29 +1994,29 @@ function onUpdateStatus(m) {
   panel();
   if (m.state === 'off') {
     update.available = null; update.manual = false; update.installing = false; menu();
-    if (manual) say('Updates are off in this build.', 'happy');
+    if (manual) say('Las actualizaciones están desactivadas en esta versión.', 'happy');
   } else if (m.state === 'none') {
     update.available = null; update.manual = false;
-    if (manual) say(`You're up to date (${VERSION}).`, 'happy');
+    if (manual) say(`Tienes la última versión (${VERSION}).`, 'happy');
   } else if (m.state === 'available') {
     update.available = m.version; update.page = !!m.page; update.manual = false; menu();
     // Say it once per version; the menu item stays until it's installed.
     if (manual || update.told !== m.version) {
       update.told = m.version;
-      if (update.page) say(`Jarvis ${m.version} is out. Pick Get Jarvis ${m.version} in my ${TRAY} icon's menu for the download page.`, 'happy');
-      else say(`Jarvis ${m.version} is ready. ${LINUX ? `Open my ${TRAY} icon's menu` : `Click my ${TRAY} icon`} and pick Install and Restart. I'll be right back.`, 'happy');
+      if (update.page) say(`Ya está disponible Jarvis ${m.version}. Elige «Obtener Jarvis ${m.version}» en el menú de mi icono en ${TRAY} para abrir la página de descarga.`, 'happy');
+      else say(`Jarvis ${m.version} está listo. ${LINUX ? `Abre el menú de mi icono en ${TRAY}` : `Haz clic en mi icono en ${TRAY}`} y elige «Instalar y reiniciar». Vuelvo enseguida.`, 'happy');
     }
   } else if (m.state === 'page') {
     update.installing = false; menu();
-    say(`I opened the download page for Jarvis ${m.version}. Install it the way you installed me.`, 'happy');
+    say(`Abrí la página de descarga de Jarvis ${m.version}. Instálalo igual que me instalaste a mí.`, 'happy');
   } else if (m.state === 'downloading') {
-    say(`Downloading Jarvis ${m.version}…`, 'determined');
+    say(`Descargando Jarvis ${m.version}…`, 'determined');
   } else if (m.state === 'installed') {
     update.done = m.version; update.installing = false; panel();
-    say(`Installed ${m.version}. Restarting!`, 'happy');
+    say(`Instalado ${m.version}. ¡Reiniciando!`, 'happy');
   } else if (m.state === 'error') {
     update.installing = false; update.manual = false; menu();
-    if (shown) say(`${p.text} You can always grab it from github.com/${UPDATE_REPO}/releases.`, 'concerned');
+    if (shown) say(`${p.text} Siempre puedes descargarlo desde github.com/${UPDATE_REPO}/releases.`, 'concerned');
     else console.error('update check', String(m.error ?? 'unknown error').slice(0, 300));
   }
 }
@@ -2044,7 +2044,7 @@ function stopFocus(byPanel = false) {
   focusBlock = null; clearInterval(focusTimer); focusTimer = null;
   logLine('focus', { stop: Math.round((Date.now() - b.startedAt) / 60_000), drifts: b.drifts });
   agentStale = true; menu();
-  if (byPanel) say('Focus block ended. Nice work.', 'happy');
+  if (byPanel) say('Bloque de concentración terminado. Buen trabajo.', 'happy');
   return `Focus block ended after ${Math.round((Date.now() - b.startedAt) / 60_000)} minutes, with ${b.drifts} drift${b.drifts === 1 ? '' : 's'}.`;
 }
 async function focusTick() {
@@ -2169,7 +2169,7 @@ const askShell = () => new Promise((resolve) => {
 async function saveDiagnostics() {
   if (diagnosing) return;
   diagnosing = true; menu();
-  say('Putting together a diagnostics file…', 'determined');
+  say('Preparando un archivo de diagnóstico…', 'determined');
   try {
     // The app's own logs (log_stdio in main.rs): beside the activity logs, or in ~/.gg until old data has moved.
     const gg = existsSync(path.join(LOG_DIR, 'sidekick.log')) ? LOG_DIR : path.join(HOME, '.gg');
@@ -2207,8 +2207,8 @@ async function saveDiagnostics() {
     logLine('diagnostics', { bytes: (await fs.stat(file)).size });
     reveal(file);
     const where = path.basename(path.dirname(file)) || 'your home folder';
-    say(`Saved ${path.basename(file)} in ${where}. Attach it to an issue at github.com/EricTechPro/jarvis/issues, or send it to whoever is helping you.`, 'happy');
-    panelNote(`Saved ${path.basename(file)} in ${where}.`);
+    say(`Guardé ${path.basename(file)} en ${where}. Adjúntalo a un issue en github.com/EricTechPro/jarvis/issues o envíalo a quien te esté ayudando.`, 'happy');
+    panelNote(`Guardé ${path.basename(file)} en ${where}.`);
   } catch (e) {
     console.error('diagnostics', e);
     const p = problem('diagnostics', e);
@@ -2333,7 +2333,7 @@ function panelState() {
     jobs: listJobs().map(jobRow),
     connections: mcp.status(),
     skills: listSkills().map((k) => ({ slug: k.slug, name: k.name, description: k.description, readonly: !!k.readonly })), learnSkills: config.learnSkills !== false,
-    commitments: openCommitments().map((c) => ({ id: c.id, text: c.text, due: c.due ?? null, when: c.due ? `${fmtWhen(c.due)}${c.repeat ? ` · repeats ${repeatLabel(c.repeat)}` : ''}` : '', overdue: !!(c.due && c.due < Date.now()), repeat: c.repeat ?? null })),
+    commitments: openCommitments().map((c) => ({ id: c.id, text: c.text, due: c.due ?? null, when: c.due ? `${fmtWhen(c.due)}${c.repeat ? ` · se repite ${repeatLabel(c.repeat)}` : ''}` : '', overdue: !!(c.due && c.due < Date.now()), repeat: c.repeat ?? null })),
     look: config.look ?? DEFAULT_LOOK, looks: LOOKS.map(([id, label]) => [id, label]), name: lookName(),
     size: sizeNow(), sizes: SIZES,
     voiceMode: voiceModeOf(config), replies: VOICE_ON() ? 'voice' : 'text', tts: tts().id, fishKey: hasVoiceKey('fish'), geminiKey: hasVoiceKey('gemini'),
@@ -2390,7 +2390,7 @@ async function getVoiceModel() {
     voiceModel.status = 'ready';
     logLine('voice_model', { phase: 'ready' });
     voiceConfig();
-    if (!onboarding && config.voice) say(`My voice is ready. ${talkHow()} to talk to me.`, 'happy');
+    if (!onboarding && config.voice) say(`Mi voz ya está lista. ${talkHow()} para hablarme.`, 'happy');
   } catch (e) {
     voiceModel.status = 'error';
     // Short: it's one line in the setup guide's row.
@@ -2401,8 +2401,8 @@ async function getVoiceModel() {
   modelUpdate(true);
 }
 const startVoiceDownload = () => {
-  if (voiceModel.status === 'downloading') return say(`Still downloading my voice: ${Math.floor((voiceModel.done / voiceModel.total) * 100)}% done.`, 'happy');
-  say(`Downloading my voice (${sizeLabel()}, just this once). I'll tell you when it's ready.`, 'happy');
+  if (voiceModel.status === 'downloading') return say(`Sigo descargando mi voz: ${Math.floor((voiceModel.done / voiceModel.total) * 100)} % completado.`, 'happy');
+  say(`Descargando mi voz (${sizeLabel()}, solo esta vez). Te aviso cuando esté lista.`, 'happy');
   getVoiceModel();
 };
 const PRIVACY = { microphone: 'Privacy_Microphone', speech: 'Privacy_SpeechRecognition' };
@@ -2431,11 +2431,11 @@ function onVoice(m) {
     if (m.code === 'nothing_heard' && snap) { snap.waitingVoice = false; return; }
     if (m.code === 'model_missing') startVoiceDownload();
     else if (m.code === 'permission' && !MAC) {
-      say('Windows is blocking the microphone. In the Privacy settings I just opened, turn on microphone access and "Let desktop apps access your microphone".', 'concerned');
+      say('Windows está bloqueando el micrófono. En la configuración de privacidad que acabo de abrir, activa el acceso al micrófono y «Permitir que las aplicaciones de escritorio accedan al micrófono».', 'concerned');
       openUrl('ms-settings:privacy-microphone');
     } else if (m.code === 'permission') {
       const what = m.what === 'speech' ? 'speech recognition' : 'the microphone';
-      say(`I need access to ${what} to hear you. Turn on Jarvis in the Privacy settings I just opened.`, 'concerned');
+      say(`Necesito acceso a ${what} para escucharte. Activa Jarvis en la configuración de privacidad que acabo de abrir.`, 'concerned');
       openUrl(`x-apple.systempreferences:com.apple.preference.security?${PRIVACY[m.what] ?? 'Privacy'}`);
     } else if (m.code === 'no_input') {
       if (m.reason === 'blocked' && process.platform === 'win32') openUrl('ms-settings:privacy-microphone');
@@ -2443,9 +2443,9 @@ function onVoice(m) {
       if (m.reason === 'failed' && m.message) problem('hearing', `no_input failed: ${m.message}`);
       say(micTrouble(process.platform, m.reason), 'concerned');
     }
-    else if (m.code === 'nothing_heard') say(m.spoke ? "I heard you but couldn't make out the words. Try again a little closer to the mic?" : `I didn't hear anything. ${talkHowLong()}.`, 'concerned');
+    else if (m.code === 'nothing_heard') say(m.spoke ? "Te escuché, pero no entendí las palabras. ¿Pruebas un poco más cerca del micrófono?" : `No escuché nada. ${talkHowLong()}.`, 'concerned');
     else if (m.code === 'dictation_off') {
-      say('This version of macOS needs Dictation on for me to hear you. Turn it on in the Keyboard settings I just opened.', 'concerned');
+      say('Esta versión de macOS necesita el Dictado activado para que pueda escucharte. Actívalo en los ajustes de Teclado que acabo de abrir.', 'concerned');
       openUrl('x-apple.systempreferences:com.apple.Keyboard-Settings.extension');
     } else say(problem('hearing', `${String(m.code ?? 'error')}: ${String(m.message ?? '')}`).text, 'concerned');
   }
@@ -2459,7 +2459,7 @@ async function onCli(action) {
   if (action === 'list') return showList({ seconds: 20, toggle: true });
   if (action === 'ask') return onMenu('ask');
   if (action !== 'talk' || !VOICE_OK) return;
-  if (!config.voice) return say(`Voice is off. Switch it on on the Listening page in ${PANEL}.`, 'happy');
+  if (!config.voice) return say(`La voz está desactivada. Actívala en la página «Escucha» de ${PANEL}.`, 'happy');
   if (!voiceReady()) return startVoiceDownload();
   send({ type: 'talk_toggle' });
 }
@@ -2515,7 +2515,7 @@ async function onMenu(id, via) {
   else if (id === 'new') {
     endIntro();
     freshSession('new'); menu();
-    say('Fresh start. What are we doing?', 'happy');
+    say('Empezamos de cero. ¿Qué hacemos?', 'happy');
   } else if (id.startsWith('forget:')) { await forgetFact(id.slice(7)); menu(); }
   else if (id === 'panel') send({ type: 'panel_show' });
   else if (id === 'quit') send({ type: 'quit' });
@@ -2528,7 +2528,7 @@ async function onMenu(id, via) {
     const done = id.startsWith('done:');
     updateCommitment(id.slice(5), { status: done ? 'done' : 'dropped' }).then((c) => {
       menu(); showList({ flash: c?.id, seconds: 4 });
-      if (c && done) ui({ kind: 'agent', e: { type: 'emote', action: 'hype' } }), say(c.advanced ? `Done: ${c.text}. See you again ${shortWhen(c.due)}!` : `Done: ${c.text}. That's what I'm talking about!`, 'happy');
+      if (c && done) ui({ kind: 'agent', e: { type: 'emote', action: 'hype' } }), say(c.advanced ? `Hecho: ${c.text}. ¡Nos vemos ${shortWhen(c.due)}!` : `Hecho: ${c.text}. ¡Eso es lo que me gusta!`, 'happy');
       scheduleReminders();
     });
   }
@@ -2572,7 +2572,7 @@ async function onMenu(id, via) {
     const spec = id.slice(9), h = parseSpec(spec);
     if (!h || !runnableSpec(h.provider, h.model)) return;
     config.heavy = Object.fromEntries(JOB_KINDS.map((j) => [j.kind, spec])); routeBack(); saveConfig(); menu();
-    say(`Heavy jobs will use ${getModel(h.model)?.name ?? h.model}.`, 'happy');
+    say(`Las tareas pesadas usarán ${getModel(h.model)?.name ?? h.model}.`, 'happy');
   }
   else if (id.startsWith('model:')) {
     routeBack(); // the default is being changed: any heavy job's model steps aside
@@ -2581,8 +2581,8 @@ async function onMenu(id, via) {
     config.provider = p; config.model = rest.join(':'); config.lastModels = { ...config.lastModels, [p]: config.model }; agent = null; saveConfig(); menu();
     // A small local model can't do most of what the full Jarvis asks of it: Lite mode is suggested (#73).
     const small = p === 'local' && !config.lite && isSmallModel(config.model);
-    say(`Switched to ${getModel(config.model)?.name ?? config.model}.${small ? ' It looks like a small model, so Lite mode may suit it better: switch it on on the Model page.' : ''}`, small ? 'concerned' : 'happy');
-    if (small) panelNote('A small model like this works best with Lite mode on (just below).');
+    say(`Cambié a ${getModel(config.model)?.name ?? config.model}.${small ? ' Parece un modelo pequeño, así que el modo Lite puede convenirle: actívalo en la página Modelo.' : ''}`, small ? 'concerned' : 'happy');
+    if (small) panelNote('Un modelo pequeño como este funciona mejor con el modo Lite activado (justo abajo).');
     if (p === 'local') measureLocal(config.model).catch(() => {});
   } else if (id.startsWith('write:') && HOTKEYS_OK) keysFromPanel({ write: id === 'write:off' ? 'off' : id.slice(6).split('+') }); // #65
   else if (id.startsWith('talk:') && HOTKEYS_OK) keysFromPanel({ talk: id.slice(5).split('+') });
@@ -2618,8 +2618,8 @@ async function onMenu(id, via) {
     const [, what, jid] = id.split(':');
     const j = getJob(jid);
     if (!j) return;
-    if (what === 'run') await runJob(j, { now: true }).then(() => panelNote(`Started “${j.title}”.`), (e) => panelNote(`Couldn't start it: ${e.message}`, true));
-    else if (what === 'remove') { await removeJob(jid); panelNote(`Removed “${j.title}”.`); }
+    if (what === 'run') await runJob(j, { now: true }).then(() => panelNote(`Iniciada «${j.title}».`), (e) => panelNote(`No pude iniciarla: ${e.message}`, true));
+    else if (what === 'remove') { await removeJob(jid); panelNote(`Eliminada «${j.title}».`); }
     else await updateJob(jid, { paused: what === 'pause' });
     scheduleJobs(); menu();
   }
@@ -2629,18 +2629,18 @@ async function onMenu(id, via) {
     const k = readSkill(slug);
     if (!k) return;
     if (what === 'view') { if (process.platform === 'win32') winOpen(k.path); else execFile(MAC ? 'open' : 'xdg-open', [k.path], () => {}); }
-    else if (k.readonly) panelNote(`“${k.name}” is from your second brain folder; change it there.`, true);
-    else { await deleteSkill(slug); panelNote(`Removed the skill “${k.name}”.`); menu(); }
+    else if (k.readonly) panelNote(`«${k.name}» viene de la carpeta de tu segundo cerebro; cámbiala allí.`, true);
+    else { await deleteSkill(slug); panelNote(`Se quitó la habilidad «${k.name}».`); menu(); }
   }
   // Connections, from their page. Adding one is only by asking (add_connection); Remove is asked first in the panel.
   else if (/^mcp:(on|off|login|remove):[a-z0-9][a-z0-9_-]{0,31}$/i.test(id)) {
     const [, what, name] = id.split(':');
     if (!mcp.has(name)) return;
-    const done = what === 'remove' ? mcp.remove(name).then(() => panelNote(`Removed ${name}.`))
-      : what === 'login' ? (say(`Opening ${name}'s sign-in in your browser.`, 'happy'), mcp.login(name, (u) => openUrl(u)).then(() => say(`${name} is connected.`, 'happy')))
+    const done = what === 'remove' ? mcp.remove(name).then(() => panelNote(`Se quitó ${name}.`))
+      : what === 'login' ? (say(`Abro el inicio de sesión de ${name} en tu navegador.`, 'happy'), mcp.login(name, (u) => openUrl(u)).then(() => say(`${name} está conectado.`, 'happy')))
         : mcp.setEnabled(name, what === 'on');
     panel();
-    await done.catch((e) => { logLine('mcp_panel', { what, error: String(e?.message ?? e).slice(0, 160) }); if (what === 'login') say(`${name}'s sign-in didn't finish: ${e.message}`, 'concerned'); else panelNote(`${name}: ${e.message}`, true); });
+    await done.catch((e) => { logLine('mcp_panel', { what, error: String(e?.message ?? e).slice(0, 160) }); if (what === 'login') say(`El inicio de sesión de ${name} no terminó: ${e.message}`, 'concerned'); else panelNote(`${name}: ${e.message}`, true); });
     menu();
   }
   else if (id === 'askconnect') await typeToAsk({ value: 'Connect my ' });
@@ -2653,45 +2653,45 @@ async function onMenu(id, via) {
     if (typed == null) return;
     const list = parseDistractions(typed);
     config.distractions = list.length ? list : null; saveConfig(); menu();
-    say(list.length ? `Got it: ${list.length} thing${list.length === 1 ? '' : 's'} I'll keep you away from.` : 'Back to my usual list.', 'happy');
+    say(list.length ? `Entendido: ${list.length} cosa${list.length === 1 ? '' : 's'} de las que te mantendré alejado.` : 'Vuelvo a mi lista habitual.', 'happy');
   }
   else if (id === 'syncsetup') {
     const hint = suggestFolders()[0] ?? '';
     const typed = await ask({ prompt: `Sync memory with your other computer: the path of a folder both computers sync (iCloud Drive, OneDrive, Dropbox, Google Drive)${hint ? `. Found: ${hint}` : ''}`, placeholder: hint || 'Folder path' });
     if (typed == null) return;
     const r = checkFolder(typed.trim() || hint);
-    if (!r.ok) { say(r.why === 'empty' ? 'I need a folder path for that.' : r.why, 'concerned'); return; }
+    if (!r.ok) { say(r.why === 'empty' ? 'Necesito una ruta de carpeta para eso.' : r.why, 'concerned'); return; }
     // A passphrase, the same on every computer: the folder only ever holds encrypted copies (sync.mjs).
     const pass = await ask({ prompt: `A passphrase for this sync folder (at least ${MIN_PASSPHRASE} characters). Use the same one on your other computer: everything in the folder is encrypted with it.`, placeholder: 'Sync passphrase', mask: true });
     if (pass == null) return;
     const prep = await prepareFolder(r.dir, pass).catch((e) => ({ error: `I couldn't write to that folder (${String(e?.code ?? e?.message ?? e).slice(0, 40)}).` }));
     if (prep.error) { say(prep.error, 'concerned'); return; }
     try { await secrets.set(SYNC_KEY, prep.key.toString('base64')); config.syncKeySaved = true; } catch {
-      say(`I couldn't save the sync key${MAC ? ' in your Keychain' : LINUX ? ' in your keyring' : ''}, so I won't sync. Try again in a moment.`, 'concerned'); return;
+      say(`No pude guardar la clave de sincronización${MAC ? ' en tu llavero' : LINUX ? ' en tu depósito de claves' : ''}, así que no sincronizaré. Inténtalo de nuevo en un momento.`, 'concerned'); return;
     }
     syncKey = prep.key;
     if (!config.syncDevice) config.syncDevice = newDevice();
     config.syncDir = r.dir; saveConfig(); syncInfo = { at: null, error: null }; menu();
     await syncPass().catch(() => {});
-    say(syncInfo.error ? `I couldn't sync there: ${syncInfo.error}` : 'Syncing. Set up the same folder on your other computer and your reminders and memory follow you.', syncInfo.error ? 'concerned' : 'happy');
+    say(syncInfo.error ? `No pude sincronizar allí: ${syncInfo.error}` : 'Sincronizando. Configura la misma carpeta en tu otro equipo y tus recordatorios y memoria te acompañarán.', syncInfo.error ? 'concerned' : 'happy');
   }
   // The second brain (its own page): Clear stops using it; choosing, saving and making one come as 'secondbrain' messages.
   else if (id === 'secondbrainclear') { config.secondBrain = null; saveConfig(); agentStale = true; menu(); }
   else if (id === 'syncallow') { syncAllowOnce = true; await syncPass().catch(() => {}); }
-  else if (id === 'syncstop') { config.syncDir = ''; syncKey = null; syncAllowOnce = false; if (config.syncKeySaved) { await secrets.delete(SYNC_KEY).catch(() => {}); config.syncKeySaved = false; } saveConfig(); syncInfo = { at: null, error: null }; menu(); say('Stopped syncing. Everything stays on this computer, and the folder copy is left as it was.', 'happy'); }
+  else if (id === 'syncstop') { config.syncDir = ''; syncKey = null; syncAllowOnce = false; if (config.syncKeySaved) { await secrets.delete(SYNC_KEY).catch(() => {}); config.syncKeySaved = false; } saveConfig(); syncInfo = { at: null, error: null }; menu(); say('Sincronización detenida. Todo queda en este equipo y la copia de la carpeta se deja como estaba.', 'happy'); }
   else if (id === 'gamemode' && HANDS_OK) { config.gameSidebar = config.gameSidebar === false; saveConfig(); menu(); gameModeTick().catch(() => {}); }
   else if (id === 'sound') { config.sound = !config.sound; saveConfig(); ui({ kind: 'sound', on: config.sound }); voiceConfig(); menu(); }
   else if (id === 'lite') {
     config.lite = !config.lite; saveConfig(); agentStale = true; menu();
-    say(config.lite ? 'Lite mode on. I\'ll stick to talking, your list, opening things and web search.' : 'Lite mode off. Everything\'s back on.', 'happy');
+    say(config.lite ? 'Modo Lite activado. Me limitaré a hablar, tu lista, abrir cosas y buscar en la web.' : 'Modo Lite desactivado. Todo vuelve a estar activo.', 'happy');
   }
   else if (id === 'notch_off' || id === 'notch_drop' || (id === 'notch_spread' && notchScreen)) { config.notch = id.slice(6); saveConfig(); notchUi(); voiceConfig(); menu(); }
   else if (id === 'actions') {
     config.allowActions = !config.allowActions; agents.setAllow(config.allowActions); saveConfig(); menu(); // live section picks this up
-    say(config.allowActions ? 'File edits and commands are on. I promise to be careful.' : 'File edits and commands are off. Hands to myself!', config.allowActions ? 'determined' : 'happy');
+    say(config.allowActions ? 'La edición de archivos y los comandos están activados. Prometo tener cuidado.' : 'La edición de archivos y los comandos están desactivados. ¡Manos quietas!', config.allowActions ? 'determined' : 'happy');
   } else if (id === 'skipallow') {
     config.skipAllow = !config.skipAllow; saveConfig(); menu();
-    say(config.skipAllow ? "I'll go ahead without asking Allow first. Turn it off any time on the General page." : "I'll ask before risky steps again.", config.skipAllow ? 'determined' : 'happy');
+    say(config.skipAllow ? "Seguiré sin pedir permiso primero. Puedes desactivarlo cuando quieras en la página General." : "Volveré a preguntar antes de los pasos arriesgados.", config.skipAllow ? 'determined' : 'happy');
   } else if (id === 'update') checkUpdates(true);
   else if (id === 'install_update') installUpdate();
   else if (id === 'login') setLogin(!login.on);
@@ -2714,13 +2714,13 @@ async function onMenu(id, via) {
     const r = cleanWakeName(typed);
     if (!r.ok) { say(r.why, 'concerned'); return; }
     config.wakeName = r.name; saveConfig(); agentStale = true; voiceConfig(); menu();
-    say(config.wakeWord ? `Got it. Say "Hey ${wakeName(config)}" and I'm listening.` : `Saved. Turn on the wake word, then say "Hey ${wakeName(config)}".`, 'happy');
+    say(config.wakeWord ? `Perfecto. Di «Hola ${wakeName(config)}» y te escucho.` : `Guardado. Activa la palabra de activación y di «Hola ${wakeName(config)}».`, 'happy');
   }
   else if (id === 'voicedl') startVoiceDownload();
   else if (id === 'voice') {
     config.voice = !config.voice; saveConfig(); voiceConfig(); menu();
     if (config.voice && !voiceReady()) return startVoiceDownload();
-    say(config.voice ? `Voice is on. ${talkHow()} to talk to me.` : `Voice is off. You can still ask me from my ${TRAY} icon.`, 'happy');
+    say(config.voice ? `La voz está activada. ${talkHow()} para hablarme.` : `La voz está desactivada. Todavía puedes preguntarme desde mi icono en ${TRAY}.`, 'happy');
   }
 }
 
@@ -2964,8 +2964,8 @@ async function onGuide(m) {
   } else if (m.type === 'keybind_error') {
     // The OS refused the new show/hide shortcut (another app owns it): put the old one back.
     if (keysBefore && ['summon', 'snap', 'list'].includes(m.which)) saveKeys({ ...keys(), [m.which]: keysBefore[m.which] });
-    ob({ kind: 'keys', keys: keys(), error: 'Another app already uses that shortcut. Try a different one.' });
-    panelNote('Another app already uses that shortcut. Try a different one.', true);
+    ob({ kind: 'keys', keys: keys(), error: 'Otra aplicación ya usa ese atajo. Prueba uno distinto.' });
+    panelNote('Otra aplicación ya usa ese atajo. Prueba uno distinto.', true);
   } else if (m.type === 'ob_done') {
     config.onboarded = true; config.onboardStep = 0; config.setupVersion = SETUP_VERSION; saveConfig();
   }
@@ -2990,7 +2990,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   } else if ((m.type === 'panel_fishkey' || m.type === 'panel_geminikey') && typeof m.key === 'string') voiceKeyLogin({ provider: m.type === 'panel_geminikey' ? 'gemini' : 'fish', given: m.key.slice(0, 1000), note: panelNote }).catch((e) => console.error('voice key', e));
   else if (m.type === 'answer') { pending.get(m.id)?.(m.text ?? null); pending.delete(m.id); }
   else if (m.type === 'ui_ready') {
-    retired.then((notes) => { if (notes.length) { retired = Promise.resolve([]); say(`${notes.join(' ')} Do it on the Model page in ${PANEL}.`, 'concerned'); } });
+    retired.then((notes) => { if (notes.length) { retired = Promise.resolve([]); say(`${notes.join(' ')} Hazlo en la página Modelo de ${PANEL}.`, 'concerned'); } });
     ui({ kind: 'sound', on: config.sound });
     notchUi();
     ui({ kind: 'size', size: sizeNow() });
@@ -3036,7 +3036,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   else if (m.type === 'ink_closed') ink.closed(m.part);
   else if (m.type === 'card_image') {
     // Save as image on a card: into Downloads (the overlay may have copied it to the clipboard too).
-    saveCardImage(m).then((file) => { logLine('card_image', { copied: !!m.copied }); say(`Saved it to ${path.basename(path.dirname(file))} as “${path.basename(file)}”${m.copied ? ', and copied it' : ''}.`, 'happy'); })
+    saveCardImage(m).then((file) => { logLine('card_image', { copied: !!m.copied }); say(`Lo guardé en ${path.basename(path.dirname(file))} como “${path.basename(file)}”${m.copied ? ', y lo copié' : ''}.`, 'happy'); })
       .catch((e) => { logLine('card_image', { error: String(e?.code ?? e?.message ?? e).slice(0, 60) }); say("I couldn't save that card as an image.", 'concerned'); });
   }
   else if (m.type === 'ink_pinned') { ink.pinned(String(m.part), m.on === true); logLine('ink_pinned', { on: m.on === true }); } // a card kept on screen until its × (ink.js)
@@ -3148,9 +3148,9 @@ async function runJob(j, { now = false } = {}) {
 // A row on the Abilities page's Routines tab: when it runs next, how often, and how its last run went.
 function jobRow(j) {
   const a = j.lastAgentId ? agents.get(j.lastAgentId) : null;
-  const last = !j.lastRunAt ? '' : j.lastError ? `Didn't run: ${j.lastError}` : a?.state === 'working' || a?.state === 'waiting' ? 'Running now'
-    : a?.result?.outcome ? `Last: ${a.result.outcome}` : a?.state === 'failed' ? `Last run failed${a.reason ? `: ${a.reason}` : ''}` : `Last ran ${fmtWhen(j.lastRunAt)}`;
-  return { id: j.id, title: j.title, paused: !!j.paused, next: j.paused ? 'Paused' : j.due != null ? fmtWhen(j.due) : 'No next run', repeat: j.repeat ? repeatLabel(j.repeat) : '', last, bad: !!j.lastError || a?.state === 'failed' };
+  const last = !j.lastRunAt ? '' : j.lastError ? `No se ejecutó: ${j.lastError}` : a?.state === 'working' || a?.state === 'waiting' ? 'Ejecutándose ahora'
+    : a?.result?.outcome ? `Último: ${a.result.outcome}` : a?.state === 'failed' ? `La última ejecución falló${a.reason ? `: ${a.reason}` : ''}` : `Última ejecución ${fmtWhen(j.lastRunAt)}`;
+  return { id: j.id, title: j.title, paused: !!j.paused, next: j.paused ? 'En pausa' : j.due != null ? fmtWhen(j.due) : 'Sin próxima ejecución', repeat: j.repeat ? repeatLabel(j.repeat) : '', last, bad: !!j.lastError || a?.state === 'failed' };
 }
 async function jobTick() {
   if (onboarding) return;

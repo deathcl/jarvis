@@ -28,14 +28,14 @@ export function studioUrl(env = process.env) {
 
 // What the user reads when it isn't working, by reason.
 export const STUDIO_MESSAGES = {
-  offline: 'Run VoiceStudio first.',
-  starting: 'VoiceStudio is still starting up. Give it a moment, then press Check again.',
-  other: "Something else is answering on VoiceStudio's port, not VoiceStudio.",
-  engine: "VoiceStudio's voice engine isn't ready",
-  voice: "That VoiceStudio voice isn't there anymore. Pick another one on the Speaking page.",
-  error: 'VoiceStudio ran into a problem',
-  timeout: 'VoiceStudio took too long to answer.',
-  closed: 'VoiceStudio closed the connection.',
+  offline: 'Abre VoiceStudio primero.',
+  starting: 'VoiceStudio todavía se está iniciando. Espera un momento y vuelve a pulsar Comprobar.',
+  other: 'Otro programa está respondiendo en el puerto de VoiceStudio; no es VoiceStudio.',
+  engine: 'El motor de voz de VoiceStudio no está listo',
+  voice: 'Esa voz de VoiceStudio ya no está. Elige otra en la página «Habla».',
+  error: 'VoiceStudio tuvo un problema',
+  timeout: 'VoiceStudio tardó demasiado en responder.',
+  closed: 'VoiceStudio cerró la conexión.',
 };
 
 /**
@@ -54,7 +54,7 @@ export async function studioStatus({ fetchImpl = fetch, base = studioUrl(), time
 
   let engines;
   try { engines = await (await fetchImpl(`${base}/engines/tts`, { signal: AbortSignal.timeout(timeout) })).json(); }
-  catch { return { ok: false, reason: 'error', message: `${STUDIO_MESSAGES.error}: it didn't say which engine it uses.` }; }
+  catch { return { ok: false, reason: 'error', message: `${STUDIO_MESSAGES.error}: no indicó qué motor usa.` }; }
   const row = (engines?.backends ?? []).find((b) => b.id === engines?.active);
   // Its built-in engine is called "VoiceStudio (k2-fsa/OmniVoice, …)": name the model then, not the app again.
   let engineName = row?.display_name ? String(row.display_name).replace(/\s*\(.*\)\s*$/, '') : engines?.active ?? null;

@@ -160,7 +160,7 @@ try {
     const from = s.out.length;
     s.send({ type: 'ob_geminikey', key: BAD });
     const said = await s.next((m) => m.type === 'onboard' && m.msg?.kind === 'fish' && m.msg.ok === false, 'CP-12: bad voice key refused', from);
-    assert.match(said.msg.error, /doesn't look like a Gemini key/, 'CP-12: a malformed key gets a fix-it message');
+    assert.match(said.msg.error, /no parece una clave de Gemini/, 'CP-12: a malformed key gets a fix-it message');
     await settle();
     const secretsFile = path.join(data, 'Jarvis', 'Data', 'test-secrets.json');
     assert.ok(!fs.existsSync(secretsFile) || !fs.readFileSync(secretsFile, 'utf8').includes(BAD), 'CP-12: a refused key is not stored');
