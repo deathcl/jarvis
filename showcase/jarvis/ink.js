@@ -2098,7 +2098,7 @@
   const REM_W = 340, REM_PART = 'reminders', HEADF = `800 16px ${DOTO}`;
   const REM = { data: { today: [], later: [] }, known: false, m: null, until: 0, timer: 0, shown: new Map(), ticked: new Map(), rings: new Map(), checks: new Map(), strikes: new Map(), flash: null, flashAt: 0 };
   const remOpen = () => !!REM.m && REM.m.alive && !REM.m.leaving;
-  const remWhen = (i) => (i.done ? 'done' : i.overdue ? `late ${i.when}` : i.when || '');
+  const remWhen = (i) => (i.done ? 'hecho' : i.overdue ? `tarde ${i.when}` : i.when || '');
   const cached = (map, key, make) => (map.has(key) ? map.get(key) : (map.set(key, make()), map.get(key)));
   const shift = (pts, x, y) => pts.map(([px, py]) => [px + x, py + y]);
   // Rows in card coordinates (from the card's top left), cut to the screen's height with "+N more".
@@ -2109,16 +2109,16 @@
     let yy = 26 + 8;
     const head = (label, n, gap) => { if (gap) yy += 8; rows.push({ head: label, n, gap, y: yy, h: 26 }); yy += 26; };
     const item = (i) => { const lines = wrapRows(i.text, tw, BODY, 3), h = lines.length * 19 + 10; rows.push({ i, lines, when: remWhen(i), y: yy, h }); yy += h; };
-    head('Today', today.filter((i) => !i.done).length);
-    if (today.length) today.forEach(item); else { rows.push({ note: later.length ? 'Nothing due today' : 'Nothing on your list yet', y: yy, h: 26 }); yy += 26; }
-    if (later.length) { head('Later', later.length, true); later.forEach(item); }
+    head('Hoy', today.filter((i) => !i.done).length);
+    if (today.length) today.forEach(item); else { rows.push({ note: later.length ? 'Nada para hoy' : 'Aún no hay nada en tu lista', y: yy, h: 26 }); yy += 26; }
+    if (later.length) { head('Después', later.length, true); later.forEach(item); }
     const max = maxCardH();
     let hidden = 0;
     if (yy + 10 > max) {
       while (rows.length > 1 && rows[rows.length - 1].y + rows[rows.length - 1].h + 26 + 10 > max) { const r = rows.pop(); if (r.i) hidden++; }
       while (rows.length > 1 && rows[rows.length - 1].head) rows.pop();
       yy = rows[rows.length - 1].y + rows[rows.length - 1].h;
-      if (hidden) { rows.push({ more: `+${hidden} more`, y: yy, h: 26 }); yy += 26; }
+      if (hidden) { rows.push({ more: `+${hidden} más`, y: yy, h: 26 }); yy += 26; }
     }
     // Ink in screen points, made once per item so its outline doesn't change from frame to frame.
     for (const r of rows) {

@@ -53,7 +53,7 @@ import { JOB_KINDS, findModelByName, findModelMention, hybridOn, isChitchat, job
 import { becauseOf, createLimits, firstFree, isQuota, limitFrom, untilWords } from './limits.mjs';
 import { SLOTS, isSetting, resolveEffort } from './effort.mjs';
 import { pickNotch } from './notch.mjs';
-import { DEFAULT_VOICE, FISH_CHOICES } from './fish.mjs';
+import { cleanVoiceId, DEFAULT_VOICE, FISH_CHOICES } from './fish.mjs';
 import { GEMINI_CHOICES, GEMINI_DEFAULT_VOICE, GEMINI_LOOK_VOICES, GEMINI_MODEL, GEMINI_VOICES } from './gemini.mjs';
 import { createSecrets, retryLoad, runInput } from './secrets.mjs';
 import { showTrayIcon } from './wintray.mjs';
@@ -149,6 +149,7 @@ const DEFAULTS = {
   studioSpeak: 'short', // how much VoiceStudio says out loud: 'short', 'medium' or 'full' (it renders slower than real time)
   studioVoices: {}, // look → its VoiceStudio voice (a saved profile id; none: the selected engine's default voice)
   fishModel: FISH_CHOICES[0].id, // Drama 3 (most expressive) or S2.1 Pro (natural pace, cheaper)
+  fishVoice: '', // a Fish Audio voice the user picked on fish.audio (its id), for every look; '' = each look's own voice
   geminiVoices: {}, // look → the Gemini voice it speaks in, where picked in the setup guide or the panel (else GEMINI_LOOK_VOICES)
   geminiModel: GEMINI_MODEL, // Flash Lite (quick, cheaper) or Flash (studio quality)
 };
@@ -163,8 +164,9 @@ const HOTKEYS_OK = hasHotkeys(process.platform, SESSION);
 const SIZES = [['default', 'Default'], ['small', 'Small'], ...(POINTER_OK ? [['cursor', 'Cursor']] : [])];
 const sizeNow = () => (SIZES.some(([s]) => s === config.size) ? config.size : 'default');
 // What the sidekick looks like: JARVIS (a globe of light with a HUD reticle at cursor size, the default) or one of
-// the characters, each with its own Fish Audio voice. The voice comes from the look; a saved fishVoice is no longer
-// read. (With Gemini as the voice, it's the one Gemini voice the user picked, whatever the look.)
+// the characters, each with its own Fish Audio voice. The voice comes from the look, unless the user picked a voice of
+// their own on fish.audio (config.fishVoice, from the panel's Voice page): that one speaks for every look, which is
+// how a Spanish voice gets in. (With Gemini as the voice, it's the one Gemini voice the user picked, whatever the look.)
 // Gone looks: the old blob ('classic', which JARVIS replaced) and the anime girl. A saved one becomes JARVIS.
 const LOOKS = [
   ['jarvis', 'JARVIS', 'e13fa398a7f445a685316a3de6089ce7'],
@@ -174,7 +176,7 @@ const LOOKS = [
   ['adrian', 'Adrian', 'bf322df2096a46f18c579d0baa36f41d'],
   ['rita', 'Rita X', '84aadb575ed74e9aa44ba7ab8619d1a1'],
 ];
-const lookVoice = () => (LOOKS.find(([id]) => id === config.look) ?? LOOKS[0])[2];
+const lookVoice = () => cleanVoiceId(config.fishVoice) ?? (LOOKS.find(([id]) => id === config.look) ?? LOOKS[0])[2];
 // The look's voice with Gemini and with VoiceStudio: the user's pick for it, else its own default.
 const geminiVoice = () => config.geminiVoices?.[config.look] ?? GEMINI_LOOK_VOICES[config.look] ?? GEMINI_DEFAULT_VOICE;
 const studioVoice = () => config.studioVoices?.[config.look] ?? null;
@@ -373,7 +375,7 @@ function applyKeys(m) {
   for (const which of ['summon', 'snap', 'list']) {
     if (m[which] === undefined) continue;
     if (!validSummon(m[which])) return 'Use at least one of Control, Option or Command, plus a key.';
-    if (['summon', 'snap', 'list'].some((o) => o !== which && m[which] === next[o])) return 'That shortcut is already used for something else here.';
+    if (['summon', 'snap', 'list'].some((o) => o !== which && m[which] === next[o])) return 'Ese atajo ya se usa para otra cosa aquí.';
     next[which] = m[which];
   }
   keysBefore = now;
@@ -1151,7 +1153,7 @@ async function onListCard(part, m) {
   if (op === 'edit' && i < 0) return;
   listAsking = true;
   let typed;
-  try { typed = await ask(op === 'add' ? { prompt: `Add to “${l.title.slice(0, 40)}”`, placeholder: 'A new item' } : { prompt: `Edit the item in “${l.title.slice(0, 40)}”`, placeholder: 'The item', value: l.items[i] }); }
+  try { typed = await ask(op === 'add' ? { prompt: `Añadir a “${l.title.slice(0, 40)}”`, placeholder: 'Un elemento nuevo' } : { prompt: `Editar el elemento en “${l.title.slice(0, 40)}”`, placeholder: 'El elemento', value: l.items[i] }); }
   finally { listAsking = false; }
   const items = typed == null ? null : ink.listCard(part, { op, i, text: String(typed).slice(0, 120) });
   if (!items) return;
@@ -1721,7 +1723,7 @@ async function oauthLogin(provider, id = `l${++loginSeq}`) {
         // ChatGPT's browser comes back to this computer by itself; pasting is only for a browser on another machine.
         // Refusing here leaves gg-core waiting on the browser alone, and this error is what shows if that fails.
         if (provider === 'openai') throw new Error("ChatGPT sign-in didn't come back from the browser. Try again.");
-        const text = await ask({ prompt: 'Paste the code from the browser here.', placeholder: 'code#state' }, signal ? AbortSignal.any([signal, run.controller.signal]) : run.controller.signal);
+        const text = await ask({ prompt: 'Pega aquí el código del navegador.', placeholder: 'código#estado' }, signal ? AbortSignal.any([signal, run.controller.signal]) : run.controller.signal);
         if (signal?.aborted) return '';
         if (text == null) throw new Error('Sign-in cancelled.');
         return text;
@@ -1764,7 +1766,7 @@ async function apiKeyLogin(id, given) {
   if (!meta?.methods?.includes('apikey')) return;
   const variant = meta.apiKeyVariants?.find((v) => v.key === id) ?? (id === provider ? meta.apiKeyVariants?.[0] : null);
   if (variant === null) return;
-  const key = given ?? (await ask({ prompt: `Paste your ${PROVIDER_LABELS[provider] ?? provider} API key`, placeholder: 'API key', mask: true }));
+  const key = given ?? (await ask({ prompt: `Pega tu clave de API de ${PROVIDER_LABELS[provider] ?? provider}`, placeholder: 'Clave de API', mask: true }));
   if (!key?.trim()) return;
   const baseUrl = variant?.baseUrl ?? meta.apiKeyBaseUrl;
   await auth.setCredentials(variant?.key ?? provider, { accessToken: key.trim(), refreshToken: '', expiresAt: Date.now() + 100 * 365 * 864e5, ...(baseUrl ? { baseUrl } : {}) });
@@ -1839,7 +1841,7 @@ async function setReplies(mode) {
   agentStale = true; // the spoken and written styles are different prompts
   if (mode === 'text') { speech.stop(); speech.stopWarm?.(); } // no spoken replies: VoiceStudio isn't kept warm either
   menu(); if (onboarding) obState();
-  if (mode === 'voice') speakLine('Voice is on. This is how I sound.');
+  if (mode === 'voice') speakLine('La voz está activada. Así sueno.');
   else say('Desde ahora solo texto.', 'happy');
 }
 
@@ -1863,7 +1865,7 @@ async function setTts(id) {
     if (!(await studioReady())) return;
     if (!VOICE_ON()) return say('VoiceStudio está listo. Activa «Voz y texto» para escucharlo.', 'happy');
   }
-  if (VOICE_ON()) speakLine('This is how I sound.');
+  if (VOICE_ON()) speakLine('Así sueno.');
 }
 
 // VoiceStudio checked now; when it isn't ready, the reason is said (and shown where it was asked from).
@@ -1875,6 +1877,16 @@ async function studioReady() {
   return false;
 }
 // 'default': the engine's own voice. Otherwise a saved VoiceStudio voice id; once the list is known, only those.
+// The Fish Audio voice the user picked (a voice id, or '' to go back to each look's own). Anything else is ignored, and
+// the saved voice stays as it was.
+function setFishVoice(value) {
+  const id = cleanVoiceId(value) ?? '';
+  if (id === (cleanVoiceId(config.fishVoice) ?? '')) return;
+  config.fishVoice = id; saveConfig();
+  if (tts().id === 'fish') { speech.setVoice(lookVoice()); speech.prewarm?.().catch(() => {}); }
+  menu(); if (onboarding) obState();
+  if (tts().id === 'fish' && VOICE_ON()) speakLine(id ? 'Esta es mi nueva voz.' : 'Esta es mi voz de siempre.');
+}
 function setStudioVoice(id) {
   const known = speech.local?.voices;
   if (id === 'default') id = null;
@@ -1883,7 +1895,7 @@ function setStudioVoice(id) {
   config.studioVoices = { ...config.studioVoices, [config.look]: id }; saveConfig(); // this look's
   speech.setLocalVoice(id);
   menu(); if (onboarding) obState();
-  if (tts().local && VOICE_ON()) speakLine('This is my new voice.');
+  if (tts().local && VOICE_ON()) speakLine('Esta es mi nueva voz.');
 }
 // VoiceStudio for the Voice page and the guide: checked yet, ready or why not, its engine, and the voices saved there.
 const studioState = () => {
@@ -1897,7 +1909,7 @@ function setGeminiVoice(v) {
   config.geminiVoices = { ...config.geminiVoices, [config.look]: v }; saveConfig(); // this look's
   if (tts().id === 'gemini') speech.setVoice(v);
   menu(); if (onboarding) obState();
-  if (tts().id === 'gemini' && VOICE_ON()) speakLine('This is how I sound.');
+  if (tts().id === 'gemini' && VOICE_ON()) speakLine('Así sueno.');
 }
 
 async function removeVoiceKey(id = tts().id) {
@@ -1921,7 +1933,7 @@ async function voiceKeyLogin({ provider = tts().id, thenVoice = false, given = n
   const t = TTS[provider];
   if (!t) return;
   const say = note ? (text, mood, p) => { sayOut(text, mood); note(text, mood === 'concerned', p); } : sayOut;
-  const key = (given ?? (await ask({ prompt: `Paste your ${t.name} API key`, placeholder: `${t.name} API key`, mask: true })))?.trim();
+  const key = (given ?? (await ask({ prompt: `Pega tu clave de API de ${t.name}`, placeholder: `Clave de API de ${t.name}`, mask: true })))?.trim();
   if (!key) return note?.(`Paste your ${t.name} key first.`, true);
   if (!/^[\x21-\x7e]{8,512}$/.test(key)) return say(`Eso no parece una clave de ${t.name}. Cópiala de nuevo desde ${t.site}.`, 'concerned');
   const was = tts().id;
@@ -1951,7 +1963,7 @@ async function voiceKeyLogin({ provider = tts().id, thenVoice = false, given = n
   voiceProblemAt = 0; // a new key's first failure is said straight away
   if (!tried.ok) return say(`Clave de ${t.name} guardada, pero todavía no habla: ${voiceWhy(tried.message)}. Las respuestas serán texto hasta que lo haga.`, 'concerned');
   note?.(`${t.name} key saved. Voice is on.`);
-  speakLine(speech.model.endsWith('-free') ? "Voice is on, on Fish Audio's free model since the account has no credit." : 'Voice is on. This is how I sound.');
+  speakLine(speech.model.endsWith('-free') ? 'La voz está activada, con el modelo gratuito de Fish Audio porque la cuenta no tiene crédito.' : 'La voz está activada. Así sueno.');
 }
 
 // ---------- updates ----------
@@ -2133,7 +2145,7 @@ if (HANDS_OK) setInterval(() => gameModeTick().catch(() => {}), WIN ? 3000 : 30_
 // flash: the item that just changed, so the overlay can animate it.
 const shortWhen = (ms, now = Date.now()) => {
   const d = new Date(ms), t = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-  if (ms < now && now - ms < 864e5 && new Date(now).toDateString() !== d.toDateString()) return `yday ${t}`;
+  if (ms < now && now - ms < 864e5 && new Date(now).toDateString() !== d.toDateString()) return `ayer ${t}`;
   if (d.toDateString() === new Date(now).toDateString()) return t;
   if (ms - now < 6 * 864e5 && ms > now) return `${d.toLocaleDateString(undefined, { weekday: 'short' })} ${t}`;
   return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
@@ -2292,7 +2304,7 @@ function panelState() {
     version: VERSION, whatsNewFrom: config.whatsNewFrom ?? null, os: MAC ? 'mac' : process.platform === 'win32' ? 'win' : LINUX ? 'linux' : 'other', snap: SNAP_OK,
     // Wayland: shortcuts are commands bound in the desktop's settings (bind), and there's no Cursor size.
     wayland: WAYLAND, bind: HOTKEYS_OK ? null : BIND,
-    status: busy ? { state: 'busy', text: doing ?? 'Thinking' } : loggingIn ? { state: 'busy', text: loginStatus || `Signing in to ${PROVIDER_LABELS[loggingIn]}` } : current ? { state: 'ready', text: 'Ready' } : { state: 'off', text: 'Not signed in' },
+    status: busy ? { state: 'busy', text: doing ?? 'Pensando' } : loggingIn ? { state: 'busy', text: loginStatus || `Iniciando sesión en ${PROVIDER_LABELS[loggingIn]}` } : current ? { state: 'ready', text: 'Listo' } : { state: 'off', text: 'Sin sesión iniciada' },
     busy, canNew: !busy && !!session?.messages.length,
     // The type-to-ask shortcut, for the Ask button's tooltip (none on Wayland).
     askKeys: HOTKEYS_OK ? writeSymbols() || null : null,
@@ -2338,6 +2350,7 @@ function panelState() {
     size: sizeNow(), sizes: SIZES,
     voiceMode: voiceModeOf(config), replies: VOICE_ON() ? 'voice' : 'text', tts: tts().id, fishKey: hasVoiceKey('fish'), geminiKey: hasVoiceKey('gemini'),
     fishModel: config.fishModel, fishModels: FISH_CHOICES, fishFree: tts().id === 'fish' && speech.on && speech.model.endsWith('-free'),
+    fishVoice: cleanVoiceId(config.fishVoice) ?? '',
     geminiVoice: geminiVoice(), geminiVoices: GEMINI_VOICES, geminiShared: ttsKeys.gemini === 'shared',
     geminiModel: config.geminiModel, geminiModels: GEMINI_CHOICES,
     studio: tts().local ? studioState() : null,
@@ -2489,7 +2502,7 @@ async function typeToAsk({ interrupt = false, value = '' } = {}) {
   if (VOICE_ON()) speech.prewarm(); // the reply may be spoken: its socket opens while they type
   frontSoon = { at: Date.now(), p: whereNow() }; // and the front window, as for talking
   const ctl = barAsk = new AbortController();
-  const text = await ask({ placeholder: 'Ask me anything…', bar: true, ...(value ? { value } : {}) }, ctl.signal);
+  const text = await ask({ placeholder: 'Pregúntame lo que quieras…', bar: true, ...(value ? { value } : {}) }, ctl.signal);
   if (barAsk === ctl) barAsk = null;
   if (text?.trim()) enqueue(text.trim(), { interrupt });
 }
@@ -2609,6 +2622,7 @@ async function onMenu(id, via) {
   else if (id.startsWith('tts:')) setTts(id.slice(4));
   else if (id.startsWith('geminivoice:')) setGeminiVoice(id.slice(12));
   else if (id.startsWith('studiovoice:')) setStudioVoice(id.slice(12));
+  else if (id.startsWith('fishvoice:')) setFishVoice(id.slice(10));
   else if (id === 'voicestudio_check') { await speech.checkLocal(); menu(); if (onboarding) obState(); }
   else if (id.startsWith('geminimodel:') && GEMINI_CHOICES.some((c) => c.id === id.slice(12))) {
     config.geminiModel = id.slice(12); saveConfig(); if (tts().id === 'gemini') speech.setModel(config.geminiModel); menu();
@@ -2643,13 +2657,13 @@ async function onMenu(id, via) {
     await done.catch((e) => { logLine('mcp_panel', { what, error: String(e?.message ?? e).slice(0, 160) }); if (what === 'login') say(`El inicio de sesión de ${name} no terminó: ${e.message}`, 'concerned'); else panelNote(`${name}: ${e.message}`, true); });
     menu();
   }
-  else if (id === 'askconnect') await typeToAsk({ value: 'Connect my ' });
+  else if (id === 'askconnect') await typeToAsk({ value: 'Conecta mi ' });
   else if (id === 'learnskills') { config.learnSkills = config.learnSkills === false; saveConfig(); if (!config.learnSkills) dropLearn(); menu(); }
   else if (id === 'morningbrief') { config.morningBrief = !config.morningBrief; saveConfig(); menu(); }
   else if (id === 'brieftodoist' && HANDS_OK) { config.briefTodoist = !config.briefTodoist; saveConfig(); menu(); }
   else if (id === 'focusstop') stopFocus(true);
   else if (id === 'distractions' && HANDS_OK) {
-    const typed = await ask({ prompt: 'What distracts you? Sites or apps, separated by commas (empty for my usual list).', placeholder: distractionList().join(', ') });
+    const typed = await ask({ prompt: '¿Qué te distrae? Sitios o aplicaciones, separados por comas (vacío para mi lista habitual).', placeholder: distractionList().join(', ') });
     if (typed == null) return;
     const list = parseDistractions(typed);
     config.distractions = list.length ? list : null; saveConfig(); menu();
@@ -2657,14 +2671,14 @@ async function onMenu(id, via) {
   }
   else if (id === 'syncsetup') {
     const hint = suggestFolders()[0] ?? '';
-    const typed = await ask({ prompt: `Sync memory with your other computer: the path of a folder both computers sync (iCloud Drive, OneDrive, Dropbox, Google Drive)${hint ? `. Found: ${hint}` : ''}`, placeholder: hint || 'Folder path' });
+    const typed = await ask({ prompt: `Sincroniza la memoria con tu otro equipo: la ruta de una carpeta que ambos sincronicen (iCloud Drive, OneDrive, Dropbox, Google Drive)${hint ? `. Encontrada: ${hint}` : ''}`, placeholder: hint || 'Ruta de la carpeta' });
     if (typed == null) return;
     const r = checkFolder(typed.trim() || hint);
     if (!r.ok) { say(r.why === 'empty' ? 'Necesito una ruta de carpeta para eso.' : r.why, 'concerned'); return; }
     // A passphrase, the same on every computer: the folder only ever holds encrypted copies (sync.mjs).
-    const pass = await ask({ prompt: `A passphrase for this sync folder (at least ${MIN_PASSPHRASE} characters). Use the same one on your other computer: everything in the folder is encrypted with it.`, placeholder: 'Sync passphrase', mask: true });
+    const pass = await ask({ prompt: `Una frase de contraseña para esta carpeta de sincronización (al menos ${MIN_PASSPHRASE} caracteres). Usa la misma en tu otro equipo: todo lo de la carpeta va cifrado con ella.`, placeholder: 'Frase de contraseña de sincronización', mask: true });
     if (pass == null) return;
-    const prep = await prepareFolder(r.dir, pass).catch((e) => ({ error: `I couldn't write to that folder (${String(e?.code ?? e?.message ?? e).slice(0, 40)}).` }));
+    const prep = await prepareFolder(r.dir, pass).catch((e) => ({ error: `No pude escribir en esa carpeta (${String(e?.code ?? e?.message ?? e).slice(0, 40)}).` }));
     if (prep.error) { say(prep.error, 'concerned'); return; }
     try { await secrets.set(SYNC_KEY, prep.key.toString('base64')); config.syncKeySaved = true; } catch {
       say(`No pude guardar la clave de sincronización${MAC ? ' en tu llavero' : LINUX ? ' en tu depósito de claves' : ''}, así que no sincronizaré. Inténtalo de nuevo en un momento.`, 'concerned'); return;
@@ -2709,7 +2723,7 @@ async function onMenu(id, via) {
   else if (id === 'snoozelisten') { config.snoozeListen = !config.snoozeListen; saveConfig(); menu(); }
   else if (id === 'wakeword' && WAKE_OK) { config.wakeWord = !config.wakeWord; saveConfig(); agentStale = true; voiceConfig(); menu(); }
   else if (id === 'wakename' && WAKE_OK) {
-    const typed = await ask({ prompt: `Wake word: what should come after "Hey"? (now ${wakeName(config)}; leave empty for Jarvis)`, placeholder: 'Jarvis' });
+    const typed = await ask({ prompt: `Palabra de activación: ¿qué va después de “Hola”? (ahora ${wakeName(config)}; vacío para Jarvis)`, placeholder: 'Jarvis' });
     if (typed == null) return;
     const r = cleanWakeName(typed);
     if (!r.ok) { say(r.why, 'concerned'); return; }
