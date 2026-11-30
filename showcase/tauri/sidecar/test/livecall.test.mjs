@@ -53,7 +53,7 @@ const setup = ({ tools = [], key = 'k', answer = null, newTurn, now } = {}) => {
   await until(() => t.calls.length === 1);
   assert.equal(call.open, true);
   assert.deepEqual(sends.filter((m) => m.type === 'live_capture'), [{ type: 'live_capture', on: true }]);
-  assert.ok(uis.some((m) => m.kind === 'live' && m.state === 'listening' && /Live/.test(m.hint) && /hang up/.test(m.hint)));
+  assert.ok(uis.some((m) => m.kind === 'live' && m.state === 'listening' && /En vivo/.test(m.hint) && /hang up/.test(m.hint)));
   call.pcm('AQACAA==');
   assert.deepEqual(t.calls[0].sent.at(-1), { realtime: { audio: { data: 'AQACAA==', mimeType: 'audio/pcm;rate=16000' } } });
   await call.toggle();
@@ -174,16 +174,16 @@ const setup = ({ tools = [], key = 'k', answer = null, newTurn, now } = {}) => {
   assert.equal(call.open, false);
   assert.equal(asks.length, 1);
   assert.equal(asks[0].placeholder, liveErrorText('key'));
-  assert.match(asks[0].placeholder, /Gemini key/);
-  assert.deepEqual(asks[0].choices, ['Switch to Classic', 'Not now']);
+  assert.match(asks[0].placeholder, /clave de Gemini/);
+  assert.deepEqual(asks[0].choices, ['Cambiar a Clásico', 'Ahora no']);
   assert.deepEqual(sends.filter((m) => m.type === 'live_capture').at(-1), { type: 'live_capture', on: false });
   assert.equal(uis.filter((m) => m.kind === 'live').at(-1).state, 'closed');
 }
 
 { // The mic card names the cause: a refused permission points to the Privacy settings, any other mic trouble stays general.
-  assert.match(liveErrorText('mic_permission'), /Privacy settings/);
-  assert.match(liveErrorText('mic_permission'), /Classic/);
-  assert.doesNotMatch(liveErrorText('mic'), /Privacy/);
+  assert.match(liveErrorText('mic_permission'), /ajustes de privacidad/i);
+  assert.match(liveErrorText('mic_permission'), /Clásico/);
+  assert.doesNotMatch(liveErrorText('mic'), /privacidad/i);
 }
 
 { // "Not now" leaves the mode alone; no key at all gives the key card too.

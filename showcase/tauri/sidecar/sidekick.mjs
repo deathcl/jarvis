@@ -1438,7 +1438,7 @@ const liveCall = createLiveCall({
   },
   ui, send, ask, anim: (name) => anim(name),
   toClassic: () => switchVoiceMode('classic'),
-  hangUpHint: () => (HOTKEYS_OK ? `tap ${talkWords()} or Esc to hang up` : ''),
+  hangUpHint: () => (HOTKEYS_OK ? `pulsa ${talkWords()} o Esc para colgar` : ''),
   newTurn: startRequest,
   log: logLine,
   inkStarted: (id, seg) => ink.started(id, seg),
@@ -2222,19 +2222,19 @@ async function saveDiagnostics() {
 // The right-click menu: the basics. Everything else (memory, model, settings, updates) is in the panel.
 function menu() {
   const current = getModel(config.model);
-  const status = busy ? `${lookName()} is working…` : loggingIn ? `Signing in to ${PROVIDER_LABELS[loggingIn]}…` : current ? `${current.name} · ${PROVIDER_LABELS[config.provider] ?? config.provider}` : 'Not signed in';
+  const status = busy ? `${lookName()} está trabajando…` : loggingIn ? `Iniciando sesión en ${PROVIDER_LABELS[loggingIn]}…` : current ? `${current.name} · ${PROVIDER_LABELS[config.provider] ?? config.provider}` : 'Sin iniciar sesión';
   const items = [
     { id: 'status', label: status, enabled: false },
     { sep: true },
-    { id: 'panel', label: 'Open Panel…' },
-    { id: 'show', label: `Show ${lookName()}`, ...(HOTKEYS_OK ? { accel: keys().summon } : {}) },
-    { id: 'ask', label: `Ask ${lookName()}…`, enabled: !busy },
-    ...(SNAP_OK ? [{ id: 'snap', label: 'Ask About an Area…', accel: keys().snap }] : []),
-    { id: 'stop', label: 'Stop', enabled: busy },
-    { id: 'diagnostics', label: 'Save Diagnostics…', enabled: !diagnosing },
-    ...(update.available ? [{ sep: true }, { id: 'install_update', label: update.page ? `Get Jarvis ${update.available}…` : update.installing ? `Installing ${update.available}…` : `Install Update ${update.available} and Restart`, enabled: !update.installing }] : []),
+    { id: 'panel', label: 'Abrir el panel…' },
+    { id: 'show', label: `Mostrar a ${lookName()}`, ...(HOTKEYS_OK ? { accel: keys().summon } : {}) },
+    { id: 'ask', label: `Preguntar a ${lookName()}…`, enabled: !busy },
+    ...(SNAP_OK ? [{ id: 'snap', label: 'Preguntar sobre un área…', accel: keys().snap }] : []),
+    { id: 'stop', label: 'Detener', enabled: busy },
+    { id: 'diagnostics', label: 'Guardar diagnósticos…', enabled: !diagnosing },
+    ...(update.available ? [{ sep: true }, { id: 'install_update', label: update.page ? `Obtener Jarvis ${update.available}…` : update.installing ? `Instalando ${update.available}…` : `Instalar ${update.available} y reiniciar`, enabled: !update.installing }] : []),
     { sep: true },
-    { id: 'quit', label: 'Quit Jarvis' },
+    { id: 'quit', label: 'Salir de Jarvis' },
   ];
   send({ type: 'menu', items });
   panel();
@@ -2395,7 +2395,7 @@ async function getVoiceModel() {
     // Short: it's one line in the setup guide's row.
     voiceModel.error = e.code === 'disk' ? `Not enough disk space (needs ${sizeLabel()}).` : e.code === 'checksum' ? 'Download was damaged. Try again.' : 'Download failed. Check your internet.';
     logLine('voice_model', { phase: 'error', code: e.code, message: String(e.message ?? e).slice(0, 200) });
-    if (!onboarding) say(`I couldn't download my voice. ${voiceModel.error}`, 'concerned');
+    if (!onboarding) say(`No se pudo descargar el modelo de voz. ${voiceModel.error}`, 'concerned');
   }
   modelUpdate(true);
 }
