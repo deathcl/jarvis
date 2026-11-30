@@ -30,6 +30,11 @@
     "macOS": {
       "minimumSystemVersion": "13.5"
     },
+    "windows": {
+      "nsis": {
+        "languages": ["Spanish"]
+      }
+    },
     "createUpdaterArtifacts": false,
     "externalBin": [
       "binaries/jarvis-node"
