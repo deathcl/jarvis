@@ -51,11 +51,15 @@ assert.deepEqual(plain('Dear [Landlord Name], hello.'), { text: 'Dear [Landlord 
 assert.deepEqual(plain('[warm]'), { text: '', style: 'warm' });
 
 // The request: the documented shape, and no style note when there's no cue.
-assert.deepEqual(speechRequest('Hi.', { voice: 'Kore', style: 'warm' }), {
+// The request: the documented shape, and no style note when there's no cue. The system instruction keeps the
+// voice in the text's language with a neutral Spanish accent: without it the model reads Spanish with an English accent.
+const { system_instruction: si, ...spoken } = speechRequest('Hi.', { voice: 'Kore', style: 'warm' });
+assert.deepEqual(spoken, {
   model: GEMINI_MODEL,
   input: [{ type: 'user_input', content: [{ type: 'text', text: 'Hi.', annotations: [{ type: 'speech_metadata', style: 'warm' }] }] }],
   response_format: { type: 'audio' }, generation_config: { speech_config: [{ voice: 'Kore' }] }, stream: true,
 });
+assert.match(si.parts[0].text, /Spanish/i, 'the speech request tells the model to use a Spanish accent');
 assert.equal('annotations' in speechRequest('Hi.').input[0].content[0], false);
 
 { // Each sentence is its own request, started at once; audio comes out in the order said, whatever arrives first.

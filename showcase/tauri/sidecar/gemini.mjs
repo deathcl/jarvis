@@ -59,8 +59,12 @@ export function plain(text) {
   return { text: s, style };
 }
 
+// The model picks its accent from context; without this it reads Spanish with an English accent (heard on the real app).
+export const GEMINI_SPEECH_INSTRUCTION = 'You are the voice of Jarvis, a desktop assistant. Read the text aloud exactly as written, in the language it is written in. When the text is Spanish, speak it with a natural, neutral Spanish accent (Spain, es-ES), never with an English accent. Do not add words.';
+
 export const speechRequest = (text, { voice = GEMINI_DEFAULT_VOICE, model = GEMINI_MODEL, style = null } = {}) => ({
   model,
+  system_instruction: { parts: [{ text: GEMINI_SPEECH_INSTRUCTION }] },
   input: [{ type: 'user_input', content: [{ type: 'text', text, ...(style ? { annotations: [{ type: 'speech_metadata', style }] } : {}) }] }],
   response_format: { type: 'audio' },
   generation_config: { speech_config: [{ voice }] },
