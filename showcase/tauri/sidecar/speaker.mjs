@@ -39,12 +39,19 @@ export function trimSilence(pcm, rate) {
   return Buffer.from(s.slice(Math.max(0, a - pad), Math.min(s.length, b + 1 + pad)).buffer);
 }
 
-// One or two words each, so a beat never sounds canned; any of them must fit before a search, a page, the screen or a drawing.
+// Keep the original list for the existing bundled PCM and its generator, not for new replies.
 export const BEATS = [
   'One sec.', 'On it.', 'Hang on.', 'Hold on.', 'Got it.', 'Okay.', 'Sure.', 'Right.', 'Alright.', 'Gotcha.',
   'Checking.', "Let's see.", 'Sure thing.', 'Coming up.', 'Sec.', 'One moment.', 'Bear with.', 'Hmm, okay.', 'Got you.', 'Right, sec.',
   'Sure, sec.', 'Okay, sec.', 'Roger.', 'Yep.', 'Yep, sec.', 'Two secs.', 'Hold tight.', 'Mm-hmm.', 'Will do.', 'Righto.',
   'Moment.', 'Okay, checking.', 'Sure, checking.', 'Okie-dokie.',
+];
+// Spanish takes use the existing provider-voice cache; old English clips never match these phrases.
+const SPANISH_BEATS = [
+  'Un momento.', 'Enseguida.', 'Lo miro.', 'De acuerdo.', 'Entendido.', 'Claro.', 'A ver.', 'Ya reviso.',
+  'Un segundo.', 'Ahora mismo.', 'Ya compruebo.', 'Sí, claro.', 'Veamos.', 'Lo reviso.', 'Sí, enseguida.',
+  'Voy viendo.', 'Vamos allá.', 'Lo veo.', 'Ahora voy.', 'Dame tiempo.', 'Voy revisando.', 'Ahora reviso.',
+  'Lo compruebo.', 'Ya voy.', 'En eso.', 'Aquí vamos.', 'Sí, voy.', 'Sí, reviso.', 'Lo verifico.', 'Voy allá.',
 ];
 const RECENT = 8; // a beat isn't picked again until this many others have played
 const PREWARM_MS = 20_000; // a socket opened ahead of a reply that nothing takes is closed after this
@@ -76,13 +83,13 @@ export function bundledBeats(dir = path.join(path.dirname(fileURLToPath(import.m
 // What the overlay says when a reply's voice fails (onProblem's argument): the service's own reason when there is one.
 export const voiceWhy = (message) => String(message ?? '').replace(/^(Gemini|Fish Audio):\s*/, '').replace(/[.\s]+$/, '');
 export function voiceProblemText(what, name) {
-  if (what === 'key') return `My ${name} key isn't working, so replies are text for now.`;
+  if (what === 'key') return `La clave de ${name} no funciona. Por ahora, responderé por escrito.`;
   const why = typeof what === 'string' ? voiceWhy(what) : '';
-  return why ? `My voice isn't working right now: ${why}. Replies are text for now.` : "My voice isn't working right now, so replies are text for now.";
+  return why ? `La voz no está disponible: ${why}. Por ahora, responderé por escrito.` : 'La voz no está disponible. Por ahora, responderé por escrito.';
 }
 
 // beatStore: { read(name), write(name, data) }, where beats made here are kept between runs (none: made again each run).
-export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, FishVoiceImpl = FishVoice, account = fishAccount, providers = {}, beatPhrases = BEATS, bundled = bundledBeats(), beatStore = null, LocalVoiceImpl = StudioVoice, localStatus = studioStatus, prewarmMs = PREWARM_MS,
+export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, FishVoiceImpl = FishVoice, account = fishAccount, providers = {}, beatPhrases = SPANISH_BEATS, bundled = bundledBeats(), beatStore = null, LocalVoiceImpl = StudioVoice, localStatus = studioStatus, prewarmMs = PREWARM_MS,
   keepWarmMs = KEEP_WARM_MS, keepWarmIdleMs = KEEP_WARM_IDLE_MS, studioQuietMs = STUDIO_QUIET_MS, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h) }) {
   const all = { ...PROVIDERS, fish: { ...PROVIDERS.fish, Voice: FishVoiceImpl, account }, ...providers };
   let P = all.fish; // the service in use
@@ -97,7 +104,7 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
   const pickBeat = () => {
     const fresh = beatPhrases.filter((p) => !recent.includes(p));
     const pool = [fresh.filter(ready), beatPhrases.filter(ready), fresh, beatPhrases].find((x) => x.length);
-    const phrase = pool?.[Math.floor(Math.random() * pool.length)] ?? BEATS[0];
+    const phrase = pool?.[Math.floor(Math.random() * pool.length)] ?? SPANISH_BEATS[0];
     recent = [...recent, phrase].slice(-Math.min(RECENT, Math.max(0, beatPhrases.length - 1)));
     return phrase;
   };

@@ -95,6 +95,7 @@ assert.match(side, /setInterval\(\(\) => desk\.tick\(\), 1000\)/, 'the news desk
 assert.match(side, /const along = desk\.along\(text, \{ intro: !!intro, news: !!news, agentish \}\);/, 'their message carries untold news');
 assert.match(side, /desk\.started\(news\);\r?\n  if \(notReady\)/, 'a news turn counts as told before anything can fail');
 assert.match(side, /const agentish = !intro && !news && wantsAgent\(text\);/, 'a news turn never hatches an agent');
+assert.match(side, /const system = \(\) =>[^\n]*RESPONSE_LANGUAGE/, 'Classic and Lite include the response-language rule');
 console.log('prompt tests: passed');
 // The chat's web tools are GG Coder's: it names both, and never the old fetch_url.
 assert.match(side, /search the web \(web_search\) and read pages \(web_fetch, with offset to read on\)/, 'the prompt names both web tools');

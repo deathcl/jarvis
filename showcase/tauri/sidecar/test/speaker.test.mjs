@@ -21,6 +21,14 @@ const setup = (acct = { ok: true, credit: 4.5 }, beatPhrases = [], bundled = () 
 };
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
+{ // The default voice warm-up synthesizes a Spanish acknowledgement, never a bundled English beat.
+  made.length = 0;
+  const sp = createSpeaker({ emit: () => {}, FishVoiceImpl: FakeVoice, account: async () => ({ ok: true, credit: 4.5 }) });
+  sp.setKey('k'); await tick();
+  assert.deepEqual(made[0]?.said, ['Un momento.']);
+  sp.setKey(null);
+  made[0].onEnd(); await tick();
+}
 { // No key: no voice.
   const { sp } = setup();
   assert.equal(sp.start(), null);
@@ -383,10 +391,10 @@ console.log('bundled beats: passed');
   assert.equal((await none.probe()).ok, false, 'no key, nothing to try');
 }
 { // A failed voice is said with the service's own reason, not a bare "isn't working" (#72).
-  assert.equal(voiceProblemText('Gemini: User location is not supported for the API use.', 'Gemini'), "My voice isn't working right now: User location is not supported for the API use. Replies are text for now.");
-  assert.equal(voiceProblemText('Gemini is rate limiting (the free allowance may be used up for now)', 'Gemini'), "My voice isn't working right now: Gemini is rate limiting (the free allowance may be used up for now). Replies are text for now.");
-  assert.equal(voiceProblemText('key', 'Gemini'), "My Gemini key isn't working, so replies are text for now.");
-  assert.equal(voiceProblemText(undefined, 'Gemini'), "My voice isn't working right now, so replies are text for now.");
+  assert.equal(voiceProblemText('Gemini: User location is not supported for the API use.', 'Gemini'), "La voz no está disponible: User location is not supported for the API use. Por ahora, responderé por escrito.");
+  assert.equal(voiceProblemText('Gemini is rate limiting (the free allowance may be used up for now)', 'Gemini'), "La voz no está disponible: Gemini is rate limiting (the free allowance may be used up for now). Por ahora, responderé por escrito.");
+  assert.equal(voiceProblemText('key', 'Gemini'), "La clave de Gemini no funciona. Por ahora, responderé por escrito.");
+  assert.equal(voiceProblemText(undefined, 'Gemini'), "La voz no está disponible. Por ahora, responderé por escrito.");
   console.log('speaker probe tests: passed');
 }
 
