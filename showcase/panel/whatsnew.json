@@ -4,479 +4,479 @@
       "version": "0.2.12",
       "date": "2026-11-27",
       "items": [
-        { "kind": "new", "title": "Talk slides in the repo", "text": "The DevFest Gemini Live Agents deck, as PDF and HTML, is in the repo's slides folder." },
-        { "kind": "improved", "title": "Steadier Linux checks", "text": "The Linux build check waits longer for Jarvis to appear on slow machines." }
+        { "kind": "new", "title": "Diapositivas en el repositorio", "text": "La charla DevFest Gemini Live Agents está en PDF y HTML en la carpeta slides del repo." },
+        { "kind": "improved", "title": "Pruebas de Linux más estables", "text": "La prueba de Linux espera más a que aparezca Jarvis en equipos lentos." }
       ]
     },
     {
       "version": "0.2.11",
       "date": "2026-11-27",
       "items": [
-        { "kind": "fixed", "title": "No more \"sent\" that wasn't", "text": "When I can't confirm typing landed, I check the screen before saying a reply was sent." },
-        { "kind": "fixed", "title": "Diagrams get drawn", "text": "Asking me to draw a diagram now draws it, instead of starting a skill first." },
-        { "kind": "improved", "title": "Effort warns when it's slow", "text": "Picking Max or Ultra effort now says answers can take a minute." },
-        { "kind": "fixed", "title": "Reply boxes found by name", "text": "A field shown as \"Add a reply…\" now matches when I'm asked for \"Add a reply...\"." }
+        { "kind": "fixed", "title": "Envíos confirmados", "text": "Si no confirmo que escribí el texto, reviso la pantalla antes de decir que se envió." },
+        { "kind": "fixed", "title": "Los diagramas se dibujan", "text": "Si me pides un diagrama, ahora lo dibujo sin iniciar primero una habilidad." },
+        { "kind": "improved", "title": "Aviso de respuesta lenta", "text": "Al elegir el esfuerzo Max o Ultra, se avisa que responder puede tardar un minuto." },
+        { "kind": "fixed", "title": "Campos de respuesta por nombre", "text": "El campo \"Add a reply…\" coincide cuando me piden \"Add a reply...\"." }
       ]
     },
     {
       "version": "0.2.10",
       "date": "2026-11-27",
       "items": [
-        { "kind": "fixed", "title": "Google Docs answers type in", "text": "Filling in a Google Doc, your answers now go onto the line under each question." },
-        { "kind": "fixed", "title": "Fewer wasted retries in apps", "text": "A stale screenshot no longer uses up my tries, and Escape always works when I'm stuck." }
+        { "kind": "fixed", "title": "Respuestas en Google Docs", "text": "Al completar Google Docs, escribo tus respuestas bajo cada pregunta." },
+        { "kind": "fixed", "title": "Menos intentos desperdiciados", "text": "Una captura antigua ya no consume intentos y Escape funciona si me atasco." }
       ]
     },
     {
       "version": "0.2.9",
       "date": "2026-11-27",
       "items": [
-        { "kind": "fixed", "title": "Typing into Google Docs", "text": "Asked to fill in a Google Doc, I find its questions and type your answers where they go." }
+        { "kind": "fixed", "title": "Escritura en Google Docs", "text": "Al completar Google Docs, encuentro las preguntas y escribo tus respuestas donde van." }
       ]
     },
     {
       "version": "0.2.8",
       "date": "2026-11-26",
       "items": [
-        { "kind": "fixed", "title": "Live calls remember you", "text": "When a Live call ends, I keep what you told me about yourself, like after a typed chat." },
-        { "kind": "improved", "title": "Your notes first", "text": "Asked about you or your channels, I check your second brain before saying I don't know." }
+        { "kind": "fixed", "title": "Live te recuerda", "text": "Al terminar una llamada de Live, recuerdo lo que me contaste, como en un chat escrito." },
+        { "kind": "improved", "title": "Tus notas primero", "text": "Si me preguntan por ti o tus canales, consulto tu segundo cerebro antes de responder." }
       ]
     },
     {
       "version": "0.2.7",
       "date": "2026-11-26",
       "items": [
-        { "kind": "new", "title": "Highlight has its own key", "text": "Hold ⌃⌘ and circle part of the screen. I listen while you do." },
-        { "kind": "new", "title": "Circle, then talk", "text": "Let go with nothing said and I keep listening for your question." },
-        { "kind": "improved", "title": "⌃⌥ just talks", "text": "⌃⌥ is for talking and calls only. It no longer draws." },
-        { "kind": "fixed", "title": "⌃⌘ shortcuts left alone", "text": "⌃⌘Q, ⌃⌘F, ⌃⌘Space and ⌃⌘-clicks no longer open a call or pause your music." },
-        { "kind": "fixed", "title": "Newest circle only", "text": "Only your newest circle goes out, even one that closes as you let go." },
-        { "kind": "new", "title": "Second brain in setup", "text": "Setup asks where your notes live. I can make a folder for them on your Desktop." },
-        { "kind": "improved", "title": "Named after you", "text": "A new second brain is named after you, with OS on the end, like EricTech OS." },
-        { "kind": "improved", "title": "Quicker new second brain", "text": "Create a New One now starts on your Desktop, with that name." },
-        { "kind": "fixed", "title": "Setup keeps your folders", "text": "Running setup again on the same second brain keeps the folders you picked." },
-        { "kind": "new", "title": "Hey Jarvis in Live", "text": "With the wake word on, saying Hey Jarvis in Live opens a call, like a tap of the keys." },
-        { "kind": "fixed", "title": "No stray thinking", "text": "Gemini's planning notes no longer show up or get read out before my answer." },
-        { "kind": "fixed", "title": "Codex builders can write", "text": "A Codex Builder can now make files, in its own folder only." },
-        { "kind": "fixed", "title": "Codex models that work", "text": "The Codex models offered are the ones your account can use." },
-        { "kind": "fixed", "title": "Straight to the app", "text": "Asked to work an app, I use the screen right away instead of reading my own code." },
-        { "kind": "fixed", "title": "Headed answers stay", "text": "An answer that starts with a bold heading, like Morning Briefing, shows in full." },
-        { "kind": "fixed", "title": "Headed answers stream", "text": "Those answers now show and speak as they come, not only at the end." },
-        { "kind": "fixed", "title": "Codex stops writing", "text": "Turn Allow actions off and a Codex Builder stops changing files on its next turn." },
-        { "kind": "fixed", "title": "Your real Desktop", "text": "The new second brain goes on your real Desktop, even with OneDrive or another language." },
-        { "kind": "fixed", "title": "No call from a goodbye", "text": "After you hang up in Live, my last words can't wake me and start a new call." },
-        { "kind": "new", "title": "Circle in a call", "text": "In Live, hold ⌃⌘ and circle part of the screen to show it to me, just like in Classic." },
-        { "kind": "fixed", "title": "One voice at a time", "text": "In Live, a circle or ⌃⌥A stops a typed reply first, so we don't talk over each other." },
-        { "kind": "fixed", "title": "Stops failing steps sooner", "text": "In Live, when the same app step keeps failing, I stop and look instead of retrying." },
-        { "kind": "fixed", "title": "Honest handoffs", "text": "I only say my operator is on it once it has really started." },
-        { "kind": "fixed", "title": "Clicks in pop-ups", "text": "Clicking by name now picks what's in the open dialog, like Public." },
-        { "kind": "fixed", "title": "No double answers", "text": "In Live, I answer once after doing several things at the same time." },
-        { "kind": "fixed", "title": "Quick answers stay quick", "text": "In Live, a slow task in an app no longer holds up my other answers." },
-        { "kind": "fixed", "title": "Forms keep going", "text": "A step that failed once on one page of a form no longer stops me on the next one." },
-        { "kind": "fixed", "title": "Right button, not a checkbox", "text": "Clicking a button by name no longer ticks a checkbox that starts with the same words." }
+        { "kind": "new", "title": "Una tecla propia para resaltar", "text": "Mantén pulsadas ⌃⌘ y rodea una parte de la pantalla. Te escucho mientras lo haces." },
+        { "kind": "new", "title": "Rodea y luego habla", "text": "Si sueltas las teclas sin decir nada, sigo escuchando tu pregunta." },
+        { "kind": "improved", "title": "⌃⌥ solo para hablar", "text": "⌃⌥ sirve solo para hablar y hacer llamadas. Ya no dibuja." },
+        { "kind": "fixed", "title": "Atajos ⌃⌘ sin interferencias", "text": "⌃⌘Q, ⌃⌘F, ⌃⌘Space y los clics con ⌃⌘ ya no abren una llamada ni pausan tu música." },
+        { "kind": "fixed", "title": "Solo el círculo más reciente", "text": "Solo se envía tu círculo más reciente, incluso si se cierra al soltar las teclas." },
+        { "kind": "new", "title": "Configura tu segundo cerebro", "text": "La configuración pregunta por tus notas. Puedo crearles una carpeta en tu escritorio." },
+        { "kind": "improved", "title": "Con tu nombre", "text": "Un segundo cerebro nuevo lleva tu nombre con OS al final, como EricTech OS." },
+        { "kind": "improved", "title": "Crea tu segundo cerebro rápido", "text": "La opción para crear uno nuevo ahora comienza en tu escritorio, con ese nombre." },
+        { "kind": "fixed", "title": "Conserva tus carpetas", "text": "Al volver a configurar el mismo segundo cerebro, se conservan las carpetas que elegiste." },
+        { "kind": "new", "title": "Hola Jarvis en Live", "text": "Con la activación habilitada, di Hola Jarvis en Live para llamar, como con las teclas." },
+        { "kind": "fixed", "title": "Sin pensamientos sueltos", "text": "Las notas de planificación de Gemini ya no se muestran ni se leen antes de responder." },
+        { "kind": "fixed", "title": "Codex puede crear archivos", "text": "Un constructor de Codex ahora puede crear archivos, solo en su propia carpeta." },
+        { "kind": "fixed", "title": "Modelos de Codex disponibles", "text": "Los modelos de Codex ofrecidos son los que tu cuenta puede usar." },
+        { "kind": "fixed", "title": "Directo a la aplicación", "text": "Al trabajar en una aplicación, uso la pantalla en vez de leer mi código." },
+        { "kind": "fixed", "title": "Respuestas completas con título", "text": "Las respuestas con encabezado en negrita, como un resumen matutino, se ven completas." },
+        { "kind": "fixed", "title": "Respuestas con título en vivo", "text": "Esas respuestas ahora se muestran y se leen a medida que llegan, no solo al final." },
+        { "kind": "fixed", "title": "Codex deja de escribir", "text": "Al desactivar las acciones, Codex deja de cambiar archivos en su siguiente turno." },
+        { "kind": "fixed", "title": "Tu escritorio real", "text": "El segundo cerebro se crea en tu escritorio real, incluso con OneDrive u otro idioma." },
+        { "kind": "fixed", "title": "Sin llamada tras despedirse", "text": "Al colgar en Live, mis últimas palabras ya no me activan ni inician otra llamada." },
+        { "kind": "new", "title": "Rodea durante una llamada", "text": "En Live, mantén ⌃⌘ y rodea una zona de la pantalla para mostrármela, como en Classic." },
+        { "kind": "fixed", "title": "Una voz a la vez", "text": "En Live, un círculo o ⌃⌥A detiene la respuesta escrita para no hablar a la vez." },
+        { "kind": "fixed", "title": "Detiene antes los pasos fallidos", "text": "En Live, si un paso falla repetidamente en una aplicación, me detengo y reviso." },
+        { "kind": "fixed", "title": "Derivaciones transparentes", "text": "Solo digo que mi operador está trabajando en ello cuando realmente ha comenzado." },
+        { "kind": "fixed", "title": "Clics en ventanas emergentes", "text": "Al hacer clic por nombre, elijo lo que está en el diálogo abierto, como Public." },
+        { "kind": "fixed", "title": "Sin respuestas duplicadas", "text": "En Live, respondo una sola vez después de hacer varias cosas al mismo tiempo." },
+        { "kind": "fixed", "title": "Respuestas rápidas sin demora", "text": "En Live, una tarea lenta en una aplicación ya no retrasa mis otras respuestas." },
+        { "kind": "fixed", "title": "Los formularios siguen avanzando", "text": "Un paso que falló en una página de un formulario ya no me detiene en la siguiente." },
+        { "kind": "fixed", "title": "Botón correcto, no casilla", "text": "Al elegir un botón por nombre, ya no marco una casilla que empieza igual." }
       ]
     },
     {
       "version": "0.2.6",
       "date": "2026-11-26",
       "items": [
-        { "kind": "fixed", "title": "Sees with actions off", "text": "With actions off, I can still look at your screen." },
-        { "kind": "fixed", "title": "No more loops", "text": "If a step changes nothing three times, I stop and look instead of repeating it." },
-        { "kind": "improved", "title": "Long app tasks handed off", "text": "In Live, long tasks across apps go to an operator agent while we keep talking." },
-        { "kind": "fixed", "title": "Clean updates", "text": "The installer now fully restarts Jarvis on update." }
+        { "kind": "fixed", "title": "Veo sin acciones activadas", "text": "Aunque las acciones estén desactivadas, puedo seguir viendo tu pantalla." },
+        { "kind": "fixed", "title": "Sin bucles", "text": "Si un paso no cambia nada tres veces, me detengo y reviso en lugar de repetirlo." },
+        { "kind": "improved", "title": "Delegación de tareas largas", "text": "En Live, un agente operador hace tareas largas entre aplicaciones mientras hablamos." },
+        { "kind": "fixed", "title": "Actualizaciones completas", "text": "El instalador ahora reinicia Jarvis por completo al actualizarlo." }
       ]
     },
     {
       "version": "0.2.5",
       "date": "2026-11-26",
       "items": [
-        { "kind": "fixed", "title": "Live answers in your language", "text": "Live replies in the language you speak to it." },
-        { "kind": "improved", "title": "Esc hangs up", "text": "Press Esc to end a Live call." },
-        { "kind": "improved", "title": "All your skills", "text": "I can see every skill in your second brain, and Live logs its tool calls." }
+        { "kind": "fixed", "title": "Live responde en tu idioma", "text": "Live responde en el idioma en que le hablas." },
+        { "kind": "improved", "title": "Esc termina la llamada", "text": "Pulsa Esc para terminar una llamada de Live." },
+        { "kind": "improved", "title": "Todas tus habilidades", "text": "Veo todas las habilidades de tu segundo cerebro y Live registra sus herramientas." }
       ]
     },
     {
       "version": "0.2.4",
       "date": "2026-11-25",
       "items": [
-        { "kind": "fixed", "title": "Live asks for the mic", "text": "After an update, Live said it couldn't use the mic. Now it asks, like Classic does." },
-        { "kind": "improved", "title": "Permissions stick", "text": "Updates now keep your Mic, Screen and Accessibility OKs. Give them once more after this." }
+        { "kind": "fixed", "title": "Live pide el micrófono", "text": "Tras actualizar, Live no podía usar el micrófono. Ahora pide permiso, como Classic." },
+        { "kind": "improved", "title": "Los permisos se conservan", "text": "Se conservan permisos de micrófono, pantalla y accesibilidad. Concédelos una vez más." }
       ]
     },
     {
       "version": "0.2.3",
       "date": "2026-11-25",
       "items": [
-        { "kind": "improved", "title": "Live voice in setup", "text": "In Live, the reply step skips Text and Voice. Just pick the Gemini voice I talk in." }
+        { "kind": "improved", "title": "Voz de Live en la configuración", "text": "En Live se omite Texto y Voz. Elige la voz de Gemini con la que hablo." }
       ]
     },
     {
       "version": "0.2.2",
       "date": "2026-11-25",
       "items": [
-        { "kind": "new", "title": "Pick Classic or Live in setup", "text": "Setup asks Classic or Live first. Live goes straight to your Gemini key." },
-        { "kind": "new", "title": "Gemini on the sign-in step", "text": "Gemini sits next to Claude and ChatGPT now. Tap it and paste your free key." }
+        { "kind": "new", "title": "Elige Classic o Live", "text": "La configuración pregunta primero Classic o Live. Live pasa a tu clave de Gemini." },
+        { "kind": "new", "title": "Gemini en el inicio de sesión", "text": "Gemini ahora aparece junto a Claude y ChatGPT. Selecciónalo y pega tu clave gratuita." }
       ]
     },
     {
       "version": "0.2.1",
       "date": "2026-11-25",
       "items": [
-        { "kind": "improved", "title": "Roamie is now Jarvis", "text": "Roamie is now Jarvis everywhere; Anime Girl look removed." }
+        { "kind": "improved", "title": "Roamie ahora es Jarvis", "text": "Roamie ahora es Jarvis en todas partes; se eliminó la apariencia Anime Girl." }
       ]
     },
     {
       "version": "0.1.45",
       "date": "2026-11-20",
       "items": [
-        { "kind": "fixed", "title": "One Allow question at a time", "text": "When I needed a few OKs at once, they cancelled each other. Now they come one by one." },
-        { "kind": "fixed", "title": "Mic comes back on a Mac", "text": "If your iPhone mic dropped out, I stopped hearing you until a restart. I switch now." },
-        { "kind": "fixed", "title": "Keys save on new PCs", "text": "On a new Windows PC, saving a key failed with E30. Fixed. Thanks EpicMagicWiz!" },
-        { "kind": "fixed", "title": "Voice on a fresh Windows", "text": "Some PCs lacked files my voice needs, so it never started. I bring them along now." },
-        { "kind": "fixed", "title": "Model lists fit again", "text": "Long OpenRouter model names squashed the Hybrid page. It fits again." },
-        { "kind": "fixed", "title": "Drawings stop failing", "text": "Some drawings stopped with E20 when a step had no line to say. They draw now." }
+        { "kind": "fixed", "title": "Permisos de uno en uno", "text": "Las solicitudes de permiso simultáneas se cancelaban. Ahora llegan de una en una." },
+        { "kind": "fixed", "title": "Vuelve el micrófono en Mac", "text": "Si fallaba el micrófono del iPhone, dejaba de oírte hasta reiniciar. Ahora cambio." },
+        { "kind": "fixed", "title": "Claves en equipos nuevos", "text": "En un PC Windows nuevo, guardar una clave fallaba con E30. ¡Gracias, EpicMagicWiz!" },
+        { "kind": "fixed", "title": "Voz en Windows recién instalado", "text": "Algunos equipos carecían de archivos para mi voz. Ahora los incluyo." },
+        { "kind": "fixed", "title": "Listas de modelos ajustadas", "text": "Los nombres largos de OpenRouter deformaban la página Hybrid. Ya se ajusta." },
+        { "kind": "fixed", "title": "Dibujos sin errores", "text": "Algunos dibujos fallaban con E20 si un paso no tenía texto que decir. Ya funcionan." }
       ]
     },
     {
       "version": "0.1.44",
       "date": "2026-11-19",
       "items": [
-        { "kind": "fixed", "title": "Maths said right", "text": "When I speak, 3² is \"3 squared\" and ÷ is \"divided by\", and √ is \"the square root of\"." }
+        { "kind": "fixed", "title": "Matemáticas bien pronunciadas", "text": "Al hablar, 3² es \"3 al cuadrado\", ÷ es \"dividido por\" y √ es \"la raíz cuadrada de\"." }
       ]
     },
     {
       "version": "0.1.43",
       "date": "2026-11-19",
       "items": [
-        { "kind": "new", "title": "Wake word on Windows and Linux", "text": "Say \"Hey Roamies\" to talk, no keys needed. Turn it on in Listening, Hands-free." },
-        { "kind": "new", "title": "Lists you can tick", "text": "Lists I draw are checklists now. Tick, add and edit items, and I see what changed." },
-        { "kind": "new", "title": "The capsule everywhere", "text": "Pick Capsule in Where I appear and I open from the top of the screen, on any computer." },
-        { "kind": "improved", "title": "Cards stay when asked", "text": "Ask me to keep a card up and my next drawing leaves it there." },
-        { "kind": "fixed", "title": "Clear local model errors", "text": "When a model on your computer doesn't load, I say so instead of blaming the internet." },
-        { "kind": "fixed", "title": "Quiet when hidden", "text": "Hiding me while I'm talking now stops my voice too." },
-        { "kind": "improved", "title": "One Abilities page", "text": "Skills, connections and routines now share one page, with a tab each." },
-        { "kind": "improved", "title": "Full descriptions", "text": "Long descriptions wrap onto more lines instead of getting cut off." },
-        { "kind": "fixed", "title": "Smoother removing", "text": "Removing something no longer flickers. It fades out and the list closes up." },
-        { "kind": "fixed", "title": "Buttons work first time", "text": "Buttons that pop up under your mouse now take the first click." }
+        { "kind": "new", "title": "Activación en Windows y Linux", "text": "Di \"Hey Roamies\" para hablar sin teclas. Actívalo en Escucha, Manos libres." },
+        { "kind": "new", "title": "Listas para marcar", "text": "Mis listas son de verificación. Marca, añade o edita elementos y veré los cambios." },
+        { "kind": "new", "title": "La cápsula en todas partes", "text": "Elige Cápsula en Dónde aparezco y saldré arriba en cualquier equipo." },
+        { "kind": "improved", "title": "Conserva tarjetas al pedirlo", "text": "Pídeme conservar una tarjeta y mi siguiente dibujo la dejará visible." },
+        { "kind": "fixed", "title": "Errores de modelos locales", "text": "Si un modelo local no carga, lo indico en vez de culpar a internet." },
+        { "kind": "fixed", "title": "Silencio al ocultarme", "text": "Si me ocultas mientras hablo, mi voz también se detiene." },
+        { "kind": "improved", "title": "Una página de habilidades", "text": "Habilidades, conexiones y rutinas comparten página, cada una con su pestaña." },
+        { "kind": "improved", "title": "Descripciones completas", "text": "Las descripciones largas ocupan varias líneas en lugar de cortarse." },
+        { "kind": "fixed", "title": "Eliminación más suave", "text": "Al eliminar algo ya no parpadea: se desvanece y la lista se ajusta." },
+        { "kind": "fixed", "title": "Botones al primer clic", "text": "Los botones que aparecen bajo el cursor ahora responden al primer clic." }
       ]
     },
     {
       "version": "0.1.43",
       "date": "2026-11-18",
       "items": [
-        { "kind": "new", "title": "Scheduled jobs", "text": "Ask me to do work at set times, like a news summary every weekday at 8." },
-        { "kind": "new", "title": "Skills", "text": "Give me a skill's GitHub or skills.sh link to install it, or teach me one yourself." },
-        { "kind": "new", "title": "Connections", "text": "Ask me to connect Linear, Notion and more. I find the server and ask first." },
-        { "kind": "improved", "title": "One Roamies folder", "text": "Your settings, memory and chats now sit in the Roamies folder in your home folder." }
+        { "kind": "new", "title": "Tareas programadas", "text": "Pídeme tareas a horas fijas, como un resumen de noticias cada día hábil a las 8." },
+        { "kind": "new", "title": "Habilidades", "text": "Dame un enlace de GitHub o skills.sh para instalar una habilidad, o enséñame una." },
+        { "kind": "new", "title": "Conexiones", "text": "Pídeme conectar Linear, Notion y más. Busco el servidor y pregunto primero." },
+        { "kind": "improved", "title": "Una carpeta Roamies", "text": "Tus ajustes, memoria y chats están en Roamies, dentro de tu carpeta personal." }
       ]
     },
     {
       "version": "0.1.42",
       "date": "2026-11-18",
       "items": [
-        { "kind": "new", "title": "Meet Ultren", "text": "A chrome machine with glowing eyes and a grand, dark wit. Try him in Appearance." },
-        { "kind": "new", "title": "Meet GlayOS", "text": "A one-eyed lab AI. Deadpan, clinical, and every task is a test." },
-        { "kind": "new", "title": "My face feels it", "text": "My face follows my voice: a grin when I'm glad, a frown when I'm sad." },
-        { "kind": "new", "title": "Each look talks its way", "text": "Every look has its own way of talking now, not just its own voice." },
-        { "kind": "new", "title": "Subagents", "text": "A crew of specialists I hand background work to. Thanks ihabfawaqa-hue!" },
-        { "kind": "new", "title": "Hybrid and backup models", "text": "Mix models, switch when one hits a limit, set effort per model. Thanks ihabfawaqa-hue!" },
-        { "kind": "new", "title": "Speak in", "text": "Pick the language you talk in, so I hear Arabic and Hebrew. Thanks ihabfawaqa-hue!" },
-        { "kind": "improved", "title": "Arabic replies", "text": "Arabic shows in a matching font, right to left, everywhere. Thanks ihabfawaqa-hue!" },
-        { "kind": "improved", "title": "Agents hear you", "text": "Agents get your exact words, not just my reading of them. Thanks ihabfawaqa-hue!" },
-        { "kind": "improved", "title": "Quicker VoiceStudio", "text": "It stays warm, starts sooner and keeps spoken replies short. Thanks ihabfawaqa-hue!" },
-        { "kind": "improved", "title": "Tidier settings", "text": "Model, Listening, Memory and Appearance now have tabs." },
-        { "kind": "improved", "title": "Speech model help", "text": "I point you to Listening when the speech model needs a download. Thanks mattschwarz!" },
-        { "kind": "fixed", "title": "Mic closes properly", "text": "The mic no longer stays open after a quick release. Thanks mattschwarz!" },
-        { "kind": "fixed", "title": "Claude after updates", "text": "With Claude sign-in, I get the Claude Code I need after updates. Thanks mattschwarz!" },
-        { "kind": "fixed", "title": "Your model stays picked", "text": "I keep the model you picked instead of going back. Thanks JavierOIayo!" }
+        { "kind": "new", "title": "Conoce a Ultren", "text": "Una máquina cromada de ojos brillantes y humor oscuro. Pruébalo en Apariencia." },
+        { "kind": "new", "title": "Conoce a GlayOS", "text": "Una IA de laboratorio con un ojo, imperturbable y clínica. Cada tarea es una prueba." },
+        { "kind": "new", "title": "Mi cara expresa emociones", "text": "Mi cara acompaña mi voz: sonríe si estoy alegre y frunce el ceño si estoy triste." },
+        { "kind": "new", "title": "Cada apariencia habla a su modo", "text": "Cada apariencia tiene ahora su propia forma de hablar, no solo su propia voz." },
+        { "kind": "new", "title": "Subagentes", "text": "Especialistas a quienes delego tareas en segundo plano. ¡Gracias, ihabfawaqa-hue!" },
+        { "kind": "new", "title": "Modelos híbridos y de respaldo", "text": "Combina modelos, cambia al límite y ajusta el esfuerzo. ¡Gracias, ihabfawaqa-hue!" },
+        { "kind": "new", "title": "Idioma para hablar", "text": "Elige tu idioma para que entienda árabe y hebreo. ¡Gracias, ihabfawaqa-hue!" },
+        { "kind": "improved", "title": "Respuestas en árabe", "text": "El árabe aparece con fuente apropiada, de derecha a izquierda. ¡Gracias, ihabfawaqa-hue!" },
+        { "kind": "improved", "title": "Los agentes te escuchan", "text": "Los agentes reciben tus palabras, no mi interpretación. ¡Gracias, ihabfawaqa-hue!" },
+        { "kind": "improved", "title": "VoiceStudio más rápido", "text": "Permanece listo, empieza antes y responde brevemente. ¡Gracias, ihabfawaqa-hue!" },
+        { "kind": "improved", "title": "Ajustes más ordenados", "text": "Modelo, Escucha, Memoria y Apariencia ahora tienen pestañas." },
+        { "kind": "improved", "title": "Ayuda para el modelo de voz", "text": "Te indico Escucha si falta descargar el modelo de voz. ¡Gracias, mattschwarz!" },
+        { "kind": "fixed", "title": "El micrófono se cierra bien", "text": "El micrófono ya no queda abierto al soltar rápido. ¡Gracias, mattschwarz!" },
+        { "kind": "fixed", "title": "Claude tras actualizar", "text": "Con acceso de Claude, obtengo Claude Code tras actualizar. ¡Gracias, mattschwarz!" },
+        { "kind": "fixed", "title": "Se conserva tu modelo", "text": "Mantengo el modelo que elegiste en vez de volver al anterior. ¡Gracias, JavierOIayo!" }
       ]
     },
     {
       "version": "0.1.41",
       "date": "2026-11-17",
       "items": [
-        { "kind": "new", "title": "Out of the notch", "text": "On a Mac with a notch, I can come out of it. See Where I appear. Thanks ihabfawaqa-hue!" },
-        { "kind": "new", "title": "Lite mode", "text": "A lighter me for small or local models, on the Model page. Thanks Hasnainbro!" },
-        { "kind": "new", "title": "Keep listening", "text": "The mic can open after every reply, for as long as you like. Thanks linuxlesslearner!" },
-        { "kind": "new", "title": "Skip Allow prompts", "text": "I can go ahead without asking. Safety rules still apply. Thanks ihabfawaqa-hue!" },
-        { "kind": "improved", "title": "Replies start sooner", "text": "I get my voice ready while you're still talking. Thanks ihabfawaqa-hue!" },
-        { "kind": "improved", "title": "Arabic and Hebrew", "text": "Right to left text now reads the right way. Thanks a8548363-hub!" },
-        { "kind": "improved", "title": "Picking a model", "text": "Setup now explains why I need a sharp model, and which cheap ones work well." },
-        { "kind": "fixed", "title": "Gemini voice errors", "text": "When Gemini can't speak, I say why, and new keys get tested first. Thanks rajivyshah!" },
-        { "kind": "fixed", "title": "Smooth voice on Linux", "text": "Spoken replies no longer play in broken pieces on Linux. Thanks namedtwilit!" },
-        { "kind": "fixed", "title": "No white bar on Windows", "text": "The thin bar at the bottom of the screen on Windows is gone. Thanks Iceman1Freeze!" },
-        { "kind": "fixed", "title": "Opening apps on Windows", "text": "I open more apps and Settings on Windows, and draw more. Thanks walk7heaven37-svg!" },
-        { "kind": "fixed", "title": "I stay for the whole answer", "text": "I no longer vanish while I'm still talking or showing you. Thanks ihabfawaqa-hue!" },
-        { "kind": "new", "title": "Deep explanations", "text": "Ask me to explain something in depth: big cards, one step at a time. Thanks LeoU29935!" },
-        { "kind": "new", "title": "Game mode", "text": "In fullscreen games I move to a panel at the screen's edge. Thanks LeoU29935!" },
-        { "kind": "fixed", "title": "On top on COSMIC", "text": "On COSMIC I now stay on top of your apps, without the dark box. Thanks Swall-wg!" }
+        { "kind": "new", "title": "Desde la muesca", "text": "En Mac puedo salir de la muesca. Mira Dónde aparezco. ¡Gracias, ihabfawaqa-hue!" },
+        { "kind": "new", "title": "Modo Lite", "text": "Una versión ligera para modelos pequeños o locales, en Modelo. ¡Gracias, Hasnainbro!" },
+        { "kind": "new", "title": "Seguir escuchando", "text": "El micrófono se abre tras cada respuesta cuanto quieras. ¡Gracias, linuxlesslearner!" },
+        { "kind": "new", "title": "Omitir permisos", "text": "Puedo seguir sin preguntar, con reglas de seguridad. ¡Gracias, ihabfawaqa-hue!" },
+        { "kind": "improved", "title": "Respuestas más rápidas", "text": "Preparo mi voz mientras hablas. ¡Gracias, ihabfawaqa-hue!" },
+        { "kind": "improved", "title": "Árabe y hebreo", "text": "El texto de derecha a izquierda ya se lee bien. ¡Gracias, a8548363-hub!" },
+        { "kind": "improved", "title": "Elección de modelo", "text": "La configuración explica por qué necesito un buen modelo y cuáles baratos funcionan." },
+        { "kind": "fixed", "title": "Errores de voz de Gemini", "text": "Si Gemini no habla, explico por qué. Las claves nuevas se prueban. ¡Gracias, rajivyshah!" },
+        { "kind": "fixed", "title": "Voz fluida en Linux", "text": "Las respuestas ya no se oyen entrecortadas en Linux. ¡Gracias, namedtwilit!" },
+        { "kind": "fixed", "title": "Sin barra blanca en Windows", "text": "Desapareció la barra fina inferior en Windows. ¡Gracias, Iceman1Freeze!" },
+        { "kind": "fixed", "title": "Abrir apps en Windows", "text": "Abro más apps y Configuración en Windows, y dibujo más. ¡Gracias, walk7heaven37-svg!" },
+        { "kind": "fixed", "title": "Me quedo hasta el final", "text": "Ya no desaparezco mientras hablo o te muestro algo. ¡Gracias, ihabfawaqa-hue!" },
+        { "kind": "new", "title": "Explicaciones profundas", "text": "Pide explicaciones detalladas con tarjetas grandes, paso a paso. ¡Gracias, LeoU29935!" },
+        { "kind": "new", "title": "Modo de juego", "text": "En juegos a pantalla completa paso a un panel lateral. ¡Gracias, LeoU29935!" },
+        { "kind": "fixed", "title": "Encima de apps en COSMIC", "text": "En COSMIC quedo sobre tus apps sin el cuadro oscuro. ¡Gracias, Swall-wg!" }
       ]
     },
     {
       "version": "0.1.40",
       "date": "2026-11-15",
       "items": [
-        { "kind": "new", "title": "More local servers", "text": "Run me on LM Studio or any OpenAI compatible server, not just Ollama." },
-        { "kind": "new", "title": "Pick your microphone", "text": "Choose which mic I listen on, or leave it on automatic." },
-        { "kind": "new", "title": "Change your shortcuts", "text": "A new Shortcuts page lets you change your talk keys and other shortcuts anytime." },
-        { "kind": "new", "title": "Turn off the ask tap", "text": "The quick tap to type a question can be switched off if another app uses it." },
-        { "kind": "improved", "title": "Tidier settings", "text": "Voice and Behavior are now Speaking, Listening, Shortcuts, Routines and General." },
-        { "kind": "improved", "title": "Every OpenRouter model", "text": "I now list all OpenRouter and OpenCode models, not just a handful." },
-        { "kind": "improved", "title": "Qwen points in the right spot", "text": "Local Qwen models now point at the right place on your screen." },
-        { "kind": "improved", "title": "Only models that can see", "text": "Models that can't see your screen no longer show up in the model list." },
-        { "kind": "fixed", "title": "Background noise", "text": "A fan or TV could keep me listening for a whole minute. Not anymore. Thanks JavierOIayo!" },
-        { "kind": "fixed", "title": "Installs next to Node on Linux", "text": "On Linux, installing me failed if you already had Node. Fixed. Thanks namedtwilit!" },
-        { "kind": "fixed", "title": "Esc works again on Linux", "text": "On Linux, Esc could stop working in other apps after using me. Thanks namedtwilit!" }
+        { "kind": "new", "title": "Más servidores locales", "text": "Úsame con LM Studio o cualquier servidor compatible con OpenAI, no solo Ollama." },
+        { "kind": "new", "title": "Elige tu micrófono", "text": "Elige el micrófono con el que escucho o déjalo en automático." },
+        { "kind": "new", "title": "Cambia tus atajos", "text": "La nueva página Atajos permite cambiar las teclas para hablar y otros atajos." },
+        { "kind": "new", "title": "Desactiva el toque para pedir", "text": "Puedes desactivar el toque rápido para escribir una pregunta si otra app lo usa." },
+        { "kind": "improved", "title": "Ajustes más ordenados", "text": "Voz y Comportamiento ahora son Habla, Escucha, Atajos, Rutinas y General." },
+        { "kind": "improved", "title": "Todos los modelos de OpenRouter", "text": "Ahora muestro todos los modelos de OpenRouter y OpenCode, no solo unos pocos." },
+        { "kind": "improved", "title": "Qwen señala el lugar correcto", "text": "Los modelos locales Qwen ahora señalan el lugar correcto en tu pantalla." },
+        { "kind": "improved", "title": "Solo modelos que ven", "text": "Los modelos que no pueden ver tu pantalla ya no aparecen en la lista." },
+        { "kind": "fixed", "title": "Ruido de fondo", "text": "Un ventilador o TV podía hacerme escuchar un minuto entero. ¡Gracias, JavierOIayo!" },
+        { "kind": "fixed", "title": "Instalación junto a Node", "text": "En Linux, la instalación fallaba si ya tenías Node. Corregido. ¡Gracias, namedtwilit!" },
+        { "kind": "fixed", "title": "Esc vuelve a funcionar en Linux", "text": "En Linux, Esc podía fallar en otras apps después de usarme. ¡Gracias, namedtwilit!" }
       ]
     },
     {
       "version": "0.1.39",
       "date": "2026-11-14",
       "items": [
-        { "kind": "new", "title": "Mind map cards", "text": "Ask me for a mind map, then click a branch to open its points. Thanks LeoU29935!" },
-        { "kind": "new", "title": "Moving arrows", "text": "Arrows and flow charts can show moving dots for things that travel. Thanks LeoU29935!" },
-        { "kind": "new", "title": "Save a card as a picture", "text": "A new button on each card saves it as an image in Downloads. Thanks LeoU29935!" },
-        { "kind": "new", "title": "Your own wake word", "text": "On a Mac, wake me with your own name for me, like Hey Jarvis. Thanks LeoU29935!" },
-        { "kind": "new", "title": "Snooze by voice", "text": "When a reminder goes off, just say snooze 10 minutes. Thanks LeoU29935!" },
-        { "kind": "new", "title": "Morning briefing", "text": "The first time you talk each day, I can start with what's due. Thanks LeoU29935!" },
-        { "kind": "new", "title": "Focus mode", "text": "Say focus for 30 minutes and I'll nudge you if you drift off. Thanks LeoU29935!" },
-        { "kind": "new", "title": "Sync between computers", "text": "Share reminders and memory through iCloud or OneDrive, encrypted. Thanks LeoU29935!" },
-        { "kind": "new", "title": "Stays out of your games", "text": "In a fullscreen game, I move your Roamie aside and every click goes to the game." },
-        { "kind": "improved", "title": "Cards open at the right size", "text": "I now open a card small, large or full screen to fit what I show. Thanks LeoU29935!" },
-        { "kind": "improved", "title": "Works over fullscreen apps", "text": "On a Mac, your Roamie now shows up over fullscreen apps and games instead of hiding." },
-        { "kind": "improved", "title": "Full setting descriptions", "text": "Some setting descriptions got cut off. Point at one and you'll see the whole thing." },
-        { "kind": "fixed", "title": "Wake word works with AirPods", "text": "With AirPods in, the wake word kept cutting into your audio. Fixed. Thanks MASEGE!" },
-        { "kind": "fixed", "title": "It knows you're waking it", "text": "Saying Hey Roamies sometimes made me think you'd called me the wrong name. Not anymore." },
-        { "kind": "fixed", "title": "No more sound blip", "text": "After I answered a wake word request, your sound dipped for a moment. Not anymore." },
-        { "kind": "fixed", "title": "Wake word after Esc", "text": "After you cancelled with Esc, the wake word could stop hearing you for minutes. Fixed." },
-        { "kind": "fixed", "title": "Listening pill is back", "text": "After a display change, the listening pill could stop showing. Thanks mattschwarz!" }
+        { "kind": "new", "title": "Tarjetas de mapas mentales", "text": "Pide un mapa mental y haz clic en una rama para abrir sus puntos. ¡Gracias, LeoU29935!" },
+        { "kind": "new", "title": "Flechas animadas", "text": "Las flechas y diagramas muestran puntos en movimiento para flujos. ¡Gracias, LeoU29935!" },
+        { "kind": "new", "title": "Guarda una tarjeta como imagen", "text": "Un botón guarda cada tarjeta como imagen en Descargas. ¡Gracias, LeoU29935!" },
+        { "kind": "new", "title": "Tu propia frase de activación", "text": "En Mac, actívame con tu nombre elegido, como Hola Jarvis. ¡Gracias, LeoU29935!" },
+        { "kind": "new", "title": "Posponer por voz", "text": "Al sonar un recordatorio, di que lo posponga 10 minutos. ¡Gracias, LeoU29935!" },
+        { "kind": "new", "title": "Resumen matutino", "text": "Al hablar por primera vez al día, puedo empezar con tus pendientes. ¡Gracias, LeoU29935!" },
+        { "kind": "new", "title": "Modo de concentración", "text": "Pide 30 minutos de concentración y te aviso si te distraes. ¡Gracias, LeoU29935!" },
+        { "kind": "new", "title": "Sincroniza equipos", "text": "Comparte recordatorios y memoria cifrados por iCloud o OneDrive. ¡Gracias, LeoU29935!" },
+        { "kind": "new", "title": "Sin interferir en tus juegos", "text": "En juegos a pantalla completa aparto tu Roamie y todos los clics van al juego." },
+        { "kind": "improved", "title": "Tarjetas al tamaño adecuado", "text": "Las tarjetas se abren en tamaño pequeño, grande o completo. ¡Gracias, LeoU29935!" },
+        { "kind": "improved", "title": "Sobre apps a pantalla completa", "text": "En Mac, tu Roamie aparece sobre apps y juegos a pantalla completa sin ocultarse." },
+        { "kind": "improved", "title": "Descripciones completas", "text": "Algunas descripciones se cortaban. Apunta a una para verla completa." },
+        { "kind": "fixed", "title": "Activación con AirPods", "text": "Con AirPods, la activación interrumpía el audio. Corregido. ¡Gracias, MASEGE!" },
+        { "kind": "fixed", "title": "Reconoce la activación", "text": "Al decir Hey Roamies, a veces creía que me llamabas por otro nombre. Ya no." },
+        { "kind": "fixed", "title": "Sin caída de sonido", "text": "Tras responder a la frase de activación, el sonido bajaba un momento. Ya no." },
+        { "kind": "fixed", "title": "Activación después de Esc", "text": "Tras cancelar con Esc, la activación podía dejar de escuchar por minutos. Corregido." },
+        { "kind": "fixed", "title": "Vuelve el indicador de escucha", "text": "Al cambiar de pantalla, podía ocultarse el indicador de escucha. ¡Gracias, mattschwarz!" }
       ]
     },
     {
       "version": "0.1.38",
       "date": "2026-11-13",
       "items": [
-        { "kind": "fixed", "title": "Talk in your language", "text": "Mac voice input was stuck in English. Now it uses your language. Thanks eduardocodes!" },
-        { "kind": "fixed", "title": "Typing works on Linux", "text": "On KDE, the ask box often ignored typing after you used another app. Thanks Cluttero!" }
+        { "kind": "fixed", "title": "Habla en tu idioma", "text": "La entrada de voz en Mac solo usaba inglés. Ahora usa tu idioma. ¡Gracias, eduardocodes!" },
+        { "kind": "fixed", "title": "Escritura en Linux", "text": "En KDE, el campo de preguntas ignoraba texto tras usar otra app. ¡Gracias, Cluttero!" }
       ]
     },
     {
       "version": "0.1.37",
       "date": "2026-11-13",
       "items": [
-        { "kind": "new", "title": "Send an agent", "text": "Say \"send an agent to…\" and a helper does the job in the background while you work." },
-        { "kind": "new", "title": "See what agents made", "text": "When an agent's done, its files pop up in the corner. Click one to open it." },
-        { "kind": "new", "title": "What's new", "text": "This page! After each update I'll show you what changed, right here." },
-        { "kind": "new", "title": "OpenCode keys", "text": "Got OpenCode Go or OpenCode credits? Add your key on the Model page and use it." },
-        { "kind": "improved", "title": "Better web reading", "text": "I upgraded how Roamies searches the web and reads pages, so answers are cleaner." },
-        { "kind": "new", "title": "Pin a card", "text": "Click the pin on a card and it stays put until you close it, even when you switch apps." },
-        { "kind": "new", "title": "Resize cards", "text": "Drag a card's corner to make it bigger or smaller, or blow it up to full screen." },
-        { "kind": "fixed", "title": "First click works", "text": "Clicking Allow or the panel while another app was in front did nothing. Now it works." },
-        { "kind": "fixed", "title": "Roamie shows up after sleep", "text": "If Roamies started while your screen slept, the Roamie never appeared. Fixed that." },
-        { "kind": "improved", "title": "Follows your screens", "text": "Plug in or unplug a screen and your Roamie moves over to where your screens are now." },
-        { "kind": "fixed", "title": "Talk key misfires", "text": "Holding the talk keys was sometimes taken for a shortcut. Talking works reliably now." },
-        { "kind": "fixed", "title": "Buttons no longer hidden", "text": "The little task label could cover Allow and Don't allow. It moves out of the way now." },
-        { "kind": "fixed", "title": "Commands on Windows", "text": "On Windows, commands with quotes in them failed. They run properly now." }
+        { "kind": "new", "title": "Envía un agente", "text": "Di \"envía un agente a…\" y trabajará en segundo plano mientras sigues con lo tuyo." },
+        { "kind": "new", "title": "Ve lo que hacen los agentes", "text": "Al terminar un agente, sus archivos aparecen en la esquina. Haz clic para abrirlos." },
+        { "kind": "new", "title": "Novedades", "text": "¡Esta página! Tras cada actualización te mostraré aquí lo que cambió." },
+        { "kind": "new", "title": "Claves de OpenCode", "text": "¿Tienes OpenCode Go o créditos de OpenCode? Añade tu clave en Modelo para usarla." },
+        { "kind": "improved", "title": "Mejor lectura web", "text": "Mejoré cómo Roamies busca y lee páginas web para dar respuestas más claras." },
+        { "kind": "new", "title": "Fija una tarjeta", "text": "Fija una tarjeta y seguirá visible hasta cerrarla, incluso al cambiar de app." },
+        { "kind": "new", "title": "Cambia el tamaño de tarjetas", "text": "Arrastra la esquina para cambiar el tamaño o ampliar la tarjeta a pantalla completa." },
+        { "kind": "fixed", "title": "Funciona el primer clic", "text": "Permitir y el panel no respondían al hacer clic con otra app delante. Ya funcionan." },
+        { "kind": "fixed", "title": "Roamie vuelve tras reposo", "text": "Si Roamies iniciaba con la pantalla en reposo, Roamie no aparecía. Corregido." },
+        { "kind": "improved", "title": "Sigue tus pantallas", "text": "Al conectar o desconectar una pantalla, tu Roamie se mueve a las pantallas actuales." },
+        { "kind": "fixed", "title": "Teclas de voz sin fallos", "text": "A veces mantener pulsadas las teclas de voz se tomaba por un atajo. Ya funciona." },
+        { "kind": "fixed", "title": "Botones visibles", "text": "La etiqueta de tarea podía tapar Permitir y No permitir. Ahora se aparta." },
+        { "kind": "fixed", "title": "Comandos en Windows", "text": "En Windows fallaban los comandos con comillas. Ahora funcionan." }
       ]
     },
     {
       "version": "0.1.36",
       "date": "2026-11-13",
       "items": [
-        { "kind": "fixed", "title": "Tooltips fit the panel again", "text": "I shrank the help popups in the panel so they stop covering everything." },
-        { "kind": "fixed", "title": "No more stray Claude processes", "text": "If Roamies crashed, Claude Code kept running in the background. I close it properly now." },
-        { "kind": "fixed", "title": "Logs don't grow forever", "text": "The helper logs kept getting bigger. I trim them now so they don't hog your disk." },
-        { "kind": "fixed", "title": "Old snaps get cleaned up", "text": "I made Roamies delete the area snaps you send once it's done with them." }
+        { "kind": "fixed", "title": "Ayuda ajustada al panel", "text": "Reduje las ayudas emergentes del panel para que no tapen todo." },
+        { "kind": "fixed", "title": "Sin procesos Claude huérfanos", "text": "Si Roamies fallaba, Claude Code seguía en segundo plano. Ahora lo cierro bien." },
+        { "kind": "fixed", "title": "Registros controlados", "text": "Los registros del asistente crecían sin parar. Ahora los recorto para ahorrar espacio." },
+        { "kind": "fixed", "title": "Se limpian las capturas", "text": "Roamies elimina las capturas de área que envías cuando termina de usarlas." }
       ]
     },
     {
       "version": "0.1.35",
       "date": "2026-11-12",
       "items": [
-        { "kind": "new", "title": "Gemini voices", "text": "I added Google's Gemini voices for your Roamie to talk with. Pick one in Voice." },
-        { "kind": "new", "title": "VoiceStudio voices", "text": "Got the VoiceStudio app? Roamies can now use its voices, right on your computer." },
-        { "kind": "new", "title": "Meet Rita X", "text": "I added a new look called Rita X. Try her out in Appearance." },
-        { "kind": "fixed", "title": "Windows 11 tray icon stays put", "text": "Windows 11 kept hiding the icon. I pin it next to the clock now." }
+        { "kind": "new", "title": "Voces de Gemini", "text": "Añadí las voces Gemini de Google para tu Roamie. Elige una en Voz." },
+        { "kind": "new", "title": "Voces de VoiceStudio", "text": "¿Tienes VoiceStudio? Roamies ya puede usar sus voces en tu equipo." },
+        { "kind": "new", "title": "Conoce a Rita X", "text": "Añadí una apariencia llamada Rita X. Pruébala en Apariencia." },
+        { "kind": "fixed", "title": "Icono fijo en Windows 11", "text": "Windows 11 ocultaba el icono. Ahora lo fijo junto al reloj." }
       ]
     },
     {
       "version": "0.1.35",
       "date": "2026-11-12",
       "items": [
-        { "kind": "fixed", "title": "Change or remove your keys", "text": "Every account now has Change key and Remove, so you're never stuck with an old key." }
+        { "kind": "fixed", "title": "Cambia o elimina tus claves", "text": "Cada cuenta permite cambiar o eliminar su clave para que no quedes con una antigua." }
       ]
     },
     {
       "version": "0.1.35",
       "date": "2026-11-12",
       "items": [
-        { "kind": "new", "title": "Local models with Ollama", "text": "I added Ollama (beta), so Roamies can run on AI models on your own computer." },
-        { "kind": "fixed", "title": "Errors instead of crashes", "text": "When a request failed, Roamies used to crash. Now it just tells you what went wrong." },
-        { "kind": "improved", "title": "Quicker, cheaper replies", "text": "I trimmed Roamies' instructions, so it thinks a bit faster and costs a bit less." }
+        { "kind": "new", "title": "Modelos locales con Ollama", "text": "Añadí Ollama (beta) para usar Roamies con modelos de IA en tu equipo." },
+        { "kind": "fixed", "title": "Errores sin cierres", "text": "Antes Roamies fallaba si una solicitud fallaba. Ahora indica qué salió mal." },
+        { "kind": "improved", "title": "Respuestas rápidas y económicas", "text": "Acorté las instrucciones de Roamies para que piense más rápido y cueste menos." }
       ]
     },
     {
       "version": "0.1.35",
       "date": "2026-11-12",
       "items": [
-        { "kind": "new", "title": "Repeating reminders", "text": "Ask for a reminder every day, week or month and Roamies keeps it going." }
+        { "kind": "new", "title": "Recordatorios recurrentes", "text": "Pide un recordatorio diario, semanal o mensual y Roamies lo repetirá." }
       ]
     },
     {
       "version": "0.1.35",
       "date": "2026-11-12",
       "items": [
-        { "kind": "fixed", "title": "Typing in Notepad works again", "text": "On Windows 11, typing in Notepad came out scrambled. I fixed it, emoji included." }
+        { "kind": "fixed", "title": "Escritura en Notepad", "text": "En Windows 11, el texto salía desordenado en Notepad. Corregido, incluidos emojis." }
       ]
     },
     {
       "version": "0.1.35",
       "date": "2026-11-12",
       "items": [
-        { "kind": "new", "title": "Just say \"Hey Roamies\"", "text": "On a Mac you can now wake your Roamie with your voice. No keys needed." },
-        { "kind": "improved", "title": "Errors in plain English", "text": "I rewrote the error messages so they make sense, with a short code if you need help." }
+        { "kind": "new", "title": "Solo di \"Hey Roamies\"", "text": "En Mac ya puedes activar tu Roamie con la voz, sin usar teclas." },
+        { "kind": "improved", "title": "Errores en inglés claro", "text": "Reescribí los errores para que sean claros, con un código breve para pedir ayuda." }
       ]
     },
     {
       "version": "0.1.35",
       "date": "2026-11-11",
       "items": [
-        { "kind": "new", "title": "Type to ask", "text": "Tap ⌥⌘ (Ctrl+Shift on PC) and a text box pops up by your cursor. You can pick the keys." }
+        { "kind": "new", "title": "Escribe tu pregunta", "text": "Pulsa ⌥⌘ (Ctrl+Shift en PC) para escribir junto al cursor. Puedes elegir las teclas." }
       ]
     },
     {
       "version": "0.1.34",
       "date": "2026-11-11",
       "items": [
-        { "kind": "new", "title": "Explanations you can see", "text": "Ask how something works and Roamies draws it: flows, tables, charts, maps and maths." },
-        { "kind": "new", "title": "Quizzes and 3D models", "text": "It can quiz you, label photos and show moving parts in 3D, like an engine." }
+        { "kind": "new", "title": "Explicaciones visuales", "text": "Pregunta cómo funciona algo y Roamies dibuja flujos, tablas, gráficos, mapas y más." },
+        { "kind": "new", "title": "Cuestionarios y modelos 3D", "text": "Puede hacerte preguntas, etiquetar fotos y mostrar piezas móviles en 3D, como un motor." }
       ]
     },
     {
       "version": "0.1.34",
       "date": "2026-11-11",
       "items": [
-        { "kind": "new", "title": "Save diagnostics", "text": "Something broken? Hit Save diagnostics in About and send me the file." },
-        { "kind": "improved", "title": "Clearer mic errors", "text": "When the mic isn't working, Roamies now says why and how to fix it." },
-        { "kind": "improved", "title": "A tidier panel", "text": "I split long lists into pages, put updates up top and added a Quit button." }
+        { "kind": "new", "title": "Guardar diagnósticos", "text": "¿Algo falla? Pulsa Guardar diagnósticos en Acerca de y envíame el archivo." },
+        { "kind": "improved", "title": "Errores de micrófono más claros", "text": "Si el micrófono no funciona, Roamies explica por qué y cómo solucionarlo." },
+        { "kind": "improved", "title": "Un panel más ordenado", "text": "Dividí las listas largas en páginas, subí las novedades y añadí un botón para salir." }
       ]
     },
     {
       "version": "0.1.33",
       "date": "2026-11-10",
       "items": [
-        { "kind": "new", "title": "Roamies on Linux (beta)", "text": "I brought Roamies to Linux, voice and all. It works on X11 and Wayland." }
+        { "kind": "new", "title": "Roamies en Linux (beta)", "text": "Llevé Roamies a Linux, incluida la voz. Funciona en X11 y Wayland." }
       ]
     },
     {
       "version": "0.1.32",
       "date": "2026-11-10",
       "items": [
-        { "kind": "new", "title": "Watch it work", "text": "Your Roamie now hops along with the cursor while it works in other apps." },
-        { "kind": "new", "title": "Allow buttons", "text": "Before Roamies does something risky, you get Allow and Don't allow buttons." },
-        { "kind": "new", "title": "Keep talking, hands-free", "text": "After a reply, Roamies keeps listening for a moment so you can just carry on." },
-        { "kind": "fixed", "title": "Esc clears drawings", "text": "Pressing Esc with drawings on screen now does what you'd expect." },
-        { "kind": "fixed", "title": "Keys go to the right app", "text": "Keys Roamies presses no longer land in some other app by mistake." },
-        { "kind": "fixed", "title": "Window outlines line up", "text": "The frame Roamies draws around a window now sits right on its edges." }
+        { "kind": "new", "title": "Míralo trabajar", "text": "Tu Roamie sigue el cursor mientras trabaja en otras aplicaciones." },
+        { "kind": "new", "title": "Botones de permiso", "text": "Antes de una acción riesgosa, Roamies ofrece los botones Permitir y No permitir." },
+        { "kind": "new", "title": "Sigue hablando sin manos", "text": "Tras responder, Roamies escucha un momento más para que puedas continuar." },
+        { "kind": "fixed", "title": "Esc borra los dibujos", "text": "Al pulsar Esc con dibujos en pantalla, ahora se borran como esperas." },
+        { "kind": "fixed", "title": "Teclas en la app correcta", "text": "Las teclas que pulsa Roamies ya no llegan por error a otra aplicación." },
+        { "kind": "fixed", "title": "Contornos bien alineados", "text": "El marco que Roamies dibuja alrededor de una ventana coincide con sus bordes." }
       ]
     },
     {
       "version": "0.1.32",
       "date": "2026-11-09",
       "items": [
-        { "kind": "fixed", "title": "Panel opens at full size", "text": "On Macs with mixed screens the panel opened half size or on the wrong screen. Fixed." }
+        { "kind": "fixed", "title": "Panel a tamaño completo", "text": "En Mac con pantallas mixtas, el panel abría a mitad de tamaño o en otra pantalla. Ya no." }
       ]
     },
     {
       "version": "0.1.31",
       "date": "2026-11-09",
       "items": [
-        { "kind": "fixed", "title": "No more silent stalls", "text": "Sometimes Roamies just went quiet. I found the cause and fixed it." },
-        { "kind": "fixed", "title": "Chats survive updates", "text": "Your chats and Get to Know Me answers no longer vanish after an update." },
-        { "kind": "fixed", "title": "Typing cursor is back", "text": "The blinking cursor in text boxes was hidden. You can see it again." },
-        { "kind": "new", "title": "Updates in the panel", "text": "When an update is ready, you'll see it at the top of the panel." }
+        { "kind": "fixed", "title": "Sin pausas silenciosas", "text": "A veces Roamies se quedaba en silencio. Encontré y corregí la causa." },
+        { "kind": "fixed", "title": "Chats tras actualizar", "text": "Tus chats y respuestas de Conóceme ya no desaparecen tras una actualización." },
+        { "kind": "fixed", "title": "Vuelve el cursor de texto", "text": "El cursor parpadeante en los campos de texto estaba oculto. Ya puedes verlo." },
+        { "kind": "new", "title": "Actualizaciones en el panel", "text": "Cuando haya una actualización lista, la verás en la parte superior del panel." }
       ]
     },
     {
       "version": "0.1.30",
       "date": "2026-11-09",
       "items": [
-        { "kind": "new", "title": "Windows catches up", "text": "On Windows, Roamies can now click and type for you, snap an area and circle things." }
+        { "kind": "new", "title": "Windows se pone al día", "text": "En Windows, Roamies ya puede hacer clic, escribir, capturar un área y rodear cosas." }
       ]
     },
     {
       "version": "0.1.29",
       "date": "2026-11-09",
       "items": [
-        { "kind": "fixed", "title": "Saving temp files on Windows", "text": "A safety check wrongly blocked saving temp files on Windows. Fixed." }
+        { "kind": "fixed", "title": "Archivos temporales en Windows", "text": "Una comprobación de seguridad bloqueaba por error archivos temporales en Windows. Ya no." }
       ]
     },
     {
       "version": "0.1.29",
       "date": "2026-11-08",
       "items": [
-        { "kind": "improved", "title": "Sharper pointing", "text": "Rings now fit what's on screen exactly, and Roamies finds even single letters." },
-        { "kind": "improved", "title": "Marks every match", "text": "Ask where something is and Roamies marks every spot it shows up, not just one." }
+        { "kind": "improved", "title": "Señalado más preciso", "text": "Los anillos se ajustan a la pantalla y Roamies encuentra hasta letras individuales." },
+        { "kind": "improved", "title": "Marca cada coincidencia", "text": "Pregunta dónde está algo y Roamies marca cada lugar donde aparece, no solo uno." }
       ]
     },
     {
       "version": "0.1.29",
       "date": "2026-11-08",
       "items": [
-        { "kind": "fixed", "title": "Tighter safety checks", "text": "I closed a few gaps where risky commands could slip past the safety checks." },
-        { "kind": "improved", "title": "Bounces back from crashes", "text": "If Roamies' brain crashes, it restarts by itself now." },
-        { "kind": "improved", "title": "Trusted Mac install", "text": "The Mac download is notarized by Apple now, so it opens cleanly. Needs macOS 13.5+." },
-        { "kind": "new", "title": "Privacy notice", "text": "I wrote down exactly what Roamies does with your data. Short version: I collect nothing." }
+        { "kind": "fixed", "title": "Mayor seguridad", "text": "Cerré algunos huecos por los que podían pasar comandos riesgosos." },
+        { "kind": "improved", "title": "Recuperación tras fallos", "text": "Si falla el cerebro de Roamies, ahora se reinicia solo." },
+        { "kind": "improved", "title": "Instalación segura en Mac", "text": "Apple certifica la descarga de Mac para que se abra sin problemas. Requiere macOS 13.5+." },
+        { "kind": "new", "title": "Aviso de privacidad", "text": "Expliqué qué hace Roamies con tus datos. En resumen: no recopilo nada." }
       ]
     },
     {
       "version": "0.1.28",
       "date": "2026-11-08",
       "items": [
-        { "kind": "fixed", "title": "Steps said once, not twice", "text": "Guided steps were sometimes read out twice. Now you hear each one once." }
+        { "kind": "fixed", "title": "Pasos leídos una sola vez", "text": "A veces se leían dos veces los pasos guiados. Ahora escuchas cada uno una sola vez." }
       ]
     },
     {
       "version": "0.1.27",
       "date": "2026-11-08",
       "items": [
-        { "kind": "fixed", "title": "Updates download reliably", "text": "Updates failed when GitHub was slow. I added a backup route so they come through." }
+        { "kind": "fixed", "title": "Descargas más fiables", "text": "Las actualizaciones fallaban si GitHub iba lento. Añadí una ruta alternativa." }
       ]
     },
     {
       "version": "0.1.25",
       "date": "2026-11-08",
       "items": [
-        { "kind": "fixed", "title": "No more reading out code", "text": "After a restart, Roamies sometimes read its own tool calls aloud. Not anymore." },
-        { "kind": "fixed", "title": "Web answers in the right spot", "text": "Web answer cards open where the drawn cards go, and don't scroll sideways." }
+        { "kind": "fixed", "title": "Sin leer código en voz alta", "text": "Tras reiniciar, Roamies a veces leía sus llamadas a herramientas. Ya no." },
+        { "kind": "fixed", "title": "Respuestas web en su lugar", "text": "Las tarjetas web se abren donde van los dibujos y no se desplazan de lado." }
       ]
     },
     {
       "version": "0.1.24",
       "date": "2026-11-08",
       "items": [
-        { "kind": "fixed", "title": "Drawings clear on new pages", "text": "Drawings stuck around when a page was slow to read. They clear properly now." }
+        { "kind": "fixed", "title": "Dibujos borrados en páginas", "text": "Los dibujos quedaban en pantalla si una página tardaba en leerse. Ya se borran." }
       ]
     },
     {
       "version": "0.1.23",
       "date": "2026-11-08",
       "items": [
-        { "kind": "fixed", "title": "Drawings follow the screen", "text": "When the page changes under a drawing, Roamies wipes it, in any app." }
+        { "kind": "fixed", "title": "Dibujos siguen la pantalla", "text": "Si cambia la página bajo un dibujo, Roamies lo borra en cualquier aplicación." }
       ]
     },
     {
       "version": "0.1.22",
       "date": "2026-11-08",
       "items": [
-        { "kind": "improved", "title": "Replies start sooner", "text": "I cut the wait before Roamies starts talking, and gave each voice more variety." },
-        { "kind": "improved", "title": "Photo cards fit", "text": "Photo cards now size themselves to the picture." }
+        { "kind": "improved", "title": "Respuestas más rápidas", "text": "Reduje la espera antes de que hable Roamies y di más variedad a cada voz." },
+        { "kind": "improved", "title": "Tarjetas de fotos ajustadas", "text": "Las tarjetas de fotos ahora se ajustan al tamaño de la imagen." }
       ]
     },
     {
       "version": "0.1.22",
       "date": "2026-11-08",
       "items": [
-        { "kind": "fixed", "title": "Stop really stops", "text": "After you hit Stop, leftover tool labels no longer hang around." }
+        { "kind": "fixed", "title": "Detener sí detiene", "text": "Al pulsar Detener, ya no quedan etiquetas de herramientas en pantalla." }
       ]
     }
   ]
