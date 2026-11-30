@@ -8,7 +8,7 @@ export const QUESTIONS = 4;
 const NOTE = '[Getting to know you: a note from the app, not typed by the user]';
 
 // me: its own name, its look's (JARVIS, Sarah…).
-export const opener = (name, me = 'JARVIS') => `Hi ${name}, I'm ${me}! I'm here to help you get things done and keep you on track, whatever you're going for. I'm just curious about you, so I've got four quick questions. What are you working on these days?`;
+export const opener = (name, me = 'JARVIS') => `¡Hola, ${name}! Soy ${me}. Estoy aquí para ayudarte a hacer las cosas y avanzar hacia tus objetivos. Me gustaría conocerte, así que tengo cuatro preguntas rápidas. ¿En qué estás trabajando últimamente?`;
 
 const RULES = (name) => `This is a short, relaxed get-to-know-you chat; ${name} just set you up. Be a curious friend who happens to be a little pixel creature on their screen, not an interviewer or a coach. You want the general shape of their days: what they do, what they're working on or learning, the apps and projects they live in (by name), and ONE real goal in their words (a launch, a number, a deadline, a thing they want to exist; doing their job well is a full answer, never push for a bigger dream). Never assume they run a business. Never ask about their personal life, what's blocking them, how they'll get there, or their name. No tools this chat. Keep it in bubbles: no "- " lines, no dashes of any kind.
 SKIPPING: if they want to skip, stop or get out of this chat (any words, any language), let them: ONE short friendly line with no question in it, and nothing else. Don't argue or ask why.
@@ -48,9 +48,9 @@ export const wantsSkip = (text) => /^\s*(?:(?:please\s+)?(?:skip|stop|cancel|qui
 export const endsChat = (reply) => !/\?/.test(plain(reply));
 
 /** The question in a reply, for the answer box's placeholder: the last sentence ending in "?". */
-export function questionIn(reply, fallback = 'Type your answer…') {
+export function questionIn(reply, fallback = 'Escribe tu respuesta…') {
   const text = String(reply ?? '').replace(/^\s*\[\w+\]\s*/, '').replace(/\s+/g, ' ').trim();
-  let q = text.match(/[^.!?]*\?/g)?.at(-1)?.replace(/^[^\p{L}\p{N}]+/u, '').trim();
+  let q = text.match(/[^.!?]*\?/g)?.at(-1)?.replace(/^[^\p{L}\p{N}¿]+/u, '').trim();
   // Too long for the box ("Okay, last one: have you used X before, like A, B or C?"): keep the question itself.
   if (q && q.length > 90) {
     const core = q.slice(q.lastIndexOf(':') + 1).split(/,|\s(?:like|such as)\s/)[0].trim().replace(/\?*$/, '?');
@@ -83,12 +83,12 @@ export const goalFrom = (facts = []) => facts.map((f) => String(f.text ?? f)).fi
 export function tourBeats(name, me = 'JARVIS', goal = null, { mac = true } = {}) {
   const ask = (value) => ({ do: 'ask', value });
   const beats = [
-    { say: `[warm] Okay ${name}, here's what I can do. Tap one to try it.`, marks: [{ kind: 'ticket', n: 1, title: 'Show you how', text: "Ask how to do something in an app and I'll draw each step right on your screen.", label: 'Try it', action: ask(mac ? 'How do I take a screenshot on this Mac?' : 'How do I change my wallpaper?') }] },
-    { say: "I can sketch out anything you're curious about.", marks: [{ kind: 'ticket', n: 2, title: 'Explain it', text: 'Graphs, timelines, molecules, even little 3D models, drawn while I talk.', label: 'Try it', action: ask('Explain compound interest with a graph') }] },
-    { say: "And I'll keep you to what you say you'll do.", marks: [{ kind: 'ticket', n: 3, title: 'Keep you on track', text: "Tell me what you'll do and when, and I'll nudge you.", label: 'Try it', action: ask('Remind me in 10 minutes to stretch') }] },
+    { say: `[warm] ${name}, esto es lo que puedo hacer. Toca una opción para probarla.`, marks: [{ kind: 'ticket', n: 1, title: 'Mostrarte cómo', text: 'Pregunta cómo hacer algo en una aplicación y dibujaré cada paso en tu pantalla.', label: 'Pruébalo', action: ask(mac ? '¿Cómo hago una captura de pantalla en esta Mac?' : '¿Cómo cambio mi fondo de pantalla?') }] },
+    { say: 'Puedo dibujar lo que quieras aprender.', marks: [{ kind: 'ticket', n: 2, title: 'Explicarlo', text: 'Gráficas, cronologías, moléculas y hasta modelos 3D, dibujados mientras hablo.', label: 'Pruébalo', action: ask('Explica el interés compuesto con una gráfica') }] },
+    { say: 'Y te ayudaré a cumplir lo que te propongas.', marks: [{ kind: 'ticket', n: 3, title: 'Mantener el rumbo', text: 'Dime qué harás y cuándo, y te lo recordaré.', label: 'Pruébalo', action: ask('Recuérdame dentro de 10 minutos que me estire') }] },
   ];
   const g = goal && String(goal).replace(/\s+/g, ' ').trim().slice(0, 110);
-  if (g) beats.push({ say: `[bright] And this is what we're going for. I'm in, ${name}.`, marks: [{ kind: 'medal', title: 'your goal', text: g }, { kind: 'emote', name: 'hype' }] });
+  if (g) beats.push({ say: `[bright] Este es nuestro objetivo. Cuentas conmigo, ${name}.`, marks: [{ kind: 'medal', title: 'tu objetivo', text: g }, { kind: 'emote', name: 'hype' }] });
   return beats.map((b) => ({ ...b, say: b.say.slice(0, 240) }));
 }
 
@@ -99,16 +99,16 @@ export const SHOWCASE = ['web', 'graph', 'timeline', 'molecule', 'model', 'list'
 const savings = (rate) => Array.from({ length: 16 }, (_, i) => [i * 2, Math.round(1000 * (1 + rate) ** (i * 2))]);
 export function showcaseBeats(name, me = 'JARVIS') {
   const beats = [
-    { say: `[warm] Here's a quick look at what I can do, ${name}. First, I can search the web for you.`, marks: [{ kind: 'card', title: 'web search', heading: 'How tall is Everest?', text: '8,849 metres. China and Nepal agreed on that height together in 2020.', sources: [{ name: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Mount_Everest' }, { name: 'BBC', url: 'https://www.bbc.com/news/world-asia-55218208' }] }] },
-    { say: 'I can turn numbers into graphs, like how saving grows.', marks: [{ kind: 'graph', title: '$1,000 over 30 years', x_range: [0, 30], plots: [{ points: savings(0.07), tone: 'accent', label: 'at 7%' }, { points: savings(0), tone: 'amber', label: 'under the bed' }] }] },
-    { say: 'Timelines, so history makes sense.', marks: [{ kind: 'timeline', title: 'the space race', events: [{ when: '1957', text: 'Sputnik' }, { when: '1961', text: 'First person in space' }, { when: '1969', text: 'Moon landing' }, { when: '1998', text: 'Space station' }] }] },
-    { say: 'Science too. This is caffeine, the stuff in your coffee.', marks: [{ kind: 'molecule', smiles: 'CN1C=NC2=C1C(=O)N(C)C(=O)N2C', label: 'caffeine' }] },
-    { say: 'And little 3D models, like Saturn and a moon.', marks: [{ kind: 'model', title: 'saturn', parts: [
-      { shape: 'sphere', size: [1, 1, 1], tone: 'amber', label: 'Saturn' },
-      { shape: 'torus', size: [2.1, 0.5, 2.1], rot: [24, 0, 10], tone: 'white', label: 'rings' },
-      { shape: 'sphere', at: [1.5, 0.5, 0], size: [0.22, 0.22, 0.22], tone: 'sky', label: 'Titan' }] }] },
-    { say: "I'll plan things with you and keep you on track.", marks: [{ kind: 'list', title: 'this week', items: ['Finish the slides by Thursday', 'Call the dentist', 'Gym on Monday and Wednesday'] }] },
-    { say: `[bright] That's a taste. Ask ${me} for any of it, any time.`, marks: [{ kind: 'emote', name: 'hype' }] },
+    { say: `[warm] ${name}, veamos algunas cosas que puedo hacer. Primero, buscar en internet.`, marks: [{ kind: 'card', title: 'búsqueda en internet', heading: '¿Cuánto mide el Everest?', text: '8.849 metros. China y Nepal acordaron esa altura en 2020.', sources: [{ name: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Mount_Everest' }, { name: 'BBC', url: 'https://www.bbc.com/news/world-asia-55218208' }] }] },
+    { say: 'Puedo convertir números en gráficas, como el crecimiento de tus ahorros.', marks: [{ kind: 'graph', title: '$1.000 durante 30 años', x_range: [0, 30], plots: [{ points: savings(0.07), tone: 'accent', label: 'al 7%' }, { points: savings(0), tone: 'amber', label: 'bajo el colchón' }] }] },
+    { say: 'También cronologías para entender la historia.', marks: [{ kind: 'timeline', title: 'la carrera espacial', events: [{ when: '1957', text: 'Sputnik' }, { when: '1961', text: 'Primera persona en el espacio' }, { when: '1969', text: 'Llegada a la Luna' }, { when: '1998', text: 'Estación espacial' }] }] },
+    { say: 'Y ciencia. Esto es cafeína, como la que hay en tu café.', marks: [{ kind: 'molecule', smiles: 'CN1C=NC2=C1C(=O)N(C)C(=O)N2C', label: 'cafeína' }] },
+    { say: 'Y modelos 3D, como Saturno y una de sus lunas.', marks: [{ kind: 'model', title: 'Saturno', parts: [
+      { shape: 'sphere', size: [1, 1, 1], tone: 'amber', label: 'Saturno' },
+      { shape: 'torus', size: [2.1, 0.5, 2.1], rot: [24, 0, 10], tone: 'white', label: 'anillos' },
+      { shape: 'sphere', at: [1.5, 0.5, 0], size: [0.22, 0.22, 0.22], tone: 'sky', label: 'Titán' }] }] },
+    { say: 'Te ayudaré a planear y a mantener el rumbo.', marks: [{ kind: 'list', title: 'esta semana', items: ['Terminar las diapositivas antes del jueves', 'Llamar al dentista', 'Ir al gimnasio el lunes y el miércoles'] }] },
+    { say: `[bright] Esto es solo una muestra. Pídele a ${me} cualquiera de estas cosas cuando quieras.`, marks: [{ kind: 'emote', name: 'hype' }] },
   ];
   return beats.map((b) => ({ ...b, say: b.say.slice(0, 240) }));
 }

@@ -18,6 +18,11 @@ for (const bad of ['Bob', 'Mr Friday', 'R2D2', 'Fri-day', 'okay', 'Alexa', 'x'.r
   assert.equal(r.ok, false, `${bad} is refused`);
   assert.ok(r.why.length > 5, 'with a reason');
 }
+assert.equal(cleanWakeName('Mr Friday').why, 'Una sola palabra, por favor, como Friday.');
+assert.equal(cleanWakeName('R2D2').why, 'Solo letras, por favor.');
+assert.equal(cleanWakeName('Bob').why, 'Al menos 4 letras para evitar activaciones por error.');
+assert.equal(cleanWakeName('x'.repeat(21)).why, 'Como máximo, 20 letras.');
+assert.equal(cleanWakeName('Alexa').why, '«Alexa» es una palabra habitual o activa otro asistente. Elige un nombre.');
 assert.equal(wakeName({}), 'Jarvis');
 assert.equal(wakeName({ wakeName: 'Friday' }), 'Friday');
 console.log('wake name tests: passed');

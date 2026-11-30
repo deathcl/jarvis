@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { QUESTIONS, opener, openNote, answerNote, answerTurn, wantsSkip, endsChat, questionIn, splitTurn, plain, stripNote } from '../intro.mjs';
 
 assert.equal(QUESTIONS, 4);
-assert.match(opener('Ken'), /^Hi Ken, I'm JARVIS!.*four quick questions\. What are you working on these days\?$/);
-assert.match(opener('Ken', 'Sarah'), /^Hi Ken, I'm Sarah! /, "each look says its own name");
+assert.match(opener('Ken'), /^¡Hola, Ken! Soy JARVIS\..*cuatro preguntas rápidas\. ¿En qué estás trabajando últimamente\?$/);
+assert.match(opener('Ken', 'Sarah'), /^¡Hola, Ken! Soy Sarah\. /, "each look says its own name");
 assert.ok(!/[—–]| - /.test(opener('Ken')), 'no dashes in the opener');
-assert.match(openNote('Ken'), /word for word.*"\[wave\] Hi Ken/s);
+assert.match(openNote('Ken'), /word for word.*"\[wave\] ¡Hola, Ken/s);
 
 // Answers 1 and 2 get a follow-up question, 3 gets the fixed AI question, 4 wraps up (a memory pass saves the facts).
 assert.match(answerNote(1, 'Ken'), /answer 1 of 4.*ONE easy question.*2 free questions left/s);
@@ -30,9 +30,11 @@ assert.match(answerNote(2, 'Ken'), /want to stop, one short line with no questio
 assert.match(answerNote(3, 'Ken'), /want to stop, one short line with no question/);
 
 assert.equal(questionIn('[wave] Hi Ken! I make things. What are you working on these days?'), 'What are you working on these days?');
+assert.equal(questionIn('[wave] ¡Hola! ¿En qué estás trabajando?'), '¿En qué estás trabajando?');
+assert.equal(questionIn('Perfecto. 😄 ¿Qué aplicaciones usas?'), '¿Qué aplicaciones usas?');
 assert.equal(questionIn('Videos, nice. What kind of videos do you make? Could be tutorials, vlogs, or something else entirely.'), 'What kind of videos do you make?');
-assert.equal(questionIn('No question here.'), 'Type your answer…');
-assert.equal(questionIn(`${'a'.repeat(120)}?`), 'Type your answer…', 'too long for the box');
+assert.equal(questionIn('No question here.'), 'Escribe tu respuesta…');
+assert.equal(questionIn(`${'a'.repeat(120)}?`), 'Escribe tu respuesta…', 'too long for the box');
 assert.equal(questionIn('VS Code, nice. 😄 What\'s the actual thing you\'re going for right now? Could be X.'), "What's the actual thing you're going for right now?", 'no emoji in front');
 assert.equal(questionIn("100k by summer, love it! Okay, last one: have you used AI helpers before, like ChatGPT, Claude, Gemini, an AI that does things on your computer, or none yet?"), 'Have you used AI helpers before?', 'long question cut to its core');
 // The guide window shows the reaction, the question as the heading, and the nudge after it.
@@ -57,7 +59,9 @@ console.log('intro tests: passed');
   assert.equal(withGoal.at(-1).marks[0].kind, 'medal');
   assert.ok(!without.some((b) => b.marks.some((m) => m.kind === 'medal')), 'no goal, no medal');
   assert.ok(withGoal.slice(0, 3).every((b) => b.marks[0].kind === 'ticket' && b.marks[0].action?.do === 'ask'), 'each ticket has a button that asks');
-  assert.match(without[0].marks[0].action.value, /wallpaper/, 'no words-on-screen how-to off the Mac');
+  assert.match(without[0].marks[0].action.value, /fondo de pantalla/, 'no words-on-screen how-to off the Mac');
+  assert.equal(withGoal[0].marks[0].label, 'Pruébalo');
+  assert.equal(withGoal.at(-1).marks[0].title, 'tu objetivo');
   console.log('tour tests: passed');
 }
 // The capability showcase: fixed beats that pass the draw tool's checks, one card per listed capability, in order.
@@ -70,6 +74,8 @@ console.log('intro tests: passed');
   assert.equal(beats.length, SHOWCASE.length + 1, 'one beat per capability, then a wrap-up');
   assert.deepEqual(beats.slice(0, -1).map((b) => b.marks[0].kind), ['card', 'graph', 'timeline', 'molecule', 'model', 'list']);
   assert.ok(beats[0].marks[0].sources.length, 'the web search card shows where it came from');
+  assert.equal(beats[0].marks[0].heading, '¿Cuánto mide el Everest?');
+  assert.equal(beats[5].marks[0].title, 'esta semana');
   assert.match(beats.at(-1).say, /Sarah/, 'the wrap-up uses the look\'s name');
   assert.ok(!beats.some((b) => b.marks.some((m) => m.action || m.at)), 'nothing to click and nothing on the screen to find');
   console.log('showcase tests: passed');

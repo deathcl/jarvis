@@ -34,7 +34,7 @@ for (const area of AREA_NAMES) {
   assert.ok(p.text.includes(`(${p.code})`), `${area}: "${p.text}" carries its code`);
   assert.match(p.raw, /zxqv never seen before/, 'the raw error is kept for the log');
 }
-assert.equal(explain('sign-in', 'zxqv').text, "Sign-in didn't work (E10). Try again.");
+assert.equal(explain('sign-in', 'zxqv').text, "Falló el acceso (E10). Reintenta.");
 assert.equal(explain('no such area', 'zxqv').code, 'E20', 'an unknown area is worded as a reply');
 
 // ---- nasty input never reaches the line
@@ -67,7 +67,7 @@ for (const err of [
   Object.assign(new Error('ChatGPT token exchange failed (400): invalid_grant'), { name: 'ChatGPTSignInError', reason: 'invalid_grant', status: 400, detail: 'Invalid authorization code', retried: true, returning: false, callbackToExchangeMs: 412 }),
 ]) {
   const p = explain('sign-in', err, { who: 'ChatGPT' });
-  assert.deepEqual([p.code, p.text, p.known, p.copy], ['E13', "ChatGPT sign-in didn't finish. Try again.", true, true]);
+  assert.deepEqual([p.code, p.text, p.known, p.copy], ['E13', "Falló el acceso a ChatGPT. Reintenta.", true, true]);
 }
 const typed = explain('sign-in', Object.assign(new Error('ChatGPT token exchange failed (400): invalid_grant'), { name: 'ChatGPTSignInError', reason: 'invalid_grant', status: 400, detail: 'Invalid authorization code', retried: true, returning: false, callbackToExchangeMs: 412 }));
 assert.match(typed.raw, /reason=invalid_grant status=400 detail=Invalid authorization code returning=false retried=true callbackToExchangeMs=412/, 'what OpenAI said is in the details');
@@ -76,51 +76,51 @@ assert.match(typed.raw, /reason=invalid_grant status=400 detail=Invalid authoriz
 const fetchFailed = Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('getaddrinfo ENOTFOUND auth.openai.com'), { code: 'ENOTFOUND' }) });
 const planOff = Object.assign(new Error("ChatGPT plan use isn't enabled for GG Coder. Allow Use your ChatGPT plan, or add an OpenAI API key."), { name: 'ChatGPTPlanNotEnabledError' });
 const CASES = [
-  ['sign-in', planOff, 'ChatGPT', "Your ChatGPT plan can't be used here. Use an API key."],
-  ['sign-in', fetchFailed, 'ChatGPT', "Can't reach ChatGPT. Check your internet."],
-  ['sign-in', new Error("ChatGPT sign-in didn't come back from the browser. Try again."), 'ChatGPT', "ChatGPT didn't come back from the browser. Try again."],
-  ['sign-in', new Error('Sign-in listener closed without a callback.'), 'ChatGPT', "ChatGPT didn't come back from the browser. Try again."],
-  ['sign-in', new Error('Sign-in cancelled.'), 'Claude', 'Sign-in cancelled.'],
-  ['sign-in', Object.assign(new Error('ChatGPT sign-in was cancelled.'), { name: 'AbortError' }), 'ChatGPT', 'Sign-in cancelled.'],
-  ['sign-in', new Error('ChatGPT token exchange failed (401): invalid_client'), 'ChatGPT', "ChatGPT setup didn't finish. Try again."],
-  ['sign-in', new Error('That was a different ChatGPT account. Continue with ChatGPT again to connect it.'), 'ChatGPT', 'That was a different ChatGPT account. Try again.'],
-  ['sign-in', new Error('ChatGPT ID token nonce mismatch.'), 'ChatGPT', "ChatGPT's answer looked wrong. Try again."],
-  ['sign-in', new Error("Claude sign-in didn't finish. Try again."), 'Claude', "Claude sign-in didn't finish. Try again."],
-  ['reply', new Error('401 {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}'), 'Anthropic', 'My Anthropic login stopped working. Sign in again.'],
-  ['reply', new Error('Not logged in'), 'OpenAI', 'My OpenAI login stopped working. Sign in again.'],
-  ['reply', new Error('429 Too Many Requests: rate limit reached'), 'OpenAI', "I've hit this model's usage limit. Pick another model."],
-  ['reply', new Error('You exceeded your current quota (insufficient_quota)'), 'OpenAI', 'This account is out of credit. Top up or switch model.'],
-  ['reply', new Error('529 {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}'), 'Anthropic', 'Anthropic is having trouble right now. Try again soon.'],
-  ['reply', new Error('prompt is too long: 250000 tokens > 200000 maximum'), 'Anthropic', 'This chat got too long. Start a new one.'],
-  ['reply', new Error('The model `gpt-9` does not exist or you do not have access to it.'), 'OpenAI', "That model isn't available. Pick another one."],
-  ['reply', fetchFailed, 'Kimi (Moonshot)', "Can't reach Kimi (Moonshot). Check your internet."],
-  ['reply', new Error('Claude Code is updating. Ask me again in a minute.'), 'Anthropic', 'Claude Code is updating. Ask me again in a minute.'],
-  ['reply', new Error("Claude Code didn't update: fetch failed"), 'Anthropic', "Can't reach Anthropic. Check your internet."],
-  ['reply', new Error('API Error: Output blocked by content filtering policy'), 'Anthropic', "Anthropic's filter stopped that answer. Ask another way."],
-  ['reply', new Error('finish_reason: content_filter'), 'OpenAI', "OpenAI's filter stopped that answer. Ask another way."],
+  ['sign-in', planOff, 'ChatGPT', "Tu plan ChatGPT no sirve aquí. Usa una clave API."],
+  ['sign-in', fetchFailed, 'ChatGPT', "Sin conexión con ChatGPT. Revisa internet."],
+  ['sign-in', new Error("ChatGPT sign-in didn't come back from the browser. Try again."), 'ChatGPT', "ChatGPT no volvió del navegador. Reintenta."],
+  ['sign-in', new Error('Sign-in listener closed without a callback.'), 'ChatGPT', "ChatGPT no volvió del navegador. Reintenta."],
+  ['sign-in', new Error('Sign-in cancelled.'), 'Claude', "Inicio de sesión cancelado."],
+  ['sign-in', Object.assign(new Error('ChatGPT sign-in was cancelled.'), { name: 'AbortError' }), 'ChatGPT', "Inicio de sesión cancelado."],
+  ['sign-in', new Error('ChatGPT token exchange failed (401): invalid_client'), 'ChatGPT', "Falló configurar ChatGPT. Reintenta."],
+  ['sign-in', new Error('That was a different ChatGPT account. Continue with ChatGPT again to connect it.'), 'ChatGPT', "Era otra cuenta de ChatGPT. Reintenta."],
+  ['sign-in', new Error('ChatGPT ID token nonce mismatch.'), 'ChatGPT', "Respuesta inválida de ChatGPT. Reintenta."],
+  ['sign-in', new Error("Claude sign-in didn't finish. Try again."), 'Claude', "Falló el acceso a Claude. Reintenta."],
+  ['reply', new Error('401 {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}'), 'Anthropic', "Falló el acceso a Anthropic. Inicia sesión de nuevo."],
+  ['reply', new Error('Not logged in'), 'OpenAI', "Falló el acceso a OpenAI. Inicia sesión de nuevo."],
+  ['reply', new Error('429 Too Many Requests: rate limit reached'), 'OpenAI', "Alcancé el límite del modelo. Elige otro."],
+  ['reply', new Error('You exceeded your current quota (insufficient_quota)'), 'OpenAI', "Sin crédito. Añade saldo o cambia de modelo."],
+  ['reply', new Error('529 {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}'), 'Anthropic', "Anthropic tiene problemas. Reintenta más tarde."],
+  ['reply', new Error('prompt is too long: 250000 tokens > 200000 maximum'), 'Anthropic', "La conversación es muy larga. Inicia otra."],
+  ['reply', new Error('The model `gpt-9` does not exist or you do not have access to it.'), 'OpenAI', "Ese modelo no está disponible. Elige otro."],
+  ['reply', fetchFailed, 'Kimi (Moonshot)', "Sin conexión con Kimi (Moonshot). Revisa internet."],
+  ['reply', new Error('Claude Code is updating. Ask me again in a minute.'), 'Anthropic', "Claude Code se actualiza. Reintenta en un minuto."],
+  ['reply', new Error("Claude Code didn't update: fetch failed"), 'Anthropic', "Sin conexión con Anthropic. Revisa internet."],
+  ['reply', new Error('API Error: Output blocked by content filtering policy'), 'Anthropic', "El filtro de Anthropic bloqueó la respuesta. Reformula."],
+  ['reply', new Error('finish_reason: content_filter'), 'OpenAI', "El filtro de OpenAI bloqueó la respuesta. Reformula."],
   // #107: a model on this computer that didn't load was "Something went wrong (E20)", or "check your internet".
-  ['reply', new Error('400 No models loaded. Please load a model in the developer page or use the `lms load` command.'), 'Local', "The model didn't load. Check its app or pick a smaller one."],
-  ['reply', new Error('500 model requires more system memory (9.1 GiB) than is available (4.2 GiB)'), 'Local', "The model didn't load. Check its app or pick a smaller one."],
-  ['reply', new Error('500 timed out waiting for llama runner to start - progress 0.00'), 'Local', "The model didn't load. Check its app or pick a smaller one."],
-  ['reply', new Error('CUDA error: out of memory'), 'Local', "The model didn't load. Check its app or pick a smaller one."],
-  ['reply', new Error('400 the request exceeds the available context size, try increasing it'), 'Local', 'This chat got too long. Start a new one.'],
-  ['key', new Error('keychain unavailable'), 'x', "Keychain didn't save the key. Try again.", 'Keychain'],
-  ['key', new Error("the keyring didn't answer (Cannot autolaunch D-Bus); a keyring app such as GNOME Keyring or KWallet needs to be running"), 'x', "Keyring didn't save the key. Try again.", 'keyring'],
-  ['key', new Error('Windows could not protect the key'), 'x', "The key didn't save safely. Try again."],
-  ['key', new Error("secret-tool isn't installed (it comes in libsecret-tools on Debian and Ubuntu, libsecret on Fedora and Arch)"), 'x', 'Install secret-tool (libsecret), then try again.', 'keyring'],
-  ['key', new Error('401 Incorrect API key provided'), 'x', "That key didn't work. Copy it again and retry."],
-  ['key', Object.assign(new Error("EACCES: permission denied, open '/Users/jane/.gg/auth.json'"), { code: 'EACCES' }), 'x', "The key didn't save to disk. Try again."],
-  ['update', 'error sending request for url (https://github.com/EricTechPro/jarvis/releases/latest/download/latest.json)', 'x', "The update didn't download. Check your internet."],
-  ['update', 'Could not fetch a valid release JSON from the remote', 'x', "Couldn't check for updates. Check your internet."],
-  ['update', 'The signature verification failed', 'x', "The update didn't pass its safety check. Try again later."],
-  ['update', 'Permission denied (os error 13)', 'x', "I couldn't replace the app. Reinstall it from GitHub."],
-  ['update', 'No space left on device (os error 28)', 'x', 'Not enough disk space for the update. Free some up.'],
-  ['hearing', 'The network connection was lost.', 'x', 'Speech recognition needs the internet. Try again.'],
-  ['hearing', 'Load model from parakeet.onnx failed', 'x', "My voice model didn't load. Restart Jarvis."],
-  ['screen', new Error('Screen Recording permission is off'), 'x', 'I need Screen Recording permission for that.'],
-  ['screen', new Error("Jarvis didn't answer in time."), 'x', 'The screenshot took too long. Try again.'],
-  ['diagnostics', Object.assign(new Error('ENOSPC: no space left on device, write'), { code: 'ENOSPC' }), 'x', 'Not enough disk space for the diagnostics file.'],
-  ['diagnostics', Object.assign(new Error("EACCES: permission denied, open '/Users/jane/Downloads/jarvis-diagnostics.log'"), { code: 'EACCES' }), 'x', "I couldn't write the diagnostics file there."],
+  ['reply', new Error('400 No models loaded. Please load a model in the developer page or use the `lms load` command.'), 'Local', "El modelo no cargó. Revisa su aplicación o elige otro."],
+  ['reply', new Error('500 model requires more system memory (9.1 GiB) than is available (4.2 GiB)'), 'Local', "El modelo no cargó. Revisa su aplicación o elige otro."],
+  ['reply', new Error('500 timed out waiting for llama runner to start - progress 0.00'), 'Local', "El modelo no cargó. Revisa su aplicación o elige otro."],
+  ['reply', new Error('CUDA error: out of memory'), 'Local', "El modelo no cargó. Revisa su aplicación o elige otro."],
+  ['reply', new Error('400 the request exceeds the available context size, try increasing it'), 'Local', "La conversación es muy larga. Inicia otra."],
+  ['key', new Error('keychain unavailable'), 'x', "Keychain no guardó la clave. Reintenta.", 'Keychain'],
+  ['key', new Error("the keyring didn't answer (Cannot autolaunch D-Bus); a keyring app such as GNOME Keyring or KWallet needs to be running"), 'x', "Keyring no guardó la clave. Reintenta.", 'keyring'],
+  ['key', new Error('Windows could not protect the key'), 'x', "Clave no guardada de forma segura."],
+  ['key', new Error("secret-tool isn't installed (it comes in libsecret-tools on Debian and Ubuntu, libsecret on Fedora and Arch)"), 'x', "Instala secret-tool (libsecret) y reintenta.", 'keyring'],
+  ['key', new Error('401 Incorrect API key provided'), 'x', "La clave no funciona. Cópiala y reintenta."],
+  ['key', Object.assign(new Error("EACCES: permission denied, open '/Users/jane/.gg/auth.json'"), { code: 'EACCES' }), 'x', "No se guardó la clave. Reintenta."],
+  ['update', 'error sending request for url (https://github.com/EricTechPro/jarvis/releases/latest/download/latest.json)', 'x', "No se descargó la actualización. Revisa internet."],
+  ['update', 'Could not fetch a valid release JSON from the remote', 'x', "No se pudieron buscar actualizaciones. Revisa internet."],
+  ['update', 'The signature verification failed', 'x', "Falló la verificación de seguridad. Reintenta luego."],
+  ['update', 'Permission denied (os error 13)', 'x', "No pude reemplazar la aplicación. Reinstálala desde GitHub."],
+  ['update', 'No space left on device (os error 28)', 'x', "Libera espacio en disco para actualizar."],
+  ['hearing', 'The network connection was lost.', 'x', "El reconocimiento necesita internet. Reintenta."],
+  ['hearing', 'Load model from parakeet.onnx failed', 'x', "No cargó el modelo de voz. Reinicia Jarvis."],
+  ['screen', new Error('Screen Recording permission is off'), 'x', "Necesito permiso para grabar la pantalla."],
+  ['screen', new Error("Jarvis didn't answer in time."), 'x', "La captura tardó demasiado. Reintenta."],
+  ['diagnostics', Object.assign(new Error('ENOSPC: no space left on device, write'), { code: 'ENOSPC' }), 'x', "No hay espacio para el archivo de diagnóstico."],
+  ['diagnostics', Object.assign(new Error("EACCES: permission denied, open '/Users/jane/Downloads/jarvis-diagnostics.log'"), { code: 'EACCES' }), 'x', "No pude guardar allí el archivo de diagnóstico."],
 ];
 for (const [area, err, who, text, store] of CASES) {
   const p = explain(area, err, { who, store });
@@ -142,11 +142,11 @@ const who = { home: '/Users/jane', user: 'jane' };
 const leaky = new Error('POST https://api.example.com/v1?api_key=SECRETVALUE failed for jane.doe@example.com with Authorization: Bearer abcdefghijklmnop123456 and sk-ant-REDACTME1234567890abcdef and eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ1c2VyIn0.c2lnbmF0dXJlLXZhbHVl in /Users/jane/.gg/auth.json {"refresh_token":"rt-0123456789"}');
 const problem = { ...explain('sign-in', leaky, { who: 'ChatGPT' }), area: 'sign-in', at: Date.UTC(2026, 10, 11, 9, 30) };
 const details = detailsText(problem, { version: '0.1.40', os: 'macOS 15.1 (darwin arm64)' }, who);
-assert.match(details, /^Jarvis error E10 \(sign-in\)\nVersion: 0\.1\.40\nOS: macOS 15\.1 \(darwin arm64\)\nTime: 2026-11-11T09:30:00\.000Z\nShown: Sign-in didn't work \(E10\)\. Try again\.\n\n/);
+assert.match(details, /^Error de Jarvis E10 \(sign-in\)\nVersión: 0\.1\.40\nSistema: macOS 15\.1 \(darwin arm64\)\nFecha: 2026-11-11T09:30:00\.000Z\nMostrado: Falló el acceso \(E10\)\. Reintenta\.\n\n/);
 for (const secret of ['SECRETVALUE', 'jane.doe', 'abcdefghijklmnop123456', 'REDACTME', 'eyJhbGciOiJSUzI1NiJ9', '/Users/jane', 'rt-0123456789']) assert.ok(!details.includes(secret), `${secret} is scrubbed`);
 assert.match(details, /POST https:\/\/api\.example\.com\/v1\?api_key=<redacted> failed for <email>/);
 assert.ok(detailsText({ ...problem, raw: 'y'.repeat(20000) }, {}, who).length < 6400, 'details stay a pasteable size');
-assert.match(detailsText(undefined), /^Jarvis error \? \(\?\)/, 'nothing to report still makes text');
+assert.match(detailsText(undefined), /^Error de Jarvis \? \(\?\)/, 'nothing to report still makes text');
 
 // Regression: prompt() kept readyAgent()'s message in a local `problem`, hiding problem(), so a failed request
 // crashed with "problem is not a function" instead of saying what went wrong.

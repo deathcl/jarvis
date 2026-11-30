@@ -11,12 +11,12 @@ const COMMON = new Set(['hello', 'there', 'okay', 'yeah', 'thanks', 'sorry', 'ri
 export function cleanWakeName(raw) {
   const t = String(raw ?? '').trim().replace(/^(hey|hi|hola)[\s,]+/i, '');
   if (!t || /^jarvis$/i.test(t)) return { ok: true, name: '' };
-  if (/\s/.test(t)) return { ok: false, why: 'Just one word, please, like Friday.' };
+  if (/\s/.test(t)) return { ok: false, why: 'Una sola palabra, por favor, como Friday.' };
   const w = t.replace(/[^\p{L}]/gu, '');
-  if (w.length !== t.length) return { ok: false, why: 'Letters only, please.' };
-  if (w.length < 4) return { ok: false, why: 'At least 4 letters, so it isn\'t heard by mistake.' };
-  if (w.length > 20) return { ok: false, why: 'That\'s a bit long. 20 letters at most.' };
-  if (COMMON.has(w.toLowerCase())) return { ok: false, why: `"${w}" comes up in everyday talk (or wakes another assistant), so I'd wake by mistake. Pick a name.` };
+  if (w.length !== t.length) return { ok: false, why: 'Solo letras, por favor.' };
+  if (w.length < 4) return { ok: false, why: 'Al menos 4 letras para evitar activaciones por error.' };
+  if (w.length > 20) return { ok: false, why: 'Como máximo, 20 letras.' };
+  if (COMMON.has(w.toLowerCase())) return { ok: false, why: `«${w}» es una palabra habitual o activa otro asistente. Elige un nombre.` };
   return { ok: true, name: w[0].toUpperCase() + w.slice(1).toLowerCase() };
 }
 

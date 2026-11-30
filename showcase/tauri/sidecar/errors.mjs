@@ -20,85 +20,85 @@ const AREAS = {
   'sign-in': {
     guide: true,
     code: 'E10',
-    unknown: () => "Sign-in didn't work (E10). Try again.",
+    unknown: () => "Falló el acceso (E10). Reintenta.",
     known: [
-      ['E11', /cancell?ed|AbortError/i, () => 'Sign-in cancelled.'],
-      ['E12', (e, s) => e?.name === 'ChatGPTPlanNotEnabledError' || /plan use isn't enabled|access_denied/i.test(s), () => "Your ChatGPT plan can't be used here. Use an API key."],
-      ['E13', /invalid_grant/i, (c) => `${c.who} sign-in didn't finish. Try again.`, true],
-      ['E14', /invalid_client|different app registration|didn't finish registering/i, (c) => `${c.who} setup didn't finish. Try again.`, true],
-      ['E15', /didn't come back from the browser|closed without a callback|No callback URL|Could not complete the sign-in|local sign-in listener/i, (c) => `${c.who} didn't come back from the browser. Try again.`],
-      ['E16', /different ChatGPT account/i, () => 'That was a different ChatGPT account. Try again.'],
-      ['E17', /ID token|signing keys|state mismatch|no authorization code|missing tokens/i, (c) => `${c.who}'s answer looked wrong. Try again.`, true],
-      ['E18', /sign-in didn't finish/i, (c) => `${c.who} sign-in didn't finish. Try again.`],
-      ['E19', DISK_FULL, () => 'Not enough disk space to sign in. Free some up.'],
-      ['E1A', NET, (c) => `Can't reach ${c.who}. Check your internet.`],
+      ['E11', /cancell?ed|AbortError/i, () => 'Inicio de sesión cancelado.'],
+      ['E12', (e, s) => e?.name === 'ChatGPTPlanNotEnabledError' || /plan use isn't enabled|access_denied/i.test(s), () => "Tu plan ChatGPT no sirve aquí. Usa una clave API."],
+      ['E13', /invalid_grant/i, (c) => `Falló el acceso a ${c.who}. Reintenta.`, true],
+      ['E14', /invalid_client|different app registration|didn't finish registering/i, (c) => `Falló configurar ${c.who}. Reintenta.`, true],
+      ['E15', /didn't come back from the browser|closed without a callback|No callback URL|Could not complete the sign-in|local sign-in listener/i, (c) => `${c.who} no volvió del navegador. Reintenta.`],
+      ['E16', /different ChatGPT account/i, () => 'Era otra cuenta de ChatGPT. Reintenta.'],
+      ['E17', /ID token|signing keys|state mismatch|no authorization code|missing tokens/i, (c) => `Respuesta inválida de ${c.who}. Reintenta.`, true],
+      ['E18', /sign-in didn't finish/i, (c) => `Falló el acceso a ${c.who}. Reintenta.`],
+      ['E19', DISK_FULL, () => 'Libera espacio en disco para iniciar sesión.'],
+      ['E1A', NET, (c) => `Sin conexión con ${c.who}. Revisa internet.`],
     ],
   },
   reply: {
     code: 'E20',
-    unknown: () => 'Something went wrong (E20). Ask me again.',
+    unknown: () => 'Ocurrió un error (E20). Pregúntame de nuevo.',
     known: [
-      ['E21', /Claude Code is updating/i, () => 'Claude Code is updating. Ask me again in a minute.'],
-      ['E22', /not logged in|NotLoggedIn|\b401\b|unauthori[sz]ed|invalid_grant|token refresh failed|authentication_error|(?:invalid|incorrect).{0,6}api.?key/i, (c) => `My ${c.who} login stopped working. Sign in again.`, false, 'model'],
-      ['E23', /insufficient_quota|credit balance|billing|payment required|\b402\b/i, () => 'This account is out of credit. Top up or switch model.', false, 'model'],
-      ['E24', /usage.?limit|quota|rate.?limit|\b429\b|too many requests/i, () => "I've hit this model's usage limit. Pick another model.", false, 'model'],
-      ['E25', /context.{0,20}(?:length|window)|prompt is too long|too many tokens|maximum context|exceeds the available context/i, () => 'This chat got too long. Start a new one.'],
-      ['E26', /model_not_found|model.{0,40}(?:not found|does not exist|not available|not supported)/i, () => "That model isn't available. Pick another one.", false, 'model'],
+      ['E21', /Claude Code is updating/i, () => 'Claude Code se actualiza. Reintenta en un minuto.'],
+      ['E22', /not logged in|NotLoggedIn|\b401\b|unauthori[sz]ed|invalid_grant|token refresh failed|authentication_error|(?:invalid|incorrect).{0,6}api.?key/i, (c) => `Falló el acceso a ${c.who}. Inicia sesión de nuevo.`, false, 'model'],
+      ['E23', /insufficient_quota|credit balance|billing|payment required|\b402\b/i, () => 'Sin crédito. Añade saldo o cambia de modelo.', false, 'model'],
+      ['E24', /usage.?limit|quota|rate.?limit|\b429\b|too many requests/i, () => "Alcancé el límite del modelo. Elige otro.", false, 'model'],
+      ['E25', /context.{0,20}(?:length|window)|prompt is too long|too many tokens|maximum context|exceeds the available context/i, () => 'La conversación es muy larga. Inicia otra.'],
+      ['E26', /model_not_found|model.{0,40}(?:not found|does not exist|not available|not supported)/i, () => "Ese modelo no está disponible. Elige otro.", false, 'model'],
       // A model on this computer (Ollama, LM Studio) that didn't load or ran out of memory (#107). Before E28: Ollama's
       // "timed out waiting for llama runner to start" isn't the internet.
-      ['E2A', /failed to load model|error loading model|model (?:is )?unloaded|no models? (?:are )?loaded|llama runner|requires more system memory|out of (?:video |device )?memory|insufficient memory/i, () => "The model didn't load. Check its app or pick a smaller one.", false, 'model'],
-      ['E27', /overloaded|\b5(?:0[0234]|29)\b|service unavailable|bad gateway|internal server error/i, (c) => `${c.who} is having trouble right now. Try again soon.`],
-      ['E28', NET, (c) => `Can't reach ${c.who}. Check your internet.`],
+      ['E2A', /failed to load model|error loading model|model (?:is )?unloaded|no models? (?:are )?loaded|llama runner|requires more system memory|out of (?:video |device )?memory|insufficient memory/i, () => "El modelo no cargó. Revisa su aplicación o elige otro.", false, 'model'],
+      ['E27', /overloaded|\b5(?:0[0234]|29)\b|service unavailable|bad gateway|internal server error/i, (c) => `${c.who} tiene problemas. Reintenta más tarde.`],
+      ['E28', NET, (c) => `Sin conexión con ${c.who}. Revisa internet.`],
       // The provider's own filter cut the answer off (Anthropic: "Output blocked by content filtering policy").
-      ['E29', /content.?filter|content (?:management )?policy|blocked by .{0,30}(?:filter|policy)/i, (c) => `${c.who}'s filter stopped that answer. Ask another way.`],
+      ['E29', /content.?filter|content (?:management )?policy|blocked by .{0,30}(?:filter|policy)/i, (c) => `El filtro de ${c.who} bloqueó la respuesta. Reformula.`],
     ],
   },
   key: {
     guide: true,
     code: 'E30',
-    unknown: () => "That key didn't save (E30). Try again.",
+    unknown: () => "No se guardó la clave (E30). Reintenta.",
     known: [
-      ['E31', /secret-tool isn't installed/i, () => 'Install secret-tool (libsecret), then try again.'],
-      ['E32', /keyring|keychain|could not protect the key|secret service/i, (c) => (c.store ? `${c.store} didn't save the key. Try again.` : "The key didn't save safely. Try again."), true],
-      ['E33', /\b40[13]\b|unauthori[sz]ed|(?:invalid|incorrect|bad).{0,6}(?:api.?)?key|refused/i, () => "That key didn't work. Copy it again and retry."],
-      ['E34', DISK_FULL, () => 'Not enough disk space to save the key. Free some up.'],
-      ['E35', NO_ACCESS, () => "The key didn't save to disk. Try again.", true],
-      ['E36', NET, () => "Can't check the key. Check your internet."],
+      ['E31', /secret-tool isn't installed/i, () => 'Instala secret-tool (libsecret) y reintenta.'],
+      ['E32', /keyring|keychain|could not protect the key|secret service/i, (c) => (c.store ? `${c.store} no guardó la clave. Reintenta.` : "Clave no guardada de forma segura."), true],
+      ['E33', /\b40[13]\b|unauthori[sz]ed|(?:invalid|incorrect|bad).{0,6}(?:api.?)?key|refused/i, () => "La clave no funciona. Cópiala y reintenta."],
+      ['E34', DISK_FULL, () => 'Libera espacio en disco para guardar la clave.'],
+      ['E35', NO_ACCESS, () => "No se guardó la clave. Reintenta.", true],
+      ['E36', NET, () => "No se pudo verificar la clave. Revisa internet."],
     ],
   },
   update: {
     code: 'E40',
-    unknown: () => "The update didn't work (E40). Try again later.",
+    unknown: () => "Falló la actualización (E40). Reintenta luego.",
     known: [
-      ['E41', /signature|minisign/i, () => "The update didn't pass its safety check. Try again later.", true],
-      ['E42', DISK_FULL, () => 'Not enough disk space for the update. Free some up.'],
-      ['E43', NO_ACCESS, () => "I couldn't replace the app. Reinstall it from GitHub.", true],
-      ['E44', /valid release JSON|platform .{0,40}not found|\b404\b/i, () => "Couldn't check for updates. Check your internet."],
-      ['E45', NET, () => "The update didn't download. Check your internet."],
+      ['E41', /signature|minisign/i, () => "Falló la verificación de seguridad. Reintenta luego.", true],
+      ['E42', DISK_FULL, () => 'Libera espacio en disco para actualizar.'],
+      ['E43', NO_ACCESS, () => "No pude reemplazar la aplicación. Reinstálala desde GitHub.", true],
+      ['E44', /valid release JSON|platform .{0,40}not found|\b404\b/i, () => "No se pudieron buscar actualizaciones. Revisa internet."],
+      ['E45', NET, () => "No se descargó la actualización. Revisa internet."],
     ],
   },
   hearing: {
     code: 'E50',
-    unknown: () => "I couldn't hear that (E50). Try again.",
+    unknown: () => "No pude escucharte (E50). Reintenta.",
     known: [
-      ['E51', /onnx|parakeet|voice model|model (?:file|load|missing|not found)/i, () => "My voice model didn't load. Restart Jarvis.", true],
-      ['E52', NET, () => 'Speech recognition needs the internet. Try again.'],
+      ['E51', /onnx|parakeet|voice model|model (?:file|load|missing|not found)/i, () => "No cargó el modelo de voz. Reinicia Jarvis.", true],
+      ['E52', NET, () => 'El reconocimiento necesita internet. Reintenta.'],
     ],
   },
   screen: {
     code: 'E60',
-    unknown: () => "That screenshot didn't work (E60). Try again.",
+    unknown: () => "Falló la captura (E60). Reintenta.",
     known: [
-      ['E61', /screen recording|not authori[sz]ed|permission|denied/i, () => 'I need Screen Recording permission for that.'],
-      ['E62', /timed? ?out|didn't answer/i, () => 'The screenshot took too long. Try again.'],
+      ['E61', /screen recording|not authori[sz]ed|permission|denied/i, () => 'Necesito permiso para grabar la pantalla.'],
+      ['E62', /timed? ?out|didn't answer/i, () => 'La captura tardó demasiado. Reintenta.'],
     ],
   },
   diagnostics: {
     code: 'E70',
-    unknown: () => "The diagnostics file didn't save (E70). Try again.",
+    unknown: () => "No se guardó el diagnóstico (E70). Reintenta.",
     known: [
-      ['E71', DISK_FULL, () => 'Not enough disk space for the diagnostics file.'],
-      ['E72', NO_ACCESS, () => "I couldn't write the diagnostics file there."],
+      ['E71', DISK_FULL, () => 'No hay espacio para el archivo de diagnóstico.'],
+      ['E72', NO_ACCESS, () => "No pude guardar allí el archivo de diagnóstico."],
     ],
   },
 };
@@ -111,8 +111,8 @@ const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // A long name would wrap the row: say the line without one.
 const limit = (a, copy) => (!a.guide ? MAX_LINE : copy ? GUIDE_LINKED : GUIDE_LINE);
 const fitter = (ctx) => {
-  const c = { who: name(ctx.who, 'the AI'), store: name(ctx.store, '') };
-  return (line, max) => { const t = line(c); return upper(t.length <= max ? t : line({ who: 'the AI', store: '' })); };
+  const c = { who: name(ctx.who, 'la IA'), store: name(ctx.store, '') };
+  return (line, max) => { const t = line(c); return upper(t.length <= max ? t : line({ who: 'la IA', store: '' })); };
 };
 
 const FIELDS = ['code', 'reason', 'status', 'detail', 'returning', 'retried', 'callbackToExchangeMs'];
@@ -160,11 +160,11 @@ export function everyLine(ctx = {}) {
 export function detailsText(problem, { version = '0.0.0', os = '' } = {}, scrub = {}) {
   const at = new Date(problem?.at ?? Date.now()).toISOString();
   return redact([
-    `Jarvis error ${problem?.code ?? '?'} (${problem?.area ?? '?'})`,
-    `Version: ${version}`,
-    `OS: ${os}`,
-    `Time: ${at}`,
-    `Shown: ${problem?.text ?? ''}`,
+    `Error de Jarvis ${problem?.code ?? '?'} (${problem?.area ?? '?'})`,
+    `Versión: ${version}`,
+    `Sistema: ${os}`,
+    `Fecha: ${at}`,
+    `Mostrado: ${problem?.text ?? ''}`,
     '',
     String(problem?.raw ?? 'unknown error').slice(0, 6000),
   ].join('\n'), scrub);
