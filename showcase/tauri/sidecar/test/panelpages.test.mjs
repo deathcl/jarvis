@@ -13,7 +13,8 @@ const PANES = js.match(/const PANES = \{([^}]+)\}/)[1].split(',').map((x) => x.t
 assert.deepEqual(navPages, panes, 'a pane per sidebar button, in order');
 assert.deepEqual(PANES, navPages, 'a render function per page, in order');
 assert.ok(navPages.includes('secondbrain') && /function secondBrainPage\(\)/.test(js), 'the Second brain page');
-assert.match(html, />Second brain</);
+assert.match(html, /<html lang="es">/);
+assert.match(html, /id="nav-secondbrain"[^>]*>Segundo cerebro</);
 
 // About: no button, pane, render code or link left.
 assert.ok(!navPages.includes('about') && !/nav-about|pane-about/.test(html));
@@ -23,11 +24,11 @@ for (const f of ['../sidekick.mjs', '../../src-tauri/src/main.rs', '../../../jar
   assert.ok(!/openPanel\('about'\)|tab: 'about'|"about"\)|page=about/.test(t), `${f} opens no About page`);
 }
 // Its help links moved to General, and the manual says so.
-assert.match(js, /group\('Help', null, null,[^]*Save diagnostics/);
+assert.match(js, /group\('Ayuda', null, null,[^]*Guardar diagnóstico/);
 const { aboutJarvis } = await import('../about.mjs');
 const man = aboutJarvis({ name: 'R', looks: ['A', 'B'], mac: true, linux: false, snap: true, pointer: true, voice: true, hotkeys: true, wake: true });
 assert.ok(!/and About \(|in About/.test(man), 'the manual has no About page');
-assert.match(man, /Second brain \(/);
+assert.match(man, /Segundo cerebro \(/);
 
 // A request for a page that's gone (an old 'about') falls back to Home instead of throwing: run show()'s guard.
 const guard = js.match(/if \(!PANES\[name\]\) name = [^;]+;/)[0];
