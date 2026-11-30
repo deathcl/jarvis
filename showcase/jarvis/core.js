@@ -720,11 +720,11 @@
       const canvas = document.createElement('canvas');
       canvas.tabIndex = 0;
       canvas.setAttribute('role', 'img');
-      canvas.setAttribute('aria-label', `${def.label}. Click to boop, drag to fling.`);
+      canvas.setAttribute('aria-label', `${def.label}. Haz clic para tocar o arrastra para lanzar.`);
       const btn = document.createElement('button');
       btn.className = 'expand';
       btn.type = 'button';
-      btn.setAttribute('aria-label', `Fullscreen ${def.label}`);
+      btn.setAttribute('aria-label', `Pantalla completa: ${def.label}`);
       btn.setAttribute('aria-pressed', 'false');
       btn.innerHTML = ICON.expand + ICON.collapse;
       tile.append(canvas, btn);

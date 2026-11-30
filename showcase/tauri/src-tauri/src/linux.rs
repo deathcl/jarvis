@@ -384,10 +384,10 @@ async fn portal_screenshot_async() -> Result<PathBuf, String> {
     })?;
     // The answer can take as long as the user takes with the desktop's "allow this?" dialog.
     let next = std::future::poll_fn(|cx| answers.as_mut().poll_next(cx));
-    let msg = within(Duration::from_secs(60), next).await.ok_or("The desktop didn't answer the screenshot request.")?.ok_or("The screenshot request was dropped.")?;
+    let msg = within(Duration::from_secs(60), next).await.ok_or("El escritorio no respondió a la solicitud de captura de pantalla.")?.ok_or("Se canceló la solicitud de captura de pantalla.")?;
     let (code, results): (u32, HashMap<String, OwnedVariant>) = msg.body().deserialize().map_err(err)?;
     if code != 0 {
-        return Err(if code == 1 { "The screenshot wasn't allowed (the desktop asked, and the answer was no).".into() } else { "The desktop couldn't take the screenshot.".into() });
+        return Err(if code == 1 { "Se denegó el permiso para capturar la pantalla.".into() } else { "El escritorio no pudo capturar la pantalla.".into() });
     }
     let uri = results.get("uri").and_then(|v| v.downcast_ref::<&str>().ok()).ok_or("the portal sent no picture")?;
     file_uri_path(uri).ok_or_else(|| "the portal sent a link that isn't a file".to_string())

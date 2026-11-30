@@ -84,7 +84,7 @@
   Object.assign(field.style, { position: 'fixed', left: '0', top: '0', width: '1px', height: '1px', opacity: '0', pointerEvents: 'none' });
   // Its name is its look's (the sidecar's LOOKS).
   const NAMES = { jarvis: 'JARVIS', glayos: 'GlayOS', ultren: 'Ultren', sarah: 'Sarah', adrian: 'Adrian', rita: 'Rita X' };
-  field.setAttribute('aria-label', 'Message for Jarvis');
+  field.setAttribute('aria-label', 'Mensaje para Jarvis');
   field.autocomplete = 'off'; field.spellcheck = false;
   document.addEventListener('DOMContentLoaded', () => document.body.appendChild(field));
   if (document.body) document.body.appendChild(field);
@@ -135,7 +135,7 @@
       ? N().prompt(question, choices, (i) => finishAsk(i === 0 ? 'yes' : null))
       : a.prompt({ placeholder: question, mask: m.mask, onPress: focusField, choices, onChoose: (i) => finishAsk(i === 0 ? 'yes' : null) });
     ask = { id: m.id, h, choices, sel: -1, label: null };
-    if (choices) { ask.label = field.getAttribute('aria-label'); field.setAttribute('aria-label', `${question} Press Y to allow or N to decline.`); }
+    if (choices) { ask.label = field.getAttribute('aria-label'); field.setAttribute('aria-label', `${question} Pulsa Y para permitir o N para denegar.`); }
     focusField();
   };
   // The bubble draws the caret where the field has it, so moving back to fix a word shows where typing goes.
@@ -193,7 +193,7 @@
   const toolWords = (anim) => {
     if (anim.tool === 'web') return webStatus(anim);
     const w = [anim.label, anim.detail].filter(Boolean).join(' ');
-    return w ? w[0].toUpperCase() + w.slice(1) : 'Working';
+    return w ? w[0].toUpperCase() + w.slice(1) : 'En curso';
   };
   const endTalk = () => { speech?.end(); thought?.end(); speech = thought = null; };
   // Auto-listen: a spoken question answered with a question. Once the bubble has typed it out and the voice has said
@@ -461,7 +461,7 @@
         Jarvis.sfx?.play('listen');
         return;
       }
-      listen = a.listen({ placeholder: m.mode === 'handsfree' ? 'Listening… tap again to send' : 'Listening…' });
+      listen = a.listen({ placeholder: m.mode === 'handsfree' ? 'Escuchando… vuelve a pulsar para enviar' : 'Escuchando…' });
     } else if (m.type === 'partial') { listen?.set(m.text); if (notchOn()) N().heard(m.text); }
     else if (m.type === 'level') { listen?.level(m.v); if (notchOn()) N().level(m.v); }
     else if (m.type === 'state' && m.state === 'processing') listen?.processing();
@@ -488,7 +488,7 @@
   // open (in Classic, starting to talk closes it as a no). Her words come through the agent stream, as in Classic.
   // The bubble opens when the call does and again when they speak; between turns her reply stays up.
   // liveOn: a call is open or being made (Esc hangs it up, so Esc is held meanwhile).
-  let liveHint = 'Live · Listening…', liveFresh = false, liveOn = false; // fresh: the bubble still says Connecting
+  let liveHint = 'En vivo · Escuchando…', liveFresh = false, liveOn = false; // fresh: the bubble still says Connecting
   function onLive(m) {
     const a = getAgent();
     if (m.state) liveOn = m.state !== 'closed';
@@ -534,7 +534,7 @@
     if (m.kind === 'size') { for (const t of Jarvis.tiles ?? []) t.creature.setForm?.(m.size); return; }
     if (m.kind === 'look') {
       for (const t of Jarvis.tiles ?? []) t.creature.setLook?.(m.look);
-      field.setAttribute('aria-label', `Message for ${NAMES[m.look] ?? NAMES.jarvis}`);
+      field.setAttribute('aria-label', `Mensaje para ${NAMES[m.look] ?? NAMES.jarvis}`);
       if (Jarvis.notch) { Jarvis.notch.name = NAMES[m.look] ?? NAMES.jarvis; Jarvis.notch.look = m.look; }
       return;
     }

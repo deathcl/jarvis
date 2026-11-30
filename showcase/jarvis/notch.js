@@ -790,7 +790,7 @@
     },
     get active() { return st.open; },
     listen() {
-      fresh(); setMode('listen', 'Listening'); render(); show();
+      fresh(); setMode('listen', 'Escuchando'); render(); show();
     },
     level(v) { st.mic = clamp(+v || 0, 0, 1); },
     heard(text) { st.heard = String(text ?? ''); if (!st.text) render(); },
@@ -806,10 +806,10 @@
     think(text) {
       if (closing() || st.lingerAt) fresh();
       st.lingerAt = 0;
-      if (st.mode !== 'tool' || text == null) setMode('think', 'Thinking');
+      if (st.mode !== 'tool' || text == null) setMode('think', 'Pensando');
       show();
     },
-    tool(words) { if (closing() || st.lingerAt) fresh(); st.lingerAt = 0; setMode('tool', words || 'Working'); show(); },
+    tool(words) { if (closing() || st.lingerAt) fresh(); st.lingerAt = 0; setMode('tool', words || 'En curso'); show(); },
     text(chunk) {
       if (closing()) fresh();
       st.lingerAt = 0;
@@ -854,7 +854,7 @@
         choicesEl.appendChild(b);
       });
       const keys = document.createElement('span');
-      keys.className = 'nc-keys'; keys.textContent = 'Y or N';
+      keys.className = 'nc-keys'; keys.textContent = 'Y o N';
       choicesEl.appendChild(keys);
       choicesEl.hidden = false;
       render(); show();

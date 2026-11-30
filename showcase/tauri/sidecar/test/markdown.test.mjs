@@ -31,6 +31,9 @@ assert.equal(b[5].lang, 'js');
 assert.equal(b[5].s, 'const x = 1;');
 assert.equal(b[7].head.length, 2);
 assert.equal(b[7].rows[0][1][0].s, '2');
+for (const label of ['Fuente', 'Fuentes']) {
+  assert.deepEqual(plain(md.blocks(`Respuesta.\n${label}: example.com`)).at(-1), b.at(-1));
+}
 assert.deepEqual(plain(md.blocks('```\nstill streaming')).map((x) => x.t), ['code'], 'an unclosed fence is code to the end');
 assert.equal(plain(md.blocks('First.\nSecond line.'))[0].c[0].s, 'First. Second line.', 'soft line breaks join');
 

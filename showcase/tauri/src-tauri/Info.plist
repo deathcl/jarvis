@@ -6,16 +6,16 @@
   <key>LSUIElement</key>
   <true/>
   <key>NSMicrophoneUsageDescription</key>
-  <string>Jarvis listens while you hold your talk shortcut.</string>
+  <string>Jarvis escucha mientras mantienes pulsado el atajo para hablar.</string>
   <key>NSSpeechRecognitionUsageDescription</key>
-  <string>Jarvis turns what you say into text, on your Mac.</string>
+  <string>Jarvis convierte lo que dices en texto en tu Mac.</string>
   <key>NSDesktopFolderUsageDescription</key>
-  <string>Jarvis reads files on your Desktop when you ask it to.</string>
+  <string>Jarvis lee archivos del Escritorio cuando se lo pides.</string>
   <key>NSDocumentsFolderUsageDescription</key>
-  <string>Jarvis reads files in Documents when you ask it to.</string>
+  <string>Jarvis lee archivos de Documentos cuando se lo pides.</string>
   <key>NSDownloadsFolderUsageDescription</key>
-  <string>Jarvis reads files in Downloads when you ask it to.</string>
+  <string>Jarvis lee archivos de Descargas cuando se lo pides.</string>
   <key>NSScreenCaptureUsageDescription</key>
-  <string>Jarvis looks at your screen when you ask it to.</string>
+  <string>Jarvis ve tu pantalla cuando se lo pides.</string>
 </dict>
 </plist>

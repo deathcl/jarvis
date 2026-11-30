@@ -102,7 +102,7 @@
       case 'quote': { const q = mk('blockquote'); for (const b of blk.c) q.append(block(b)); return q; }
       case 'code': { const pre = mk('pre'), c = mk('code'); c.textContent = blk.s; pre.append(c); return pre; }
       case 'hr': return mk('hr');
-      case 'src': { const p = mk('p', 'rp-src'); p.append('Sources: '); spans(p, blk.c); return p; }
+      case 'src': { const p = mk('p', 'rp-src'); p.append('Fuentes: '); spans(p, blk.c); return p; }
       case 'table': {
         const wrapEl = mk('div', 'rp-table'), t = mk('table'), thead = mk('thead'), tb = mk('tbody'), hr = mk('tr');
         for (const c of blk.head) { const th = mk('th'); th.scope = 'col'; th.dir = 'auto'; spans(th, c); hr.append(th); }
@@ -132,12 +132,12 @@
     el = document.createElement('section');
     el.className = 'rp';
     el.setAttribute('role', 'region');
-    el.setAttribute('aria-label', 'Answer from the web');
+    el.setAttribute('aria-label', 'Respuesta de la web');
     const inner = document.createElement('div'); inner.className = 'rp-in';
     const head = document.createElement('div'); head.className = 'rp-head';
     const dot = document.createElement('span'); dot.className = 'rp-dot'; dot.setAttribute('aria-hidden', 'true');
     statusEl = document.createElement('span'); statusEl.className = 'rp-status'; statusEl.setAttribute('aria-live', 'polite');
-    const x = document.createElement('button'); x.className = 'rp-x'; x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    const x = document.createElement('button'); x.className = 'rp-x'; x.type = 'button'; x.setAttribute('aria-label', 'Cerrar');
     x.innerHTML = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>';
     x.addEventListener('click', () => api.close());
     body = document.createElement('div'); body.className = 'rp-body';
