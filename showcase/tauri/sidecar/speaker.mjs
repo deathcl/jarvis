@@ -95,6 +95,10 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
   const all = { ...PROVIDERS, fish: { ...PROVIDERS.fish, Voice: FishVoiceImpl, account }, ...providers };
   let P = all.fish; // the service in use
   let key = null, voice = P.defaultVoice, pref = P.pick ?? P.models[0], model = pref, seq = 0, current = null, checking = null;
+  // The model that last sent audio for this key and voice. A model this account can't reach fails once, after the
+  // provider's own timeout, and only then falls back, so the next reply starts where the audio came from instead of
+  // paying the same failed attempt again. Cleared when the key, voice, pick or service changes.
+  let good = null;
   // The pick and the cheaper ones after it (models run from priciest to free).
   const chain = () => P.models.slice(Math.max(0, P.models.indexOf(pref)));
   let beats = new Map(), recent = [], warming = null; // phrase → [base64 PCM], for the current key, voice and model
@@ -154,7 +158,7 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
     const mine = checking = p.account(key).then((a) => {
       if (P !== p) return a; // the service was changed while this was out: its answer is about the old one
       // No credit: the free tier. Credit again: back to the best model, else keep the paid one that worked.
-      if (a.ok) model = a.credit != null && a.credit <= 0.01 && p.freeModel ? p.freeModel : model === p.freeModel ? pref : model;
+      if (a.ok) model = a.credit != null && a.credit <= 0.01 && p.freeModel ? p.freeModel : startModel();
       log(`${p.id}_account`, { ok: a.ok, reason: a.reason, model });
       if (a.ok) warm();
       return a;
@@ -256,6 +260,8 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
     return me;
   }
 
+  // The model a reply starts with: the one that last spoke, while the current pick still offers it, else the picked one.
+  const startModel = () => (good && chain().includes(good) ? good : model);
   // Fish only: open the socket now, while the user is still talking, so the reply's first sentence doesn't wait for
   // the connection (0.4-1.4 s). The socket has placeholder callbacks until start() takes it; one nothing takes is
   // closed after prewarmMs.
@@ -267,10 +273,11 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
     if (w && w.key === key && w.voice === voice && w.model === model && w.p === P && w.v.state !== 'done') return;
     dropPrewarm();
     try {
-      const v = new P.Voice({ key, voice, model, onAudio() {}, onEnd() {}, onError() {} }).open();
+      const m = startModel(); // the reply must start in this model, or the warm socket is dropped and opened again
+      const v = new P.Voice({ key, voice, model: m, onAudio() {}, onEnd() {}, onError() {} }).open();
       const timer = setTimeout(dropPrewarm, prewarmMs);
       timer.unref?.();
-      prewarmed = { key, voice, model, p: P, v, timer };
+      prewarmed = { key, voice, model: m, p: P, v, timer };
     } catch (e) { log('speech_prewarm_error', { message: e.message }); }
   }
   function dropPrewarm() {
@@ -337,7 +344,7 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
       const cbs = {
         onAudio: (pcm) => {
           if (done) return;
-          if (!heard) { heard = true; if (m !== model) model = m; log('speech_first_audio', { id, model: m, ms: Date.now() - t0 }); }
+          if (!heard) { heard = true; good = m; if (m !== model) model = m; log('speech_first_audio', { id, model: m, ms: Date.now() - t0 }); }
           emit({ kind: 'speech', id, rate: P.play ?? P.rate, pcm: Buffer.from(pcm.buffer, pcm.byteOffset, pcm.byteLength).toString('base64') });
         },
         onEnd: () => finish(true),
@@ -368,18 +375,19 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
       if (warm?.rebind(cbs)) v = warm;
       else { warm?.abort?.(); v = new P.Voice({ key, voice, model: m, ...cbs }).open(); }
     };
-    log('speech_start', { id, model });
-    connect(model);
+    const first = startModel();
+    log('speech_start', { id, model: first });
+    connect(first);
     current = me;
     return me;
   }
 
   return {
-    setKey(k) { if (localOn) return; if ((k || null) !== key) { beats = new Map(); dropPrewarm(); if (!k) stopAll(); } key = k || null; if (key) check(); },
+    setKey(k) { if (localOn) return; if ((k || null) !== key) { beats = new Map(); dropPrewarm(); good = null; if (!k) stopAll(); } key = k || null; if (key) check(); },
     // The user's pick. Beats are remade in it; with no credit it stays on the free tier until there is some.
     setModel(m) {
       if (!P.models.includes(m) || m === P.freeModel || m === pref) return;
-      pref = m; beats = new Map();
+      pref = m; beats = new Map(); good = null;
       if (model !== P.freeModel) model = m;
       if (key) warm();
     },
@@ -394,7 +402,7 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
         v.say(text); v.end();
       });
     },
-    setVoice(v) { if ((v || P.defaultVoice) !== voice) beats = new Map(); voice = v || P.defaultVoice; if (key) warm(); },
+    setVoice(v) { if ((v || P.defaultVoice) !== voice) { beats = new Map(); good = null; } voice = v || P.defaultVoice; if (key) warm(); },
     // Fish Audio, Gemini or VoiceStudio. Starts clean: the key, voice and model are the old service's, so set them again after.
     setProvider(id) {
       const p = all[id];
@@ -410,7 +418,7 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
       stopWarm();
       if (key || localOn) stopAll(); // nothing can be playing without a key or VoiceStudio (and nothing is sent when the app is just starting)
       localOn = false; P = p; key = null; checking = null; warming = null; beats = new Map();
-      voice = p.defaultVoice; pref = p.pick ?? p.models[0]; model = pref;
+      voice = p.defaultVoice; pref = p.pick ?? p.models[0]; model = pref; good = null;
     },
     get provider() { return localOn ? 'voicestudio' : P.id; },
     // How the reply is cut for the SpeechText: VoiceStudio's first chunk is short and its spoken part is capped; others as before.

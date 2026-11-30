@@ -174,6 +174,25 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   assert.equal(made.at(-1), v[1], 'no third try, and never Drama 3');
   assert.deepEqual(problems, ['Could not reach Fish Audio']);
 }
+{ // A model this key can't reach is not paid for again: the model that spoke starts the next reply.
+  // Reported 2026-11-30: with s2.1-pro pinned, every reply opened s2.1-pro, waited for "Could not reach Fish Audio",
+  // and only then spoke with the free tier, so half of each reply's wait was an attempt the account can't use.
+  const { sp, problems } = setup();
+  sp.setModel('s2.1-pro');
+  sp.setKey('k'); await tick();
+  const r = sp.start(); r.say('Hola.'); r.end();
+  const v = [made.at(-1)];
+  assert.equal(v[0].model, 's2.1-pro');
+  await v[0].onError(Object.assign(new Error('Could not reach Fish Audio'), { heard: false }));
+  v.push(made.at(-1));
+  assert.equal(v[1].model, 's2.1-pro-free', 'the fallback speaks');
+  v[1].onAudio(new Uint8Array([0, 0])); v[1].onEnd();
+  sp.setKey('k'); await tick(); // the account check runs again, as it does after a failure and at startup
+  sp.start().say('Otra vez.');
+  assert.equal(made.at(-1).model, 's2.1-pro-free', 'the model that spoke opens the next reply, not the unreachable pick');
+  assert.deepEqual(problems, [], 'no problem is reported for a model that was never tried again');
+}
+
 { // Switching the pick: the next reply uses it; no credit keeps it on the free tier; only real choices count.
   const { sp } = setup({ ok: true, credit: 0 });
   sp.setKey('k'); await tick();
