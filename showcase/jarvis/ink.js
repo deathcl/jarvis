@@ -1800,8 +1800,8 @@
           wrapped(b, rows, x + PAD + 26, y + sumTops[i], 16, TD, TEXT, aa / 0.3);
         });
         // One thing to do next: have another go (the card's × puts it away).
-        const bw = Math.round(textW('Try again', CHIP()) + 30), br = [x + w - PAD - bw, y + h - 26 - 44, bw, 28];
-        chip(b, br[0], br[1], br[2], br[3], 'Try again', a - 0.6, { hover: this.hoverId === 'again', down: now() - S.down < 0.15 });
+        const bw = Math.round(textW('Reintentar', CHIP()) + 30), br = [x + w - PAD - bw, y + h - 26 - 44, bw, 28];
+        chip(b, br[0], br[1], br[2], br[3], 'Reintentar', a - 0.6, { hover: this.hoverId === 'again', down: now() - S.down < 0.15 });
         hits.push({ rect: br, kind: 'pick', id: 'again' });
         return;
       }

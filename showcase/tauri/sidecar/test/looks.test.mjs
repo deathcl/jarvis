@@ -13,7 +13,10 @@ assert.equal(DEFAULT_VOICE, '2680da81de8348a68e1f4dbaa79272f1');
 assert.equal(voices.jarvis, 'e13fa398a7f445a685316a3de6089ce7');
 // Regression: the old blob spoke with JARVIS's voice (the default was JARVIS's ID).
 assert.equal(new Set([DEFAULT_VOICE, ...Object.values(voices).filter(Boolean)]).size, 7, 'every look has its own voice');
-assert.ok(!/config\.fishVoice/.test(side), 'a saved fishVoice (the old JARVIS default) is never used');
+// A voice the user picked on fish.audio overrides every look, but only when it is a real 32-hex id:
+// the raw saved value never reaches the request, so a stale or pasted-whole-URL value can't hijack a look's voice.
+assert.ok(/cleanVoiceId\(config\.fishVoice\)/.test(side), 'the saved fishVoice is used only through cleanVoiceId');
+assert.ok(!/reference_id:\s*config\.fishVoice/.test(side), 'the raw saved fishVoice never reaches the request');
 assert.equal(voices.sarah, '933563129e564b19a115bedd57b7406a');
 assert.equal(voices.adrian, 'bf322df2096a46f18c579d0baa36f41d');
 assert.equal(voices.rita, '84aadb575ed74e9aa44ba7ab8619d1a1');

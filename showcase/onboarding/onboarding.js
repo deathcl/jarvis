@@ -583,8 +583,8 @@
       $('replies').hidden = false;
       const mode = replies.mode(), on = replies.on(), t = TTS[replies.tts()];
       const CARDS = [
-        ['text', 'Text only', 'Answers in my bubbles'],
-        ['voice', 'Voice + text', on ? 'Voice is on' : mode === 'voice' ? (t.local ? 'Needs VoiceStudio open' : `Needs a ${t.name} key`) : 'Said out loud too'],
+        ['text', 'Solo texto', 'Respondo en mis burbujas'],
+        ['voice', 'Voz + texto', on ? 'La voz está activada' : mode === 'voice' ? (t.local ? 'VoiceStudio tiene que estar abierto' : `Necesita una clave de ${t.name}`) : 'También lo digo en voz alta'],
       ];
       $('replies').replaceChildren(...CARDS.map(([id, name, sub]) => {
         const checked = mode === id;
@@ -1306,7 +1306,7 @@
   // ---------------------------------------------------------------- step 0: look and size
   // Picked here, previewed on the guide right away, saved by the app (Settings has the same choices).
   const LOOKS = [['jarvis', 'JARVIS'], ['glayos', 'GlayOS'], ['ultren', 'Ultren'], ['sarah', 'Sarah'], ['adrian', 'Adrian'], ['rita', 'Rita X']], SIZES = [['default', 'Predeterminado'], ['small', 'Pequeño'], ['cursor', 'Cursor']];
-  const LOOK_QUIPS = { jarvis: 'A tu servicio.', glayos: 'Qué bien. Un nuevo participante para las pruebas.', ultren: 'Sin condiciones. ¿Empezamos?', sarah: '¡Hola, mucho gusto!', adrian: 'Bien, empecemos.', rita: '¿Nos ponemos a trabajar?' }, SIZE_QUIPS = { default: '¡Tamaño normal!', small: '¡Tamaño pequeño!', cursor: '¡Un cursor diminuto!' };
+  const LOOK_QUIPS = { jarvis: 'A tu servicio.', glayos: 'Bien. Un nuevo sujeto de pruebas.', ultren: 'Sin ataduras. ¿Empezamos?', sarah: '¡Hola, mucho gusto!', adrian: 'Bien, manos a la obra.', rita: '¿Nos ponemos a trabajar?' }, SIZE_QUIPS = { default: '¡Tamaño normal!', small: '¡Tamaño pequeño!', cursor: '¡Un cursor diminuto!' };
   const look = {
     radios(id, list, value, pickIt) {
       $(id).replaceChildren(...list.map(([v, label]) => {
@@ -1480,7 +1480,7 @@
       tts: q.get('tts') === 'gemini' ? 'gemini' : 'fish', geminiKey: q.get('gemini') === '1', geminiVoice: 'Kore', liveVoice: 'Kore',
       geminiVoices: [['Zephyr', 'Bright'], ['Puck', 'Upbeat'], ['Charon', 'Informative'], ['Kore', 'Firm']].map(([id, style]) => ({ id, style })),
       keys: q.get('platform') === 'win32' ? { talk: ['control', 'option'], write: ['control', 'shift'], summon: 'Control+Shift+KeyS', snap: 'Control+Shift+KeyA' } : { talk: ['control', 'option'], write: win ? ['control', 'shift'] : ['option', 'command'], summon: 'Control+Alt+KeyS', snap: 'Control+Alt+KeyA' }, connected: null,
-      voiceModel: win ? { status: q.get('model') || 'missing', done: q.get('model') === 'downloading' ? 281601575 : 0, total: 670479942, error: q.get('model') === 'error' ? 'Download failed. Check your internet.' : null, size: '670 MB' } : null,
+      voiceModel: win ? { status: q.get('model') || 'missing', done: q.get('model') === 'downloading' ? 281601575 : 0, total: 670479942, error: q.get('model') === 'error' ? 'Falló la descarga. Revisa tu conexión.' : null, size: '670 MB' } : null,
       oauth: [['anthropic', 'Claude', 'Anthropic'], ['openai', 'ChatGPT', 'OpenAI']].map(([id, name, company]) => ({ id, name, company, connected: false })),
       apikey: [['anthropic', 'Anthropic'], ['openai', 'OpenAI'], ['gemini', 'Gemini'], ['xai', 'xAI'], ['kimi-code', 'Kimi Code'], ['moonshot', 'Moonshot'], ['glm', 'Z.AI'], ['minimax', 'MiniMax'],
         ['xiaomi', 'MiMo Plan'], ['xiaomi-credits', 'MiMo Credits'], ['deepseek', 'DeepSeek'], ['sakana', 'Sakana'], ['openrouter', 'OpenRouter'], ['huggingface', 'Hugging Face']]
@@ -1506,15 +1506,15 @@
         // &login=error: a failure Jarvis doesn't recognise (its code, and Copy details); &login=refused: one it does,
         // still worth reporting; &login=offline and &login=long (the longest line): ones with nothing to report. &copy=fail: copying the details fails.
         const fail = {
-          error: { error: "Sign-in didn't work (E10). Try again.", code: 'E10', copy: true },
-          refused: { error: "ChatGPT sign-in didn't finish. Try again.", code: 'E13', copy: true },
-          offline: { error: "Can't reach ChatGPT. Check your internet.", code: 'E1A', copy: false },
-          long: { error: "ChatGPT didn't come back from the browser. Try again.", code: 'E15', copy: false },
+          error: { error: "No se pudo iniciar sesión (E10). Inténtalo de nuevo.", code: 'E10', copy: true },
+          refused: { error: "El inicio de sesión con ChatGPT no terminó. Inténtalo de nuevo.", code: 'E13', copy: true },
+          offline: { error: "No se puede conectar con ChatGPT. Revisa tu conexión.", code: 'E1A', copy: false },
+          long: { error: "ChatGPT no volvió del navegador. Inténtalo de nuevo.", code: 'E15', copy: false },
         }[q.get('login')];
         const id = m.id, t = [], at = (ms, f) => t.push(setTimeout(f, ms));
         logins.set(id, t);
         let ms = 300;
-        if (m.provider === 'anthropic') for (const pct of [0, 12, 31, 55, 78, 100]) at((ms += 450), () => window.__onboard?.({ kind: 'login', provider: m.provider, id, phase: 'status', text: `Downloading Claude Code… ${pct}% (${Math.round(pct * 1.4)} of 140 MB)` }));
+        if (m.provider === 'anthropic') for (const pct of [0, 12, 31, 55, 78, 100]) at((ms += 450), () => window.__onboard?.({ kind: 'login', provider: m.provider, id, phase: 'status', text: `Descargando Claude Code… ${pct}% (${Math.round(pct * 1.4)}` }));
         at((ms += 300), () => window.__onboard?.({ kind: 'login', provider: m.provider, id, phase: 'browser' }));
         if (fail) at(ms + 1500, () => window.__onboard?.({ kind: 'login', provider: m.provider, id, phase: 'error', ...fail }));
         else if (q.get('login') !== 'hang') at(ms + 1500, () => { st.connected = { provider: 'Anthropic', model: 'Claude Haiku 5.5' }; st.oauth.find((p) => p.id === m.provider).connected = true; window.__onboard?.({ kind: 'login', provider: m.provider, id, phase: 'done' }); window.__onboard?.({ ...st }); });
@@ -1522,31 +1522,31 @@
       else if (m.type === 'ob_login_cancel') { (logins.get(m.id) ?? []).forEach(clearTimeout); logins.delete(m.id); }
       else if (m.type === 'ob_apikey') {
         setTimeout(() => {
-          if (m.key === 'bad') return window.__onboard?.({ kind: 'login', provider: m.provider, phase: 'error', error: 'That key was refused.' });
+          if (m.key === 'bad') return window.__onboard?.({ kind: 'login', provider: m.provider, phase: 'error', error: 'Esa clave fue rechazada.' });
           st.apikey.find((p) => p.id === m.provider).connected = true; st.connected = { provider: m.provider, model: 'A model' };
           if (m.provider === 'gemini') st.geminiKey = true; // the Gemini voice and Live share the AI's Gemini key
           window.__onboard?.({ kind: 'login', provider: m.provider, phase: 'done' }); window.__onboard?.({ ...st });
         }, 900);
       } else if (m.type === 'ob_voicemode') { st.voiceMode = m.mode === 'live' ? 'live' : 'classic'; reply({ ...st }); }
-      else if (m.type === 'ob_replies') { st.replies = m.mode; reply({ ...st }); reply({ kind: 'say', text: m.mode === 'voice' ? 'Voice is on!' : 'Text only from now on.' }, 50); }
+      else if (m.type === 'ob_replies') { st.replies = m.mode; reply({ ...st }); reply({ kind: 'say', text: m.mode === 'voice' ? '¡La voz está activada!' : 'Solo texto a partir de ahora.' }, 50); }
       else if (m.type === 'ob_fishkey' || m.type === 'ob_geminikey') {
         // A key of "bad" is refused, like a wrong one.
         const p = m.type === 'ob_geminikey' ? 'gemini' : 'fish';
         setTimeout(() => {
-          if (m.key === 'bad') return window.__onboard?.({ kind: 'fish', ok: false, error: `La clave no funciona. Copy it again from ${p === 'gemini' ? 'aistudio.google.com' : 'fish.audio'} and retry.` });
+          if (m.key === 'bad') return window.__onboard?.({ kind: 'fish', ok: false, error: `La clave no funciona. Cópiala otra vez desde ${p === 'gemini' ? 'aistudio.google.com' : 'fish.audio'} e inténtalo de nuevo.` });
           Object.assign(st, { [`${p}Key`]: true, tts: p, replies: 'voice' }); window.__onboard?.({ kind: 'fish', ok: true }); window.__onboard?.({ ...st });
         }, 900);
       } else if (m.type === 'ob_tts') {
         st.tts = m.provider;
         // ?studio=off: VoiceStudio isn't running.
-        st.studio = m.provider === 'voicestudio' ? (q.get('studio') === 'off' ? { ok: false, reason: 'offline', message: 'Run VoiceStudio first.' } : { ok: true, engine: 'OmniVoice', voices: [{ id: 'a642d572', name: 'Ben' }], voice: null }) : null;
+        st.studio = m.provider === 'voicestudio' ? (q.get('studio') === 'off' ? { ok: false, reason: 'offline', message: 'Abre VoiceStudio primero.' } : { ok: true, engine: 'OmniVoice', voices: [{ id: 'a642d572', name: 'Ben' }], voice: null }) : null;
         if (st[`${m.provider}Key`] || st.studio?.ok) st.replies = 'voice';
         reply({ ...st });
       }
       else if (m.type === 'ob_studiocheck') reply({ ...st }, 600);
-      else if (m.type === 'ob_studiovoice') { st.studio.voice = m.voice === 'default' ? null : m.voice; reply({ ...st }); reply({ kind: 'say', text: 'This is my new voice.' }, 50); }
+      else if (m.type === 'ob_studiovoice') { st.studio.voice = m.voice === 'default' ? null : m.voice; reply({ ...st }); reply({ kind: 'say', text: 'Esta es mi nueva voz.' }, 50); }
       else if (m.type === 'ob_livevoice') { st.liveVoice = m.voice; reply({ ...st }); }
-      else if (m.type === 'ob_geminivoice') { st.geminiVoice = m.voice; reply({ ...st }); reply({ kind: 'say', text: 'This is how I sound.' }, 50);
+      else if (m.type === 'ob_geminivoice') { st.geminiVoice = m.voice; reply({ ...st }); reply({ kind: 'say', text: 'Así sueno.' }, 50);
       } else if (m.type === 'set_keys') {
         // As the sidecar does: talk and type never share a pair, so picking the other one's pair swaps them.
         const k = st.keys, both = (a, b) => a.every((x) => b.includes(x));
