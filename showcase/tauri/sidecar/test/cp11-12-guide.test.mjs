@@ -20,7 +20,10 @@ function openGuide({ pick = null, brainAuto = true } = {}) {
   const capture = (...a) => logs.push(a.map(String).join(' '));
   const globals = {
     matchMedia: () => ({ matches: true, addEventListener() {} }), innerWidth: 800, innerHeight: 600, devicePixelRatio: 1, Jarvis: noop,
-    requestAnimationFrame: () => 0, cancelAnimationFrame() {}, performance, Date, Math, JSON, Promise, Map, Set, setTimeout, clearTimeout, setInterval, clearInterval, URLSearchParams,
+    requestAnimationFrame: () => 0, cancelAnimationFrame() {}, performance, Date, Math, JSON, Promise, Map, Set,
+    // The guide stays open after assertions; neither UI deadlines nor permission polling should keep Node alive.
+    setTimeout: (...args) => setTimeout(...args).unref(), clearTimeout,
+    setInterval: (...args) => setInterval(...args).unref(), clearInterval, URLSearchParams,
     location: { search: '' }, navigator: { platform: 'MacIntel', userAgent: 'Macintosh' },
     console: { log: capture, info: capture, warn: capture, error: capture, debug: capture },
     __TAURI__: { core: { invoke: async (cmd, args) => {
@@ -102,7 +105,7 @@ const FAKE_KEY = 'sk-cp12-GUIDE-0123456789abcdef';
   assert.deepEqual(g.steps(), [3], 'CP-11: without replaying the earlier steps');
   assert.equal(g.$('providers').hidden, false, 'CP-11: Classic shows the sign-in cards');
   const pick = (name) => [...g.$('ai-version').querySelectorAll('button')].find((b) => b.textContent.startsWith(name));
-  pick('Live').onclick();
+  pick('En vivo').onclick();
   assert.deepEqual(g.sent.at(-1), { type: 'ob_voicemode', mode: 'live' }, 'CP-11: the Live pick is saved');
   g.reply(state({ step: 3, voiceMode: 'live' }));
   await tick();
@@ -110,7 +113,7 @@ const FAKE_KEY = 'sk-cp12-GUIDE-0123456789abcdef';
   assert.match(g.$('key-label').textContent, /Gemini/, 'CP-11: for a Gemini key');
   assert.ok(g.$('providers').hidden && g.$('key-providers').hidden && g.$('key-toggle').hidden, 'CP-11: and nothing else');
   assert.equal(g.$('next').disabled, true, 'CP-11: Live is not ready without a Gemini key');
-  pick('Classic').onclick();
+  pick('Clásico').onclick();
   assert.deepEqual(g.sent.at(-1), { type: 'ob_voicemode', mode: 'classic' });
   assert.equal(g.$('providers').hidden, false, 'CP-11: back to the sign-in cards');
   assert.equal(g.$('key-form').hidden, true);
@@ -139,7 +142,7 @@ const FAKE_KEY = 'sk-cp12-GUIDE-0123456789abcdef';
   g.reply(state({ step: 3, voiceMode: 'live', geminiKey: true, apikey: state().apikey.map((p) => ({ ...p, connected: p.id === 'gemini' })) }));
   await tick();
   assert.equal(g.$('login-error').hidden, true, 'CP-12: no error');
-  assert.match(g.$('key-label').textContent, /Gemini is connected/, 'CP-12: shows as connected');
+  assert.match(g.$('key-label').textContent, /Gemini está conectado/, 'CP-12: shows as connected');
   assert.equal(g.$('next').disabled, false, 'CP-12: Continue unlocks');
 
   // Classic: Use an API key instead, pick a provider, paste.
@@ -161,7 +164,7 @@ const FAKE_KEY = 'sk-cp12-GUIDE-0123456789abcdef';
   for (const x of [g, c]) assert.ok(!x.doc.documentElement.outerHTML.includes(FAKE_KEY), 'CP-12: nor leaves it in the page');
 }
 
-// CP-12 failure path: a bad key shows the sidecar's "That key didn't work" error, Save comes back, the step stays
+// CP-12 failure path: a bad key shows the sidecar's "Esa clave no funcionó" error, Save comes back, the step stays
 // locked; a blank key sends nothing; a stale reply for another provider is ignored.
 {
   const g = openGuide();
@@ -177,15 +180,15 @@ const FAKE_KEY = 'sk-cp12-GUIDE-0123456789abcdef';
   g.reply({ kind: 'login', provider: 'openai', phase: 'done' });
   await tick();
   assert.equal(g.$('key-save').disabled, true, 'CP-12: a reply for another provider is ignored');
-  g.reply({ kind: 'login', provider: 'gemini', phase: 'error', error: "That key didn't work. Copy it again from aistudio.google.com and retry." });
+  g.reply({ kind: 'login', provider: 'gemini', phase: 'error', error: "Esa clave no funcionó. Cópiala de nuevo desde aistudio.google.com y reintenta." });
   await tick();
   assert.equal(g.$('login-error').hidden, false, 'CP-12: the error shows');
-  assert.match(g.$('login-error').textContent, /That key didn't work/, 'CP-12: in the sidecar\'s words');
+  assert.match(g.$('login-error').textContent, /Esa clave no funcionó/, 'CP-12: in the sidecar\'s words');
   assert.equal(g.$('key-save').disabled, false, 'CP-12: Save is back for another try');
   assert.equal(g.$('next').disabled, true, 'CP-12: still not connected');
   assert.ok(!g.logs.some((l) => l.includes('bad')), 'CP-12: the bad key is not logged');
 }
-// Your second brain: just before Find me. Create one on the Desktop is picked by default (where it goes shown),
+// Your second brain: just before Find me. Crear una en el Escritorio is picked by default (where it goes shown),
 // and Continue makes it (ob_brain), waiting for the sidecar before moving on.
 {
   const g = openGuide({ brainAuto: false });
@@ -193,10 +196,10 @@ const FAKE_KEY = 'sk-cp12-GUIDE-0123456789abcdef';
   g.reply(state({ step: 8 }));
   await tick();
   assert.deepEqual(g.visible(), ['step-secondbrain'], 'the second brain step is step 8');
-  assert.match(g.$('h-secondbrain').textContent, /Your second brain/);
+  assert.match(g.$('h-secondbrain').textContent, /Tu segundo cerebro/);
   const radios = [...g.$('brain-choices').querySelectorAll('[role="radio"]')];
-  assert.deepEqual(radios.map((b) => b.querySelector('span').textContent), ['Create one on the Desktop', 'Use an existing folder', 'Skip for now'], 'three choices');
-  assert.deepEqual(radios.map((b) => b.getAttribute('aria-checked')), ['true', 'false', 'false'], 'Create one on the Desktop is picked by default');
+  assert.deepEqual(radios.map((b) => b.querySelector('span').textContent), ['Crear una en el Escritorio', 'Usar una carpeta existente', 'Omitir por ahora'], 'three choices');
+  assert.deepEqual(radios.map((b) => b.getAttribute('aria-checked')), ['true', 'false', 'false'], 'Crear una en el Escritorio is picked by default');
   assert.match(radios[0].textContent, /Desktop\/Sam OS/, 'and says where it goes');
   assert.equal(g.$('next').disabled, false, 'the default is ready to go');
   g.click('next');
@@ -209,16 +212,16 @@ const FAKE_KEY = 'sk-cp12-GUIDE-0123456789abcdef';
   assert.deepEqual(g.visible(), ['step-find'], 'made: on to Find me');
 }
 
-// Use an existing folder: Continue waits for a folder, Choose Folder opens the system's dialog, a folder the sidecar
-// refuses shows its reason and stays; Skip for now sends skip and moves on.
+// Usar una carpeta existente: Continue waits for a folder, Choose Folder opens the system's dialog, a folder the sidecar
+// refuses shows its reason and stays; Omitir por ahora sends skip and moves on.
 {
   const g = openGuide({ brainAuto: false, pick: '/Users/sam/Notes' });
   await tick();
   g.reply(state({ step: 8 }));
   await tick();
   const radio = (name) => [...g.$('brain-choices').querySelectorAll('[role="radio"]')].find((b) => b.textContent.startsWith(name));
-  radio('Use an existing folder').onclick();
-  assert.equal(radio('Use an existing folder').getAttribute('aria-checked'), 'true');
+  radio('Usar una carpeta existente').onclick();
+  assert.equal(radio('Usar una carpeta existente').getAttribute('aria-checked'), 'true');
   assert.equal(g.$('brain-pick').hidden, false, 'the folder row shows');
   assert.equal(g.$('next').disabled, true, 'no folder yet: Continue waits');
   g.click('brain-choose');
@@ -234,11 +237,11 @@ const FAKE_KEY = 'sk-cp12-GUIDE-0123456789abcdef';
   assert.equal(g.$('brain-error').hidden, false);
   assert.match(g.$('brain-error').textContent, /inside your home folder/, "in the sidecar's words");
   assert.equal(g.$('next').disabled, false, 'ready to try again');
-  radio('Skip for now').onclick();
+  radio('Omitir por ahora').onclick();
   assert.equal(g.$('brain-pick').hidden, true, 'Skip hides the folder row');
   assert.equal(g.$('brain-error').hidden, true, 'and the old error');
   g.click('next');
-  assert.deepEqual(g.sent.at(-1), { type: 'ob_brain', choice: 'skip' }, 'Skip for now saves nothing');
+  assert.deepEqual(g.sent.at(-1), { type: 'ob_brain', choice: 'skip' }, 'Omitir por ahora saves nothing');
   g.reply({ kind: 'brain', ok: true, choice: 'skip' });
   await tick(5);
   assert.deepEqual(g.visible(), ['step-find']);
@@ -249,7 +252,7 @@ const FAKE_KEY = 'sk-cp12-GUIDE-0123456789abcdef';
   h.reply(state({ step: 8, brain: { root: '/Users/sam/Notes', desktop: '/Users/sam/Desktop/Sam OS' } }));
   await tick();
   const checked = [...h.$('brain-choices').querySelectorAll('[role="radio"]')].find((b) => b.getAttribute('aria-checked') === 'true');
-  assert.match(checked.textContent, /^Use an existing folder/, 'a saved one opens as Use an existing folder');
+  assert.match(checked.textContent, /^Usar una carpeta existente/, 'a saved one opens as Usar una carpeta existente');
   assert.match(h.$('brain-folder').textContent, /\/Users\/sam\/Notes/, 'with its folder');
   assert.equal(h.$('next').disabled, false);
 }
