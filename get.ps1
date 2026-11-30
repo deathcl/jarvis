@@ -29,7 +29,7 @@
   }
 
   if (-not [Environment]::Is64BitOperatingSystem) {
-    Write-Host 'error: Jarvis needs 64-bit Windows.' -ForegroundColor Red
+    Write-Host 'error: Jarvis requiere Windows de 64 bits.' -ForegroundColor Red
     exit 1
   }
 
@@ -38,17 +38,17 @@
   $setup = Join-Path $tmp $name
 
   try {
-    Write-Host 'Jarvis installer'
-    Write-Host "-> downloading $url"
+    Write-Host 'Instalador de Jarvis'
+    Write-Host "-> Descargando $url"
     $curl = Get-Command curl.exe -CommandType Application -ErrorAction SilentlyContinue
     if ($curl) {
       & $curl.Source -fsSL $url -o $setup
-      if ($LASTEXITCODE -ne 0) { throw "download failed: $url (curl exit code $LASTEXITCODE)" }
+      if ($LASTEXITCODE -ne 0) { throw "descarga fallida: $url (salida de curl: $LASTEXITCODE)" }
     } else {
       [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
       Invoke-WebRequest -Uri $url -OutFile $setup -UseBasicParsing
     }
-    if (-not (Test-Path $setup) -or (Get-Item $setup).Length -lt 1MB) { throw "download failed: $url" }
+    if (-not (Test-Path $setup) -or (Get-Item $setup).Length -lt 1MB) { throw "descarga fallida: $url" }
 
     # Close a running copy so the installer can replace it (roamies: its program name before the rename).
     $dirs = @((Join-Path $env:LOCALAPPDATA 'Jarvis'), (Join-Path $env:ProgramFiles 'Jarvis'))
@@ -56,17 +56,17 @@
       $p = $_.Path; $p -and ($dirs | Where-Object { $p.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) })
     } | Stop-Process -Force -ErrorAction SilentlyContinue
 
-    Write-Host '-> installing'
+    Write-Host '-> Instalando'
     $proc = Start-Process -FilePath $setup -ArgumentList '/S' -Wait -PassThru
-    if ($proc.ExitCode -ne 0) { throw "the installer failed (exit code $($proc.ExitCode))" }
+    if ($proc.ExitCode -ne 0) { throw "error del instalador (salida: $($proc.ExitCode))" }
 
     $app = $dirs | ForEach-Object { Join-Path $_ 'jarvis.exe' } | Where-Object { Test-Path $_ } | Select-Object -First 1
-    if (-not $app) { throw 'the installer finished, but Jarvis is not where it should be' }
+    if (-not $app) { throw 'no se encuentra Jarvis en la carpeta de destino' }
     # The programs an install from before the rename left beside it (roamies.exe and its helpers): unused now.
     Get-ChildItem (Split-Path $app) -Filter 'roamies*.exe' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 
     if ($env:JARVIS_NO_OPEN -ne '1') { Start-Process -FilePath $app }
-    Write-Host "Jarvis is installed in $(Split-Path $app)" -ForegroundColor Green
+    Write-Host "Jarvis ya se encuentra en $(Split-Path $app)" -ForegroundColor Green
   } catch {
     Write-Host "error: $($_.Exception.Message)" -ForegroundColor Red
     exit 1

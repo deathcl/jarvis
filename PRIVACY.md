@@ -1,120 +1,85 @@
-# Privacy
+# Privacidad
 
-Effective date: 10 November 2026
+Fecha de entrada en vigor: 10 de noviembre de 2026.
 
-Jarvis is an open-source desktop app, a modified version of Roamies by Ken Kai. This page says, in plain words, what
-data Jarvis handles and where it goes.
+Jarvis es una aplicación de escritorio de código abierto basada en Roamies, de Ken Kai. Aquí se explica qué datos utiliza Jarvis y adónde van.
 
-## The short version
+## En resumen
 
-- The developer runs no servers and collects nothing from you.
-- There is no analytics or telemetry.
-- Data leaves your computer only to services you choose to use, listed below.
+- El desarrollador no opera servidores ni recopila datos tuyos.
+- No hay analítica ni telemetría.
+- Los datos solo salen de tu equipo hacia los servicios que eliges usar.
 
-## What leaves your computer, and where it goes
+## Qué datos salen de tu equipo y adónde van
 
-**The AI provider you sign in to** (Anthropic via Claude Code, OpenAI/ChatGPT, or a provider you add with an API
-key) receives:
+**Tu proveedor de IA** (Anthropic mediante Claude Code, OpenAI/ChatGPT o un proveedor que añadas con una clave de API) recibe:
 
-- your messages and the conversation so far
-- a "live state" block: the date and time, your time zone, the name or title of the app and window in front,
-  and the facts and commitments Jarvis has saved in memory
-- screenshots or window text, when Jarvis looks at your screen to answer
+- Tus mensajes y la conversación hasta ese momento.
+- Un bloque de contexto actual: fecha, hora, zona horaria, nombre o título de la aplicación y ventana activa, y los datos y compromisos que Jarvis haya guardado en su memoria.
+- Capturas o texto de la ventana cuando Jarvis consulta tu pantalla para responder.
 
-**Fish Audio** or **Google** (Gemini), whichever you pick as the voice, receives the text of each reply to speak it, only if spoken replies are on. It uses your own key for that service (for Gemini, the Gemini key you added for the AI is used unless you save a separate one for the voice).
+**Fish Audio o Google (Gemini):** el servicio de voz que elijas recibe el texto de cada respuesta para leerla en voz alta, solo si activas esa función. Se utiliza tu clave para el servicio. Gemini usa la clave de IA que configuraste a menos que guardes otra para la voz.
 
-**GitHub** is used to download a skill when you ask Jarvis to install one
-(the link you gave, or the page it found for it).
+**GitHub:** descarga una habilidad cuando pides instalarla, desde el enlace que proporcionas o la página que encuentra Jarvis.
 
-**Hugging Face** is used once, on Windows and Linux, to download the speech model.
+**Hugging Face:** se usa una vez en Windows y Linux para descargar el modelo de reconocimiento de voz.
 
-**Wikipedia** is used to fetch photos for photo cards, and websites' `favicon.ico` is fetched for source cards.
+**Wikipedia y sitios web:** Jarvis obtiene fotos de Wikipedia para sus tarjetas y el archivo `favicon.ico` de cada sitio para sus tarjetas de fuentes. Los sitios que abras tú o el agente (por ejemplo, mediante `web_fetch`) reciben la solicitud habitual de un navegador.
 
-**Websites** that you or the agent open or fetch (for example with its `web_fetch` tool) receive the usual
-request a browser would send.
+**Buscadores:** cuando el agente usa `web_search` con un modelo de Anthropic, ese proveedor realiza la búsqueda. Con otros proveedores, o si la búsqueda anterior falla, los términos se envían a DuckDuckGo y, si no responde, a Brave, Bing o Google.
 
-**Search engines**: when the agent searches the web (its `web_search` tool) on a model from Anthropic, Anthropic
-runs the search. On other providers, or when that search fails, the search words go to DuckDuckGo and, if it
-doesn't answer, to Brave, Bing or Google.
+**Aplicaciones y servicios conectados (servidores MCP):** solo se conectan los que solicitas y autorizas. Cada servicio recibe los datos necesarios para la llamada, como el texto de una incidencia o los términos de búsqueda, y cualquier clave que hayas configurado. Un servidor remoto lo gestiona ese servicio. Un servidor local puede acceder a Internet como cualquier otro programa. Jarvis no le envía por su cuenta tu conversación, memoria ni archivos.
 
-**Connected apps and services (MCP servers)**: only the ones you ask Jarvis to connect, and only after you say yes.
-When the agent uses one, it receives what that call needs (for example the text of an issue to create, or the
-words to search for), plus any key you gave it. A remote server is run by that service; one that runs on your
-computer can reach the internet like any program. Jarvis itself never sends your conversation, memory or files
-to them on its own.
+A los datos enviados se les aplica la política de privacidad del proveedor correspondiente.
 
-Each provider's own privacy policy applies to what is sent to it.
+## Voz, micrófono y pantalla
 
-## Speech, microphone and screen
+- **macOS:** el reconocimiento de voz de Apple transcribe el audio en tu Mac. En los equipos sin reconocimiento local, puede usar los servidores de Apple, con las condiciones de Apple.
+- **Windows y Linux:** Parakeet transcribe el audio en tu equipo.
+- El micrófono se usa mientras mantienes pulsadas las teclas para hablar. En Linux con Wayland, permanece activo desde que pulsas el atajo hasta que lo vuelves a pulsar o haces una pausa.
+- **Frase de activación en macOS (desactivada por defecto):** al activarla, el micrófono permanece abierto para escuchar la frase y macOS muestra el indicador. El audio solo se transcribe en tu Mac; la función no se inicia si el equipo necesita los servidores de Apple. Hasta que digas la frase, no se guarda ni se envía nada. El registro solo indica si se detectó voz y su proximidad a la frase, nunca lo que se dijo.
+- **Sincronización de memoria (desactivada por defecto):** si eliges una carpeta de sincronización, Jarvis guarda los recordatorios, compromisos y datos recordados en `Jarvis Sync/<id aleatorio>.json` para que tu otro equipo los pueda leer. El contenido se cifra con AES-256-GCM mediante una clave derivada de la frase de acceso que escribes en cada equipo. La clave se guarda en el Llavero (macOS), mediante DPAPI (Windows) o en el almacén de claves (Linux). No se guarda la frase de acceso. El servicio de sincronización solo ve archivos cifrados con nombres aleatorios. No se guardan allí conversaciones, credenciales ni claves. Si detienes la sincronización en el panel, se quita la clave de este equipo; la copia permanece en la carpeta hasta que la elimines.
+- Jarvis solo captura la pantalla cuando responde sobre ella o marcas un área. En Linux con Wayland, usa el portal de capturas del escritorio y elimina de inmediato la copia que guarda el portal.
 
-- **macOS:** speech is turned into text on your Mac by Apple's on-device recognizer. On Macs where on-device
-  recognition isn't available, Apple's recognizer may use Apple's servers, under Apple's terms.
-- **Windows and Linux:** speech is turned into text on your computer (Parakeet).
-- The microphone is used only while you hold the talk keys (or, on Linux with Wayland, from your talk shortcut
-  until you press it again or pause).
-- **Wake word (macOS, off by default):** when you turn it on, the microphone stays open so Jarvis can hear
-  "Hey Jarvis", and macOS shows its microphone dot the whole time. That audio is turned into text only on your Mac
-  (it never starts on a Mac that would need Apple's servers). Nothing is kept or sent anywhere until you say the phrase;
-  the log notes only when it heard speech and how close that came to the phrase, never what was said.
-- **Memory sync (off by default):** if you choose a sync folder, Jarvis writes your reminders, commitments and
-  remembered facts to `Jarvis Sync/<random id>.json` in it, so your other computer can read them. Everything in that
-  folder is encrypted (AES-256-GCM) with a key made from a passphrase you type on each computer; the key is kept in
-  your Keychain (macOS), with DPAPI (Windows) or in your keyring (Linux), and the passphrase itself isn't stored. Your
-  sync service sees only encrypted files and random file names. Conversations, sign-ins and keys are never written
-  there. Stop syncing in the panel to remove the key from this computer; the folder copy stays until you delete it.
-- The screen is captured only when Jarvis answers something about your screen, or when you mark an area. On Linux
-  with Wayland it's taken through your desktop's screenshot portal; the copy the portal saves is deleted right away.
+## Qué se guarda en tu equipo
 
-## What's stored on your computer
+Los siguientes datos permanecen en la carpeta **Jarvis** de tu directorio personal: `~/Jarvis` o, en Windows, `%USERPROFILE%\Jarvis`.
 
-Everything lives in one **Jarvis** folder in your home folder (`~/Jarvis`, on Windows `%USERPROFILE%\Jarvis`)
-and stays on your computer:
+| Archivo o carpeta | Contenido |
+| --- | --- |
+| `Data/settings.json` | Tu configuración. |
+| `Data/memory.json` | Los datos que Jarvis ha aprendido y tus compromisos. |
+| `Data/sessions/` | Las 60 conversaciones más recientes. |
+| `Data/logs/` | Registros de actividad: herramientas, tiempos, errores y extractos breves de sus resultados, como una línea de una ventana o página. Del texto que escribes en aplicaciones o archivos solo queda su longitud. Se conservan 7 días. Incluye `sidekick.log`, `sidekick-voice.log` y `sidekick-guide.log`. |
+| `Data/usage.jsonl` | Recuentos de tokens y tiempos, nunca el contenido. |
+| `Data/jobs.json` | Tareas programadas. No se sincronizan con otros equipos. |
+| `Data/mcp.json` | Conexiones. Sus claves y tokens se guardan aparte, junto a tus demás claves. |
+| `Data/models/` | Modelo de reconocimiento de voz en Linux. En Windows está en `%LOCALAPPDATA%\Jarvis\models`. |
+| `Skills/` | Habilidades aprendidas o instaladas, cada una con su `SKILL.md`. |
+| `Agents/` | Resultados de los agentes que trabajan en segundo plano. |
 
-| File or folder           | What's in it                                                                        |
-| ------------------------ | ----------------------------------------------------------------------------------- |
-| `Data/settings.json`     | your settings                                                                       |
-| `Data/memory.json`       | facts Jarvis learned and your commitments                                          |
-| `Data/sessions/`         | conversations (the newest 60 are kept)                                              |
-| `Data/logs/`             | activity logs: tool names, timings, errors and short snippets of tool results (such as a line of window or page text); text you type into apps or files is reduced to its length; kept 7 days. The app's own logs (`sidekick.log`, `sidekick-voice.log`, `sidekick-guide.log`) are here too |
-| `Data/usage.jsonl`       | token counts and timings only, never content                                       |
-| `Data/jobs.json`         | your scheduled jobs (never synced to another computer)                             |
-| `Data/mcp.json`          | your connections; their keys and tokens are kept with your other keys, not here   |
-| `Data/models/`           | the speech model, on Linux (on Windows it's in `%LOCALAPPDATA%\Jarvis\models`)    |
-| `Skills/`                | the skills Jarvis learned or you installed, one folder each with its `SKILL.md`   |
-| `Agents/`                | what background agents made                                                         |
+Los datos de inicio de sesión de los proveedores de IA se comparten con GG Coder en `~/.gg/auth.json` (en Windows, `%USERPROFILE%\.gg\auth.json`).
 
-Your AI sign-ins are in `~/.gg/auth.json` (on Windows, `%USERPROFILE%\.gg\auth.json`), shared with GG Coder.
+Las versiones anteriores guardaban datos en `~/.gg/sidekick` y `~/.gg/sidekick.json`. Al iniciar por primera vez tras actualizar, Jarvis los copia a `~/Jarvis/Data` y deja la copia anterior con una nota `MOVED.txt`. Cuando compruebes que todo se ha copiado, puedes eliminar la copia anterior.
 
-Older versions kept Jarvis' data in `~/.gg/sidekick` and `~/.gg/sidekick.json`. The first launch after
-updating copies it into `~/Jarvis/Data` and leaves the old copy where it was, with a `MOVED.txt` note. You can
-delete the old copy once you're happy everything came across.
+Al pedir que se guarden los diagnósticos desde la sección de ayuda del panel o el icono de la bandeja, Jarvis genera un archivo `jarvis-diagnostics-….log` en Descargas. Incluye los registros, detalles del sistema y pantalla, micrófonos, permisos y configuración. Antes elimina claves, tokens, direcciones de correo, nombres y las referencias a tu carpeta personal y usuario. No se sube nada; el archivo solo sale de tu equipo si decides enviarlo.
 
-**Save Diagnostics** (the panel's General page under Help, or the tray icon's menu) writes one `jarvis-diagnostics-….log` file to
-your Downloads folder, only when you ask. It holds the logs above, your system and screen details, your microphones and
-permission states, and your settings. Keys, tokens, email addresses, names, your home folder and user name are removed
-first. Nothing is uploaded: it stays on your computer unless you choose to send it (for example by attaching it to a
-GitHub issue).
+Las claves de Fish Audio, de la voz de Gemini y de tus conexiones se guardan en el Llavero de macOS, cifradas mediante DPAPI en Windows, o en el almacén de claves de tu escritorio mediante Secret Service en Linux.
 
-Your Fish Audio key, your Gemini voice key and the keys for your connections are kept in the macOS Keychain, encrypted with DPAPI on Windows, or in your desktop's keyring
-(through the Secret Service) on Linux.
+En el panel puedes consultar y eliminar lo que Jarvis recuerda. También puedes quitar habilidades, conexiones y rutinas programadas desde sus pestañas correspondientes.
 
-You can see what Jarvis remembers on the panel's **Memory** page, and remove it with **Forget** or
-**Forget Everything**. Learned skills, connections and scheduled jobs are on the **Abilities** page, under its
-**Skills**, **Connections** and **Routines** tabs, each with **Remove**.
+## Eliminación de los datos
 
-## Deleting everything
+Los archivos que se enumeran arriba se guardan por separado de la aplicación. Una eventual copia de sincronización permanece en la carpeta que elegiste hasta que la elimines.
 
-Follow the [Uninstall](README.md#uninstall) steps in the README.
+## Menores
 
-## Children
+Jarvis no está destinado a menores de 13 años (o de la edad mínima en su país) y no pregunta la edad. Las personas responsables deben supervisar su uso por menores.
 
-Jarvis isn't made for children under 13 (or the minimum age in their country), and it doesn't ask about age.
-Parents should supervise any use by children.
+## Cambios
 
-## Changes
+Los cambios se publican en este archivo de GitHub. El historial muestra qué cambió y cuándo.
 
-Changes to this notice are made in this file on GitHub, so its history shows what changed and when.
+## Preguntas
 
-## Questions
-
-[Open an issue](https://github.com/EricTechPro/jarvis/issues).
+[Abre una incidencia en GitHub](https://github.com/EricTechPro/jarvis/issues).

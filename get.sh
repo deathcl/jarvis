@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
-# Jarvis one-line installer for macOS and Linux.
+# Instalador de Jarvis para macOS y Linux en una sola línea.
 #
 #   curl -fsSL https://raw.githubusercontent.com/EricTechPro/jarvis/main/get.sh | bash
 #
-# macOS: downloads the latest release's DMG for this Mac's chip, puts Jarvis.app in /Applications (or
-# ~/Applications when /Applications isn't writable) and opens it. Files curl downloads carry no Gatekeeper
-# quarantine flag, so the unsigned build opens without the "damaged" warning.
-# Linux (beta, x86_64): puts the AppImage in ~/Applications, adds a menu entry and starts it.
+# macOS: descarga el DMG más reciente para el procesador de tu Mac, instala Jarvis.app en /Applications (o en
+# ~/Applications si no puedes escribir en /Applications) y lo abre. Los archivos descargados con curl no tienen
+# la marca de cuarentena de Gatekeeper, así que la versión sin firma se abre sin el aviso de archivo dañado.
+# Linux (beta, x86_64): guarda el AppImage en ~/Applications, añade una entrada al menú y lo abre.
 #
-# Options:
-#   --version <tag>   install that release (for example v0.2.0) instead of the latest
-#   --no-open         install only, don't start Jarvis
-#   -h, --help        show this help
+# Opciones:
+#   --version <tag>   instala esa versión (por ejemplo, v0.2.0) en lugar de la más reciente
+#   --no-open         instala sin iniciar Jarvis
+#   -h, --help        muestra esta ayuda
 #
-# Environment:
-#   JARVIS_VERSION    same as --version
-#   JARVIS_REPO       GitHub owner/repo to download from (default EricTechPro/jarvis)
-#   JARVIS_URL        exact file URL to install instead (file:// works; used for testing)
-#   JARVIS_APP_DIR    folder to install into (default /Applications on macOS, ~/Applications on Linux)
+# Variables de entorno:
+#   JARVIS_VERSION    equivale a --version
+#   JARVIS_REPO       propietario/repositorio de GitHub (por defecto, EricTechPro/jarvis)
+#   JARVIS_URL        URL exacta del archivo que se instalará (admite file:// para pruebas)
+#   JARVIS_APP_DIR    carpeta de destino (por defecto, /Applications en macOS y ~/Applications en Linux)
 #
 # Written for bash 3.2 (stock macOS). The whole script lives in main(), called on the last line, so a
 # download cut off halfway through runs nothing.
@@ -25,7 +25,7 @@
 set -euo pipefail
 
 say()  { printf '%s\n' "$*"; }
-warn() { printf 'warning: %s\n' "$*" >&2; }
+warn() { printf 'aviso: %s\n' "$*" >&2; }
 die()  { printf 'error: %s\n' "$1" >&2; exit "${2:-1}"; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
@@ -46,19 +46,19 @@ install_macos() {
   mnt="$tmp/mnt"
   mkdir -p "$mnt"
   hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "$mnt" "$file" >/dev/null 2>&1 \
-    || die "couldn't open the downloaded disk image."
+    || die "no se pudo abrir la imagen de disco descargada."
   app=""
   for app in "$mnt"/*.app; do break; done
   if [ -z "$app" ] || [ ! -d "$app" ]; then
     hdiutil detach -quiet "$mnt" || true
-    die "the disk image has no app inside."
+    die "la imagen de disco no contiene la aplicación."
   fi
 
   dest="${JARVIS_APP_DIR:-/Applications}"
   if [ -z "${JARVIS_APP_DIR:-}" ] && [ ! -w "$dest" ]; then
     dest="$HOME/Applications"
     mkdir -p "$dest"
-    warn "/Applications isn't writable for this user, so Jarvis goes in $dest."
+    warn "no tienes permiso de escritura en /Applications; Jarvis se instalará en $dest."
   fi
 
   # Quit a running copy first so the new one replaces it cleanly.
@@ -68,15 +68,15 @@ install_macos() {
   pkill -f '/Jarvis\.app/Contents/MacOS/' >/dev/null 2>&1 || true
   for _ in 1 2 3 4 5; do pgrep -f '/Jarvis\.app/Contents/MacOS/' >/dev/null 2>&1 || break; sleep 1; done
 
-  say "-> installing to $dest/Jarvis.app"
+  say "-> Instalando en $dest/Jarvis.app"
   rm -rf "$dest/Jarvis.app"
-  ditto "$app" "$dest/Jarvis.app" || { hdiutil detach -quiet "$mnt" || true; die "couldn't copy Jarvis.app to $dest."; }
+  ditto "$app" "$dest/Jarvis.app" || { hdiutil detach -quiet "$mnt" || true; die "no se pudo copiar Jarvis.app a $dest."; }
   hdiutil detach -quiet "$mnt" || true
   # Belt and braces: curl sets no quarantine flag, but clear one if something else did.
   xattr -dr com.apple.quarantine "$dest/Jarvis.app" 2>/dev/null || true
 
   if [ "$open" -eq 1 ]; then open "$dest/Jarvis.app"; fi
-  say "Jarvis is installed in $dest/Jarvis.app"
+  say "Jarvis se instaló en $dest/Jarvis.app"
 }
 
 install_linux() {
@@ -88,7 +88,7 @@ install_linux() {
   mkdir -p "$apps"
 
   pkill -f "$bin" >/dev/null 2>&1 || true
-  say "-> installing to $bin"
+  say "-> Instalando en $bin"
   cp "$file" "$bin.new"
   chmod +x "$bin.new"
   mv -f "$bin.new" "$bin"
@@ -97,24 +97,24 @@ install_linux() {
 [Desktop Entry]
 Type=Application
 Name=Jarvis
-Comment=AI desktop companion
+Comment=Asistente de IA para el escritorio
 Exec="$bin" %U
 Terminal=false
 Categories=Utility;
 EOF
 
   if ! ldconfig -p 2>/dev/null | grep -q 'libfuse\.so\.2'; then
-    warn "AppImages need FUSE 2 (libfuse2 / fuse-libs). If Jarvis doesn't start, install it with your package manager."
+    warn "los AppImage necesitan FUSE 2 (libfuse2 / fuse-libs). Si Jarvis no se inicia, instala FUSE 2 con tu gestor de paquetes."
   fi
 
   if [ "$open" -eq 1 ]; then
     if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
       nohup "$bin" >/dev/null 2>&1 &
     else
-      say "No desktop session found, so Jarvis wasn't started. Start it from your app menu."
+      say "No se encontró una sesión de escritorio. Abre Jarvis desde el menú de aplicaciones."
     fi
   fi
-  say "Jarvis is installed in $bin"
+  say "Jarvis se instaló en $bin"
 }
 
 main() {
@@ -123,18 +123,18 @@ main() {
 
   while [ $# -gt 0 ]; do
     case "$1" in
-      --version) [ $# -ge 2 ] || die "--version needs a release tag, for example v0.2.0" 64; version="$2"; shift 2 ;;
+      --version) [ $# -ge 2 ] || die "--version requiere una etiqueta de versión, por ejemplo, v0.2.0" 64; version="$2"; shift 2 ;;
       --version=*) version="${1#--version=}"; shift ;;
       --no-open) open=0; shift ;;
       -h|--help) usage; exit 0 ;;
-      *) die "unknown option: $1 (try --help)" 64 ;;
+      *) die "opción desconocida: $1 (prueba --help)" 64 ;;
     esac
   done
 
   if [ "$(id -u)" -eq 0 ]; then
-    die "please don't run this as root (or with sudo). Run it as your normal user."
+    die "no ejecutes el instalador como root ni con sudo. Usa tu cuenta habitual."
   fi
-  have curl || die "curl is missing. Install it and run this again." 69
+  have curl || die "no se encontró curl. Instálalo y vuelve a ejecutar el instalador." 69
 
   local os arch
   os="$(uname -s)"
@@ -144,8 +144,8 @@ main() {
   if [ "$os" = Darwin ] && [ "$(sysctl -n sysctl.proc_translated 2>/dev/null || echo 0)" = 1 ]; then arch="arm64"; fi
 
   local name
-  name="$(asset_for "$os-$arch")" || die "there's no Jarvis build for $os $arch yet. Builds exist for macOS (Apple silicon and Intel) and Linux x86_64; Windows uses get.ps1." 1
-  if [ "$os" = Darwin ] && ! { have hdiutil && have ditto; }; then die "hdiutil and ditto are missing; is this really macOS?" 69; fi
+  name="$(asset_for "$os-$arch")" || die "todavía no hay una versión de Jarvis para $os $arch. Hay versiones para macOS (Apple silicon e Intel) y Linux x86_64. En Windows, usa get.ps1." 1
+  if [ "$os" = Darwin ] && ! { have hdiutil && have ditto; }; then die "no se encontraron hdiutil y ditto. Comprueba que estás en macOS." 69; fi
 
   local url="${JARVIS_URL:-}"
   if [ -z "$url" ]; then
@@ -159,10 +159,10 @@ main() {
   # shellcheck disable=SC2064
   trap "hdiutil detach -quiet '$tmp/mnt' >/dev/null 2>&1 || true; rm -rf '$tmp'" EXIT INT TERM
 
-  say "Jarvis installer"
-  say "-> downloading $url"
+  say "Instalador de Jarvis"
+  say "-> Descargando $url"
   curl -fL --progress-bar "$url" -o "$tmp/$name" \
-    || die "download failed: $url. Check your internet connection, or that the release exists." 1
+    || die "no se pudo descargar $url. Comprueba tu conexión a Internet y que la versión exista." 1
 
   if [ "$os" = Darwin ]; then install_macos "$tmp/$name" "$tmp" "$open"
   else install_linux "$tmp/$name" "$open"

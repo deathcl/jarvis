@@ -1,34 +1,32 @@
-# Security policy
+# Política de seguridad
 
-Jarvis reads your AI provider API keys and OAuth tokens from your machine (`~/.gg/auth.json`) and runs a
-local agent that can take screenshots, read windows and read files, and, if you turn
-them on, click and type in other apps, write files and run commands. Security reports are taken seriously.
+Jarvis lee las claves de API y los tokens de OAuth de tu proveedor de IA en tu equipo (`~/.gg/auth.json`). Ejecuta un agente local que puede capturar la pantalla y leer ventanas y archivos. Si habilitas las acciones correspondientes, también puede hacer clic y escribir en otras aplicaciones, modificar archivos y ejecutar comandos. Nos tomamos en serio los avisos de seguridad.
 
-## Supported versions
+## Versiones compatibles
 
-Only the latest release gets security fixes: [latest GitHub release](https://github.com/EricTechPro/jarvis/releases/latest).
+Solo la [última versión de GitHub](https://github.com/EricTechPro/jarvis/releases/latest) recibe correcciones de seguridad.
 
-## Reporting a vulnerability
+## Cómo notificar una vulnerabilidad
 
-Please **do not open a public issue**. Report privately through [GitHub security advisories](https://github.com/EricTechPro/jarvis/security/advisories/new).
+**No abras una incidencia pública.** Envía el aviso de forma privada mediante los [avisos de seguridad de GitHub](https://github.com/EricTechPro/jarvis/security/advisories/new).
 
-Include:
+Incluye:
 
-- what an attacker can do, and what they need first (e.g. "a malicious web page", "a file the user opens", "local access")
-- steps to reproduce, or a proof of concept
-- affected version and OS
+- Qué puede hacer un atacante y qué necesita para hacerlo, como una página maliciosa, un archivo abierto por el usuario o acceso local.
+- Pasos para reproducir el problema o una prueba de concepto.
+- La versión y el sistema operativo afectados.
 
-You'll get an acknowledgement within 7 days. Once a fix ships, the advisory will be published with credit to you unless you'd rather stay anonymous.
+Recibirás confirmación en un plazo de 7 días. Una vez publicada la corrección, el aviso te atribuirá el hallazgo, salvo que prefieras mantener el anonimato.
 
-## In scope
+## Incluido
 
-- the agent sidecar and its tools: file access, commands, screenshots, app control
-- the safety switches for writing files and running commands
-- the Tauri shell and its commands
-- the macOS helpers (voice and hands)
-- memory, settings and session files in `~/Jarvis/Data/`
+- El proceso auxiliar del agente y sus herramientas: acceso a archivos, comandos, capturas de pantalla y control de aplicaciones.
+- Los controles de seguridad para modificar archivos y ejecutar comandos.
+- El entorno de escritorio de Tauri y sus comandos.
+- Los procesos auxiliares de voz y control de aplicaciones en macOS.
+- Los archivos de memoria, configuración y sesiones en `~/Jarvis/Data/`.
 
-## Out of scope
+## No incluido
 
-- an AI model choosing to do something you asked for or that your settings allow
-- attacks that need an already-compromised user account or machine
+- Que un modelo de IA haga algo que le pediste o que tu configuración permite.
+- Ataques que requieran una cuenta o un equipo previamente comprometidos.

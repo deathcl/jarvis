@@ -1,8 +1,8 @@
 # Gemini Live Agents (DevFest Vancouver 2026)
 
-Eric Tech's talk: how to build voice AI agents with the Gemini Live API, and why Jarvis is cascaded. 24 slides, about 14 minutes plus Q&A.
+Charla de Eric Tech sobre cómo crear agentes de voz con la API Gemini Live y por qué Jarvis separa el reconocimiento, el procesamiento y la síntesis de voz. La presentación tiene 24 diapositivas y dura unos 14 minutos, más preguntas.
 
-- `Gemini Live Agents.pdf`: every slide, one per page. Opens anywhere.
-- `index.html`: the live deck. Download this folder and open `index.html` in Chrome; `assets/` holds the fonts and images, so it works offline.
+- `Gemini Live Agents.pdf`: presentación original, con una diapositiva por página.
+- `index.html`: presentación interactiva. Descarga esta carpeta y abre `index.html` en Chrome. Las fuentes e imágenes están en `assets/`, así que funciona sin conexión.
 
-Keys in the HTML deck: `←` / `→` move, `N` speaker notes, `O` all slides, `T` theme, `F` fullscreen.
+Atajos de la presentación web: `←` / `→` para desplazarte, `N` para las notas, `O` para ver todas las diapositivas, `T` para cambiar el tema y `F` para pantalla completa.

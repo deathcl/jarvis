@@ -1,30 +1,32 @@
 <div align="center">
 
-<img src="docs/art/jarvis-orb.gif" width="180" alt="JARVIS, a glowing orb of light that ripples as it speaks">
+<img src="docs/art/jarvis-orb.gif" width="180" alt="JARVIS, un orbe luminoso que ondula al hablar">
 
 <h1>Jarvis</h1>
 
-<p><strong>Talk to your computer like Jarvis.</strong></p>
+<p><strong>Habla con tu computadora como con Jarvis.</strong></p>
 
-<p>It sees your screen, points, draws, clicks and calls tools, all grounded in your second brain.</p>
+<p>Ve tu pantalla, señala, dibuja, hace clic y usa herramientas, con tus notas como contexto.</p>
 
 <p>
-<img alt="Platforms" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-desktop-1f883d?style=flat-square">
-<img alt="Models" src="https://img.shields.io/badge/Gemini%20%C2%B7%20Claude%20%C2%B7%20ChatGPT%20%C2%B7%20local-models-d97757?style=flat-square">
-<img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-0969da?style=flat-square">
+<img alt="Plataformas" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-escritorio-1f883d?style=flat-square">
+<img alt="Modelos" src="https://img.shields.io/badge/Gemini%20%C2%B7%20Claude%20%C2%B7%20ChatGPT%20%C2%B7%20locales-modelos-d97757?style=flat-square">
+<img alt="Licencia" src="https://img.shields.io/badge/licencia-AGPL--3.0-0969da?style=flat-square">
 </p>
 
-<p>⭐ Star it · <a href="https://www.skool.com/erictech">Join the community →</a></p>
+<p>⭐ Dale una estrella · <a href="https://www.skool.com/erictech">Únete a la comunidad →</a></p>
 
-<p>🎤 DevFest Vancouver 2026 talk: <a href="slides/Gemini%20Live%20Agents.pdf"><strong>Gemini Live Agents slides (PDF)</strong></a> · <a href="slides/">deck folder</a></p>
+<p>🎤 Charla de DevFest Vancouver 2026: <a href="slides/Gemini%20Live%20Agents.pdf"><strong>Diapositivas originales de Gemini Live Agents (PDF)</strong></a> · <a href="slides/">Carpeta de la presentación</a></p>
 
-<p><a href="#install">Install</a> · <a href="#how-it-works">How it works</a> · <a href="#second-brain">Second brain</a> · <a href="#models">Models</a> · <a href="#safety">Safety</a></p>
+<p><a href="#install">Instalación</a> · <a href="#how-it-works">Cómo funciona</a> · <a href="#second-brain">Segundo cerebro</a> · <a href="#models">Modelos</a> · <a href="#safety">Seguridad</a></p>
 
 </div>
 
-## Install
+<a id="install"></a>
 
-macOS and Linux:
+## Instalación
+
+macOS y Linux:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/EricTechPro/jarvis/main/get.sh | bash
@@ -36,7 +38,7 @@ Windows (PowerShell):
 curl.exe -fsSL https://raw.githubusercontent.com/EricTechPro/jarvis/main/get.ps1 | powershell -NoProfile -ExecutionPolicy Bypass -Command -
 ```
 
-Build from source instead:
+Para compilar desde el código fuente:
 
 ```bash
 git clone https://github.com/EricTechPro/jarvis.git
@@ -45,24 +47,24 @@ cd jarvis/showcase/tauri
 ./build.sh
 ```
 
-- Needs Rust, Node.js 22+, [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
+- Requiere Rust, Node.js 22 o posterior y los [requisitos previos de Tauri](https://v2.tauri.app/start/prerequisites/).
 
-## How it works
+<a id="how-it-works"></a>
 
-```md
-# how-it-works.md
+## Cómo funciona
 
-1. Hold ⌃ + ⌥ and talk
-2. Jarvis reads your notes
-3. It answers out loud
-4. It points, draws or clicks
-```
+1. Mantén pulsadas las teclas ⌃ + ⌥ y habla.
+2. Jarvis consulta tus notas.
+3. Te responde en voz alta.
+4. Señala, dibuja o hace clic en la pantalla.
 
-<p align="center"><img src="docs/art/jarvis-shows-you-how.gif" width="49%" alt="Jarvis rings the button to click"> <img src="docs/art/jarvis-explains.gif" width="49%" alt="Jarvis sketches an answer on screen"></p>
+<p align="center"><img src="docs/art/jarvis-shows-you-how.gif" width="49%" alt="Jarvis rodea el botón en el que hay que hacer clic"> <img src="docs/art/jarvis-explains.gif" width="49%" alt="Jarvis dibuja una respuesta en la pantalla"></p>
 
-## Second brain
+<a id="second-brain"></a>
 
-Your notes folder is the memory.
+## Segundo cerebro
+
+Tu carpeta de notas es la memoria de Jarvis.
 
 ```
 your-notes/
@@ -76,71 +78,78 @@ your-notes/
 └── .agents/
 ```
 
+Ejemplo de instrucciones para `AGENTS.md`:
+
 ```md
 # AGENTS.md
 
-- Read _context first
-- Cite _raw, never edit it
-- Put outputs in _research
+- Lee primero _context.
+- Cita _raw, pero no lo modifiques.
+- Guarda los resultados en _research.
 ```
 
-- Every chat starts with your `AGENTS.md`
+Cada conversación empieza con tu `AGENTS.md`.
 
-## Shortcuts
+<a id="shortcuts"></a>
 
-```md
-# shortcuts.md
+## Atajos
 
-talk       ⌃ + ⌥        Ctrl + Alt
-highlight  ⌃ + ⌘        (Mac: hold and circle)
-type       ⌥ + ⌘        Ctrl + Shift
-show       ⌃ + ⌥ + S    Ctrl + Shift + S
-```
+| Acción | macOS | Windows y Linux |
+| --- | --- | --- |
+| Hablar | ⌃ + ⌥ | Ctrl + Alt |
+| Resaltar | Mantén ⌃ + ⌘ y dibuja un círculo | — |
+| Escribir | ⌥ + ⌘ | Ctrl + Mayús |
+| Mostrar | ⌃ + ⌥ + S | Ctrl + Mayús + S |
 
-## Models
+<a id="models"></a>
 
-```md
-# models.md
+## Modelos
 
-- Gemini    free key, AI Studio
-- Claude    subscription
-- ChatGPT   subscription
-- Local     Ollama, LM Studio
-```
+| Modelo | Acceso |
+| --- | --- |
+| Gemini | Clave gratuita en [AI Studio](https://aistudio.google.com/apikey) |
+| Claude | Suscripción |
+| ChatGPT | Suscripción |
+| Local | Ollama o LM Studio |
 
-- Free Gemini key: [AI Studio](https://aistudio.google.com/apikey)
-- Local models need vision, tool calls, **32k+ context**
+Los modelos locales necesitan visión, uso de herramientas y **al menos 32 000 tokens de contexto**.
 
-## Safety
+<a id="safety"></a>
 
-Risky things start off. Defaults:
+## Seguridad
+
+Las acciones de riesgo están desactivadas de forma predeterminada:
 
 ```jsonc
-// Change them in the panel. Fixed rules can't be turned off.
+// Cambia estos ajustes en el panel. Las reglas fijas no se pueden desactivar.
 {
-  "allowActions": false, // file edits, commands, app control
-  "skipAllow":    false, // risky steps ask you first
-  "rawReadOnly":  true,  // fixed: _raw is never written
-  "telemetry":    false  // fixed: nothing goes to the developer
+  "allowActions": false, // edición de archivos, comandos y control de aplicaciones
+  "skipAllow":    false, // pide confirmación antes de las acciones de riesgo
+  "rawReadOnly":  true,  // regla fija: nunca se escribe en _raw
+  "telemetry":    false  // regla fija: el desarrollador no recibe datos
 }
 ```
 
-- Data goes only to the model you pick ([PRIVACY.md](PRIVACY.md))
+Los datos solo se envían al modelo que elijas. Consulta la [política de privacidad](PRIVACY.md).
 
-## Settings
+<a id="settings"></a>
 
-- Starters to copy into `~/Jarvis/Data/settings.json` (keys stay in the keychain): [Classic](docs/settings.classic.example.json), [Live](docs/settings.live.example.json)
+## Configuración
+
+Copia uno de estos ejemplos en `~/Jarvis/Data/settings.json`: [modo clásico](docs/settings.classic.example.json) o [modo en vivo](docs/settings.live.example.json). Las claves se guardan en el almacén de credenciales del sistema.
 
 ---
 
-## Credits
+<a id="credits"></a>
 
-- Based on [Roamies](https://github.com/KenKaiii/Roamies) by Ken Kai
-- Agent: Ken Kai's [gg-framework](https://github.com/KenKaiii/gg-framework)
-- Modified by Eric Tech, 2026-11-22: renamed, second brain, updater off
-- License: [AGPL-3.0](LICENSE). Share source if you ship changes
-- Other licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+## Créditos
 
-<sub>Art by Ken Kai. Not affiliated with Marvel, Disney or Valve. [Takedown request](https://github.com/EricTechPro/jarvis/issues)</sub>
+- Basado en [Roamies](https://github.com/KenKaiii/Roamies), de Ken Kai.
+- Agente: [gg-framework](https://github.com/KenKaiii/gg-framework), de Ken Kai.
+- Modificado por Eric Tech el 22 de noviembre de 2026: nuevo nombre, segundo cerebro y actualización automática desactivada.
+- Licencia: [AGPL-3.0](LICENSE). Comparte el código fuente si distribuyes una versión modificada.
+- [Avisos de terceros](THIRD_PARTY_NOTICES.md).
 
-<p align="center"><sub>Made by Eric Tech</sub></p>
+<sub>Ilustraciones de Ken Kai. Sin afiliación con Marvel, Disney ni Valve. <a href="https://github.com/EricTechPro/jarvis/issues">Solicitar la retirada de contenido</a>.</sub>
+
+<p align="center"><sub>Creado por Eric Tech</sub></p>
