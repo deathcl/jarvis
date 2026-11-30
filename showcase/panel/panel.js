@@ -822,6 +822,17 @@
             Object.fromEntries(state.fishModels.map((c) => [c.id, `${WHY_LONG[c.id] ?? ''} ${price(c)}`.trim()]))),
           el('p', { className: `why${state.fishFree ? ' late' : ''}`, textContent: state.fishFree ? 'No queda crédito, así que usa el nivel gratuito de Fish' : WHY[state.fishModel] ?? '' }),
         ) : null,
+        tts === 'fish' && hasKey && state.replies === 'voice' ? el('div', { className: 'reveal', 'data-anim': 'fish-voice' },
+          el('p', { className: 'sub', textContent: 'Voz de Fish Audio' }),
+          el('span', { className: 'px field' },
+            el('input', { type: 'text', 'data-k': 'fishvoice', value: state.fishVoice ?? '', maxLength: 200, autocomplete: 'off', spellcheck: false,
+              'aria-label': 'ID de una voz propia de Fish Audio (opcional)', placeholder: 'ID de una voz propia de Fish Audio (los 32 caracteres del final de su URL en fish.audio)',
+              on: { keydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); act(`fishvoice:${e.target.value}`); e.target.blur(); } } } })),
+          el('p', { className: 'why', textContent: state.fishVoice
+            ? 'Habla con esta voz en todas las apariencias. Deja el campo vacío para volver a la voz de cada apariencia.'
+            : 'Vacío: cada apariencia usa su propia voz. Pega el ID de una voz en español de fish.audio para oírla en todas.' }),
+          state.fishVoice ? el('button', { type: 'button', className: 'link', on: { click: () => act('fishvoice:') }, textContent: 'Volver a las voces de las apariencias' }) : null,
+        ) : null,
         local ? null : el('div', { className: 'setting' },
           el('span', {}, `Clave de ${T}`, el('small', { textContent: shared ? 'Compartida con la página Modelo' : hasKey ? `Guardada en ${where()}` : 'Necesaria para las respuestas de voz' })),
           el('span', { className: 'row-btns' },
@@ -1373,7 +1384,7 @@
         { name: 'files', remote: false, where: 'npx -y @modelcontextprotocol/server-filesystem ~/Desktop', enabled: false, state: 'off', toolCount: 0, error: null }],
       name: 'JARVIS', look: 'jarvis', looks: [['jarvis', 'JARVIS'], ['glayos', 'GlayOS'], ['ultren', 'Ultren'], ['sarah', 'Sarah'], ['adrian', 'Adrian'], ['rita', 'Rita X']],
       size: 'default', sizes: [['default', 'Default'], ['small', 'Small'], ['cursor', 'Cursor']],
-      replies: 'voice', fishKey: true, fishModel: 'drama-3', fishFree: false,
+      replies: 'voice', fishKey: true, fishModel: 'drama-3', fishFree: false, fishVoice: '',
       // ?tts=gemini: Gemini as the voice, its key saved.
       tts: new URLSearchParams(location.search).get('tts') === 'gemini' ? 'gemini' : 'fish', geminiKey: new URLSearchParams(location.search).get('tts') === 'gemini', geminiVoice: 'Kore',
       geminiVoices: [['Zephyr', 'Bright'], ['Puck', 'Upbeat'], ['Charon', 'Informative'], ['Kore', 'Firm']].map(([id, style]) => ({ id, style })),
@@ -1439,6 +1450,7 @@
       const id = args.msg?.id ?? '';
       if (id.startsWith('size:')) { s.size = id.slice(5); setTimeout(() => window.__panel({ kind: 'state', state: s }), 120); }
       if (id.startsWith('tts:')) { s.tts = id.slice(4); s.studio = s.tts === 'voicestudio' ? STUDIO[q.get('studio')] ?? STUDIO.on : null; setTimeout(() => window.__panel({ kind: 'state', state: s }), 120); }
+      if (id.startsWith('fishvoice:')) { s.fishVoice = /^[0-9a-f]{32}$/i.test(id.slice(10).trim()) ? id.slice(10).trim().toLowerCase() : ''; setTimeout(() => window.__panel({ kind: 'state', state: s }), 120); }
       if (id.startsWith('studiovoice:') && s.studio) { s.studio.voice = id.slice(12) === 'default' ? null : id.slice(12); setTimeout(() => window.__panel({ kind: 'state', state: s }), 120); }
       if (id === 'secondbrainclear') { s.secondBrain = { saved: null, using: null, missing: false, found: [] }; setTimeout(() => window.__panel({ kind: 'state', state: s }), 120); }
       // The Second brain page's checks and saves, answered with sample results (everything there, or to be made).

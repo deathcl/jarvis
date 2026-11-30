@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { encode, decode } from '../msgpack.mjs';
-import { FishVoice, fishAccount, startRequest, FISH_LIVE } from '../fish.mjs';
+import { FishVoice, fishAccount, startRequest, FISH_LIVE, cleanVoiceId } from '../fish.mjs';
 
 // MessagePack round trips, including the shapes Fish sends and expects.
 for (const v of [null, true, false, 0, 1, 127, 128, 255, 256, 65535, 65536, 2 ** 32 - 1, -1, -32, -33, -129, -40000, 0.5, -2.25, '', 'hi', 'é✓', 'x'.repeat(40), 'y'.repeat(300), 'z'.repeat(70000),
@@ -13,6 +13,15 @@ assert.throws(() => decode(new Uint8Array([0xa5, 0x61])), /truncated/);
 assert.equal(startRequest('v').format, 'pcm');
 assert.equal(startRequest('v').latency, 'balanced');
 assert.equal(startRequest('v').prosody.normalize_loudness, false, 'normalizing flattens a whisper and a shout to one level');
+
+// A voice the user picks on fish.audio: the 32 hex characters at the end of its URL. Anything else is not a voice,
+// and the saved one stays as it was.
+const ok = 'e13fa398a7f445a685316a3de6089ce7';
+assert.equal(cleanVoiceId(ok), ok, 'a bare id');
+assert.equal(cleanVoiceId(`  ${ok}  `), ok, 'pasted with spaces');
+assert.equal(cleanVoiceId(`https://fish.audio/mi-voz/${ok}/`), ok, 'the model page URL');
+assert.equal(cleanVoiceId(`https://fish.audio/mi-voz/${ok}?tab=play`), ok, 'the model page URL with a query');
+for (const bad of ['', 'abc', ok.slice(0, 31), ok + '0', ok + 'g', 'https://fish.audio/', 'glayos']) assert.equal(cleanVoiceId(bad), null, JSON.stringify(bad));
 
 // A fake socket that records what was sent and lets the test play the server.
 class FakeWS {

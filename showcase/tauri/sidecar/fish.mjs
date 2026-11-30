@@ -20,6 +20,12 @@ export const FISH_CHOICES = [
 export const DEFAULT_VOICE = '2680da81de8348a68e1f4dbaa79272f1';
 export const RATE = 44100;
 
+/** A voice the user picked on fish.audio: its 32 hex characters, bare or at the end of the model page's URL. null if it is not one. */
+export function cleanVoiceId(value) {
+  const m = String(value ?? '').trim().match(/^(?:[a-z]+:\/\/[^\s/]+(?:\/[^\s?]*)?\/)?([0-9a-f]{32})(?:[\/?#]\S*)?$/i);
+  return m ? m[1].toLowerCase() : null;
+}
+
 // The voice's settings: balanced latency measured as fast as "low" (~0.4 s) with better quality. Loudness isn't
 // normalized: that flattened a whisper and a shout to the same level (1-8 dB apart; 10-28 dB without it, no clipping).
 export const startRequest = (voice, rate = RATE) => ({
