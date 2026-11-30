@@ -1883,7 +1883,7 @@ function setFishVoice(value) {
   const id = cleanVoiceId(value) ?? '';
   if (id === (cleanVoiceId(config.fishVoice) ?? '')) return;
   config.fishVoice = id; saveConfig();
-  if (tts().id === 'fish') { speech.setVoice(lookVoice()); speech.prewarm?.().catch(() => {}); }
+  if (tts().id === 'fish') { speech.setVoice(lookVoice()); speech.prewarm(); }
   menu(); if (onboarding) obState();
   if (tts().id === 'fish' && VOICE_ON()) speakLine(id ? 'Esta es mi nueva voz.' : 'Esta es mi voz de siempre.');
 }

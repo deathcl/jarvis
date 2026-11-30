@@ -13,21 +13,39 @@ class FakeVoice {
   abort() { this.aborted = true; }
   rebind(cbs) { Object.assign(this, cbs); return true; }
 }
+// Fish makes its beats straight away here: these tests are about the beat cache, not about how long a freshly picked
+// voice is left alone first (that is its own test below, with the real delay).
 const setup = (acct = { ok: true, credit: 4.5 }, beatPhrases = [], bundled = () => null) => {
   made.length = 0;
   const out = [], problems = [];
-  const sp = createSpeaker({ emit: (m) => out.push(m), onProblem: (p) => problems.push(p), FishVoiceImpl: FakeVoice, account: async () => acct, beatPhrases, bundled });
+  const fish = { ...PROVIDERS.fish, Voice: FakeVoice, account: async () => acct, warmDelay: 0 };
+  const sp = createSpeaker({ emit: (m) => out.push(m), onProblem: (p) => problems.push(p), FishVoiceImpl: FakeVoice, account: async () => acct, beatPhrases, bundled, providers: { fish } });
   return { sp, out, problems };
 };
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 { // The default voice warm-up synthesizes a Spanish acknowledgement, never a bundled English beat.
   made.length = 0;
-  const sp = createSpeaker({ emit: () => {}, FishVoiceImpl: FakeVoice, account: async () => ({ ok: true, credit: 4.5 }) });
+  // Override Fish's warmDelay to pin this older assertion about which phrase is made.
+  const sp = createSpeaker({ emit: () => {}, FishVoiceImpl: FakeVoice, account: async () => ({ ok: true, credit: 4.5 }),
+    providers: { fish: { ...PROVIDERS.fish, Voice: FakeVoice, account: async () => ({ ok: true, credit: 4.5 }), warmDelay: 0 } } });
   sp.setKey('k'); await tick();
   assert.deepEqual(made[0]?.said, ['Un momento.']);
   sp.setKey(null);
   made[0].onEnd(); await tick();
+}
+
+{ // Fish: a voice that was just picked doesn't fire thirty beat sockets into the spoken sample.
+  made.length = 0;
+  const sp = createSpeaker({ emit: () => {}, FishVoiceImpl: FakeVoice, account: async () => ({ ok: true, credit: 4.5 }), beatPhrases: ['Un momento.'], bundled: () => null });
+  sp.setKey('k'); await tick(); await tick();
+  assert.equal(made.length, 0, 'beats wait a while, in case the voice is still being picked');
+  sp.setVoice('2680da81de8348a68e1f4dbaa79272f1'); await tick(); await tick();
+  assert.equal(made.length, 0, 'a new voice does not start thirty sockets at once');
+  const r = sp.start();
+  assert.equal(r.beat(), true);
+  assert.equal(made.length, 1, 'one socket for the reply');
+  assert.deepEqual(made[0].said, ['Un momento.'], 'the beat is said live on the reply socket');
 }
 { // No key: no voice.
   const { sp } = setup();
