@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gemini Live Voice Agents</title>
+<title>Agentes de voz con Gemini Live</title>
 <style>
 /* Google Fonts, latin subset, vendored for offline use */
 @font-face {
@@ -585,7 +585,7 @@ em{font-style:normal;color:var(--acc)}
 .card.flash{box-shadow:0 0 0 3px var(--acc)}
 .card.ghostc{opacity:.55;border-style:dashed}
 .sim.end{grid-template-columns:280px 1.5fr 150px 150px 150px 2.2fr}
-.sim.end .scol:not(:has(.card))::after{content:"clear";margin:auto;font:500 28px/1 var(--fm);color:var(--mut);letter-spacing:.06em}
+.sim.end .scol:not(:has(.card))::after{content:"vacío";margin:auto;font:500 28px/1 var(--fm);color:var(--mut);letter-spacing:.06em}
 .sim.end .scol:not(:has(.card)) h4{font-size:26px}
 .sim.end .card:not(.ghostc){font-size:44px;padding:12px 20px;gap:8px}
 .sim.end .card:not(.ghostc) .cid,.sim.end .card:not(.ghostc) .lb{font-size:32px}
@@ -869,7 +869,7 @@ html.noui .ctl{display:none}
 .art .cap{position:absolute;left:0;right:0;top:30px;text-align:center;font:600 40px/1.15 var(--fb);color:var(--ink);text-wrap:balance}
 .art.miss{border:1.5px dashed var(--line);border-radius:var(--rad)}
 .art.miss img{visibility:hidden}
-.art.miss::after{content:"art pending";position:absolute;inset:0;display:grid;place-items:center;font:500 24px/1 var(--fm);color:var(--mut)}
+.art.miss::after{content:"imagen pendiente";position:absolute;inset:0;display:grid;place-items:center;font:500 24px/1 var(--fm);color:var(--mut)}
 .slide [data-until]{transition:opacity .35s cubic-bezier(.22,1,.36,1)}
 .slide [data-until].gone{opacity:0;pointer-events:none}
 /* big layers (LiveKit) */
@@ -1030,202 +1030,202 @@ kbd{display:inline-flex;align-items:center;height:56px;padding:0 18px;border-rad
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="liveg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--live1)"/><stop offset="1" style="stop-color:var(--live2)"/></linearGradient><filter id="rough" filterUnits="userSpaceOnUse" x="-200" y="-200" width="2400" height="1500"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.55 L10,5 L0,9.45 z" class="mh"/></marker><marker id="aha" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.55 L10,5 L0,9.45 z" class="mha"/></marker></defs><symbol id="vbadge" viewBox="0 0 24 24"><path d="M22.5 12.5c0-1.58-.88-2.95-2.15-3.6.15-.44.23-.92.23-1.4 0-2.21-1.71-4-3.82-4-.47 0-.92.08-1.34.25C14.8 2.48 13.5 1.5 12 1.5s-2.8.97-3.42 2.25c-.42-.17-.87-.25-1.34-.25-2.11 0-3.82 1.79-3.82 4 0 .49.08.96.23 1.4-1.27.65-2.15 2.02-2.15 3.6 0 1.5.8 2.8 1.97 3.5-.02.17-.03.33-.03.5 0 2.210 1.71 4 3.82 4 .47 0 .92-.09 1.34-.25.62 1.29 1.92 2.25 3.42 2.25s2.8-.96 3.42-2.25c.42.16.87.25 1.34.25 2.11 0 3.82-1.79 3.82-4 0-.17-.01-.33-.03-.5 1.17-.7 1.97-2 1.97-3.5z" fill="#1d9bf0"/><path d="M9.5 16.6l-3.8-3.8 1.4-1.4 2.4 2.4 6.6-6.6 1.4 1.4z" fill="#fff"/></symbol></svg>
 <div class="stage" id="stage">
 
-<section class="slide" data-id="hero-who-used-live" data-ch="01" data-chn="Hook" data-title="🙋 Who's used Gemini Live?" data-sec="30">
+<section class="slide" data-id="hero-who-used-live" data-ch="01" data-chn="Introducción" data-title="🙋 ¿Quién ha usado Gemini Live?" data-sec="30">
 <div class="st s1"><div class="glow" aria-hidden="true"></div>
-<div class="kick" style="top:290px;left:110px;right:auto;text-align:left">Quick show of hands</div>
-<h1 class="hq" style="top:345px;left:110px;right:auto;width:760px;text-align:left;font-size:calc(var(--hs,1)*120px)">Who's used<br>Gemini <em>Live</em>?</h1>
-<div class="cue" data-s="1" style="left:110px;right:auto;top:700px;bottom:auto;justify-content:flex-start"><span class="hand" aria-hidden="true">✋</span> Raise your hand</div>
-<figure class="ph" style="position:absolute;left:900px;top:284px;width:910px;height:512px;margin:0"><img src="assets/hero-gemini-live.png" alt="Gemini Live on a phone: camera view of a hand pointing at a city street, with camera and screen-share buttons"></figure>
+<div class="kick" style="top:290px;left:110px;right:auto;text-align:left">Un rápido sondeo</div>
+<h1 class="hq" style="top:345px;left:110px;right:auto;width:760px;text-align:left;font-size:calc(var(--hs,1)*120px)">¿Quién ha usado<br>Gemini <em>Live</em>?</h1>
+<div class="cue" data-s="1" style="left:110px;right:auto;top:700px;bottom:auto;justify-content:flex-start"><span class="hand" aria-hidden="true">✋</span> Levanten la mano</div>
+<figure class="ph" style="position:absolute;left:900px;top:284px;width:910px;height:512px;margin:0"><img src="assets/hero-gemini-live.png" alt="Gemini Live en un teléfono: la cámara muestra una mano señalando una calle, con botones de cámara y para compartir pantalla"></figure>
 </div>
-<aside class="notes"><ul><li>"All right, quick show of hands. Who here has used Gemini Live? The mode in the Gemini app where you just talk to it."</li><li>Wait. Look around. "OK, a good chunk of you."</li><li>"Keep it up if you interrupted it mid-sentence and it actually stopped." Some hands stay. "Yeah. That feels like a phone call, not a chatbot."</li><li>"That's the Gemini Live API. And today, you'll see how to build your own."</li></ul></aside>
+<aside class="notes"><ul><li>«Bien, un rápido sondeo. ¿Quién ha usado Gemini Live? El modo de la aplicación Gemini en el que simplemente hablas con ella».</li><li>Esperar. Mirar alrededor. «Bien, una buena parte».</li><li>«Mantengan la mano levantada si lo interrumpieron a mitad de una frase y realmente se detuvo». Algunas manos siguen levantadas. «Sí. Se siente como una llamada telefónica, no como un chatbot».</li><li>«Esa es la API de Gemini Live. Y hoy verán cómo crear la suya».</li></ul></aside>
 </section>
-<section class="slide" data-id="live-what-it-does" data-ch="01" data-chn="Hook" data-title="What Gemini Live does" data-sec="30">
+<section class="slide" data-id="live-what-it-does" data-ch="01" data-chn="Introducción" data-title="Qué hace Gemini Live" data-sec="30">
 <div class="st">
-<div class="hd" style="right:110px"><span class="kick">What it does</span><h2 class="h2 sm">A video call <em>with AI</em></h2></div>
-<div class="shot" style="left:110px;top:240px;width:684px;height:570px"><div class="im" style="height:100%"><img src="assets/hook/gemini-live-rundown.png" alt="Gemini Live on a phone reading out a daily rundown, with the Live call controls at the bottom" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center"></div></div>
-<div class="shot" style="left:834px;top:240px;width:535px;height:570px"><div class="im" style="height:100%"><img src="assets/hook/gemini-live-show-tell.png" alt="Gemini Live showing running shoe product cards while you ask which shoes fit your stride" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center top"></div></div>
-<div class="shot" style="left:1409px;top:240px;width:401px;height:570px"><div class="im" style="height:100%"><img src="assets/gemini-live-phone-crop.jpg" alt="A hand holding a phone in a Gemini Live video call" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center"></div></div>
-<div class="fbox box ic one sm" style="left:110px;top:850px;width:405px;height:100px" data-s="1"><span class="lg fi s" style="font-size:30px;padding:8px;width:52px;height:52px">📹</span><b>Video call</b></div>
-<div class="fbox box ic one sm" style="left:535px;top:850px;width:405px;height:100px" data-s="1"><span class="lg fi s" style="font-size:30px;padding:8px;width:52px;height:52px">🗣️</span><b>Talk to it</b></div>
-<div class="fbox box ic one sm" style="left:960px;top:850px;width:405px;height:100px" data-s="2"><span class="lg fi s" style="font-size:30px;padding:8px;width:52px;height:52px">🖥️</span><b>Share your screen</b></div>
-<div class="fbox box ic one sm on" style="left:1385px;top:850px;width:405px;height:100px" data-s="2"><span class="lg fi s" style="font-size:30px;padding:8px;width:52px;height:52px">✋</span><b>Cut in anytime</b></div>
+<div class="hd" style="right:110px"><span class="kick">Qué hace</span><h2 class="h2 sm">Una videollamada <em>con IA</em></h2></div>
+<div class="shot" style="left:110px;top:240px;width:684px;height:570px"><div class="im" style="height:100%"><img src="assets/hook/gemini-live-rundown.png" alt="Gemini Live en un teléfono lee un resumen diario, con los controles de llamada de Live en la parte inferior" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center"></div></div>
+<div class="shot" style="left:834px;top:240px;width:535px;height:570px"><div class="im" style="height:100%"><img src="assets/hook/gemini-live-show-tell.png" alt="Gemini Live muestra fichas de zapatillas para correr mientras preguntas cuáles se ajustan a tu forma de correr" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center top"></div></div>
+<div class="shot" style="left:1409px;top:240px;width:401px;height:570px"><div class="im" style="height:100%"><img src="assets/gemini-live-phone-crop.jpg" alt="Una mano sostiene un teléfono en una videollamada de Gemini Live" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center"></div></div>
+<div class="fbox box ic one sm" style="left:110px;top:850px;width:405px;height:100px" data-s="1"><span class="lg fi s" style="font-size:30px;padding:8px;width:52px;height:52px">📹</span><b>Videollamada</b></div>
+<div class="fbox box ic one sm" style="left:535px;top:850px;width:405px;height:100px" data-s="1"><span class="lg fi s" style="font-size:30px;padding:8px;width:52px;height:52px">🗣️</span><b>Habla con él</b></div>
+<div class="fbox box ic one sm" style="left:960px;top:850px;width:405px;height:100px" data-s="2"><span class="lg fi s" style="font-size:30px;padding:8px;width:52px;height:52px">🖥️</span><b>Comparte tu pantalla</b></div>
+<div class="fbox box ic one sm on" style="left:1385px;top:850px;width:405px;height:100px" data-s="2"><span class="lg fi s" style="font-size:30px;padding:8px;width:52px;height:52px">✋</span><b>Interrumpe cuando quieras</b></div>
 </div>
-<aside class="notes"><ul><li>"So what does it actually do? You can video call it, point your camera at stuff and ask about it."</li><li>"You just talk to it. No typing."</li><li>(→) "You can share your screen and it sees what you see. And you can cut in anytime, mid-sentence, and it stops and listens."</li><li>Screenshots: gemini.google, Gemini Live page.</li></ul></aside>
-</section>
-
-<section class="slide" data-id="live-the-catch" data-ch="01" data-chn="Hook" data-title="The catch: it cannot touch your stuff" data-sec="30">
-<div class="st">
-<div class="hd" style="right:110px"><span class="kick">The catch</span><h2 class="h2 sm">It can't <em>touch your stuff</em></h2></div>
-<figure class="art" style="left:110px;top:250px;width:1000px;height:563px"><img class="scene-art" src="assets/art/glass-catch.png" alt="An assistant robot stuck behind glass, unable to reach a laptop, a browser window and notebooks" onerror="this.parentNode.classList.add('miss')"></figure>
-<div class="fbox box ic one" style="left:1170px;top:270px;width:640px;height:150px" data-s="1"><span class="lg fi s" style="color:var(--acc);font:700 40px/1 var(--fm)">✕</span><b>Open your browser</b></div>
-<div class="fbox box ic one" style="left:1170px;top:460px;width:640px;height:150px" data-s="2"><span class="lg fi s" style="color:var(--acc);font:700 40px/1 var(--fm)">✕</span><b>Read your notes</b></div>
-<div class="fbox box ic one" style="left:1170px;top:650px;width:640px;height:150px" data-s="3"><span class="lg fi s" style="color:var(--acc);font:700 40px/1 var(--fm)">✕</span><b>Control your computer</b></div>
-</div>
-<aside class="notes"><ul><li>"But here's the catch."</li><li>"It can't open your browser."</li><li>(→) "It can't read your notes, your second brain, the stuff that makes it actually useful to you."</li><li>(→) "And it can't control your computer. It lives in the app, behind glass."</li></ul></aside>
+<aside class="notes"><ul><li>«¿Y qué hace exactamente? Puedes hacer una videollamada, apuntar la cámara a algo y preguntar al respecto».</li><li>«Simplemente le hablas. Sin escribir».</li><li>(→) «Puedes compartir tu pantalla y ve lo mismo que tú. Y puedes interrumpirlo en cualquier momento, a mitad de una frase, y se detiene y escucha».</li><li>Capturas de pantalla: gemini.google, página de Gemini Live.</li></ul></aside>
 </section>
 
-<section class="slide" data-id="build-your-own" data-ch="01" data-chn="Hook" data-title="Today: build your own" data-sec="25">
+<section class="slide" data-id="live-the-catch" data-ch="01" data-chn="Introducción" data-title="La limitación: no puede acceder a tus cosas" data-sec="30">
 <div class="st">
-<div class="hd" style="right:110px"><span class="kick">Today</span><h2 class="h2 sm">Build <em>your own</em></h2></div>
+<div class="hd" style="right:110px"><span class="kick">La limitación</span><h2 class="h2 sm">No puede <em>acceder a tus cosas</em></h2></div>
+<figure class="art" style="left:110px;top:250px;width:1000px;height:563px"><img class="scene-art" src="assets/art/glass-catch.png" alt="Un robot asistente atrapado detrás de un cristal, sin poder alcanzar una computadora portátil, una ventana del navegador y unos cuadernos" onerror="this.parentNode.classList.add('miss')"></figure>
+<div class="fbox box ic one" style="left:1170px;top:270px;width:640px;height:150px" data-s="1"><span class="lg fi s" style="color:var(--acc);font:700 40px/1 var(--fm)">✕</span><b>Abrir tu navegador</b></div>
+<div class="fbox box ic one" style="left:1170px;top:460px;width:640px;height:150px" data-s="2"><span class="lg fi s" style="color:var(--acc);font:700 40px/1 var(--fm)">✕</span><b>Leer tus notas</b></div>
+<div class="fbox box ic one" style="left:1170px;top:650px;width:640px;height:150px" data-s="3"><span class="lg fi s" style="color:var(--acc);font:700 40px/1 var(--fm)">✕</span><b>Controlar tu computadora</b></div>
+</div>
+<aside class="notes"><ul><li>«Pero hay una limitación».</li><li>«No puede abrir tu navegador».</li><li>(→) «No puede leer tus notas, tu segundo cerebro, lo que lo haría realmente útil para ti».</li><li>(→) «Y no puede controlar tu computadora. Vive en la aplicación, detrás de un cristal».</li></ul></aside>
+</section>
+
+<section class="slide" data-id="build-your-own" data-ch="01" data-chn="Introducción" data-title="Hoy: crea el tuyo" data-sec="25">
+<div class="st">
+<div class="hd" style="right:110px"><span class="kick">Hoy</span><h2 class="h2 sm">Crea <em>el tuyo</em></h2></div>
 <div class="dn v" style="left:110px;top:330px;width:400px;height:400px" data-s="1"><span class="lg" style="transform:scale(1.7);margin-bottom:36px;width:120px;height:120px;padding:20px"><img src="assets/logos/gemini.svg" alt=""></span><b>Gemini Live</b></div>
 <span class="hw" style="left:534px;top:490px;font-size:72px" data-s="2">+</span>
-<div class="dn v" style="left:600px;top:330px;width:400px;height:400px" data-s="2"><span class="lg" style="transform:scale(1.7);margin-bottom:36px;width:120px;height:120px;font-size:64px">📁</span><b>Your memory</b></div>
+<div class="dn v" style="left:600px;top:330px;width:400px;height:400px" data-s="2"><span class="lg" style="transform:scale(1.7);margin-bottom:36px;width:120px;height:120px;font-size:64px">📁</span><b>Tu memoria</b></div>
 <span class="hw" style="left:1024px;top:490px;font-size:72px" data-s="3">+</span>
-<div class="dn v" style="left:1090px;top:330px;width:400px;height:400px" data-s="3"><span class="lg" style="transform:scale(1.7);margin-bottom:36px;width:120px;height:120px;font-size:64px">💻</span><b>Your computer</b></div>
+<div class="dn v" style="left:1090px;top:330px;width:400px;height:400px" data-s="3"><span class="lg" style="transform:scale(1.7);margin-bottom:36px;width:120px;height:120px;font-size:64px">💻</span><b>Tu computadora</b></div>
 <span class="hw acc" style="left:1514px;top:490px;font-size:72px" data-s="4">=</span>
-<div class="dn on v" style="left:1580px;top:330px;width:230px;height:400px;padding:20px 14px" data-s="4"><span class="lg" style="transform:scale(1.45);margin-bottom:36px;width:120px;height:120px;padding:0;border-radius:50%;overflow:hidden;background:#0b1a1c"><img src="assets/jarvis/jarvis-orb.gif" alt="Jarvis orb" style="object-fit:cover;image-rendering:pixelated"></span><b style="font-size:46px">Jarvis</b></div>
-<p class="tk" data-s="4">Gemini Live, plugged into <em>you</em>.</p>
+<div class="dn on v" style="left:1580px;top:330px;width:230px;height:400px;padding:20px 14px" data-s="4"><span class="lg" style="transform:scale(1.45);margin-bottom:36px;width:120px;height:120px;padding:0;border-radius:50%;overflow:hidden;background:#0b1a1c"><img src="assets/jarvis/jarvis-orb.gif" alt="Orbe de Jarvis" style="object-fit:cover;image-rendering:pixelated"></span><b style="font-size:46px">Jarvis</b></div>
+<p class="tk" data-s="4">Gemini Live, conectado <em>a ti</em>.</p>
 </div>
-<aside class="notes"><ul><li>"So today, we rebuild it ourselves."</li><li>"Take the Gemini Live API. That is the brain: it hears you, thinks and talks back."</li><li>(→) "Plug it into your memory, your notes."</li><li>(→) "Plug it into your computer: your apps, your browser, your screen."</li><li>(→) "And that's Jarvis. My open-source desktop agent, which now has a Classic and a Live switch."</li><li>Box details: Gemini Live is the brain. Your memory is your notes. Your computer is the hands: your apps, browser and screen.</li></ul></aside>
+<aside class="notes"><ul><li>«Así que hoy lo reconstruiremos nosotros mismos».</li><li>«Tomemos la API de Gemini Live. Ese es el cerebro: te escucha, piensa y responde».</li><li>(→) «Conéctalo a tu memoria, a tus notas».</li><li>(→) «Conéctalo a tu computadora: tus aplicaciones, tu navegador y tu pantalla».</li><li>(→) «Y ese es Jarvis. Mi agente de escritorio de código abierto, que ahora permite cambiar entre Classic y Live».</li><li>Detalles de los cuadros: Gemini Live es el cerebro. Tu memoria son tus notas. Tu computadora son las manos: tus aplicaciones, navegador y pantalla.</li></ul></aside>
 </section>
 
-<section class="slide" data-id="title-build-voice-agents" data-ch="01" data-chn="Hook" data-title="Title: Build Voice AI Agents with Gemini Live API" data-sec="15">
+<section class="slide" data-id="title-build-voice-agents" data-ch="01" data-chn="Introducción" data-title="Título: Crea agentes de voz con IA y la API de Gemini Live" data-sec="15">
 <div class="st ttl"><div class="glow" aria-hidden="true"></div>
-<div class="kick">Talk · Voice AI agents</div>
-<h1 class="h2 xl">Build Voice AI Agents with <em>Gemini Live API</em></h1>
+<div class="kick">Charla · Agentes de voz con IA</div>
+<h1 class="h2 xl">Crea agentes de voz con IA y la <em>API de Gemini Live</em></h1>
 <div class="by" data-s="1"><i class="av" aria-hidden="true"></i><p><b>Eric Tech</b><span>youtube.com/@EricWTech · skool.com/erictech</span></p><span class="lg" style="width:96px;height:96px;padding:16px;margin-left:30px"><img src="assets/logos/gemini.svg" alt="Gemini"></span></div>
 </div>
-<aside class="notes"><p class="tm">⏱ ~15s</p><ul><li>"So this is the talk. Build voice AI agents with the Gemini Live API."</li><li>"By the end you'll know how a voice agent works, the four steps to build one on Gemini Live, and how I built my own, Jarvis, and why I did it a different way."</li></ul></aside>
+<aside class="notes"><p class="tm">⏱ ~15s</p><ul><li>«Esta es la charla: crea agentes de voz con IA y la API de Gemini Live».</li><li>«Al terminar sabrán cómo funciona un agente de voz, los cuatro pasos para crear uno con Gemini Live, y cómo creé el mío, Jarvis, y por qué lo hice de otra manera».</li></ul></aside>
 </section>
-<section class="slide" data-id="who-this-guy-microsoft" data-ch="02" data-chn="Who is this guy" data-title="Who is this guy? (Microsoft + AWS)" data-sec="30">
+<section class="slide" data-id="who-this-guy-microsoft" data-ch="02" data-chn="¿Quién es el presentador?" data-title="¿Quién es el presentador? (Microsoft + AWS)" data-sec="30">
 <div class="st">
-<div class="hd"><h2 class="h2">Who is this guy?</h2></div>
-<div class="ph" style="position:absolute;left:150px;top:200px;width:790px;height:540px"><img src="assets/ms-badge.jpg" alt="Eric holding his Microsoft badge at the MSN office"></div>
-<div class="ph" style="position:absolute;left:980px;top:200px;width:790px;height:540px"><img src="assets/aws-talk.jpg" alt="Eric presenting an AWS Glue demo on a projector"></div>
-<div class="car c2" aria-label="Career timeline" style="top:785px">
-  <div data-s="1"><i class="tln"></i><div class="co"><span class="lg tx">🚀</span><p><b>Startups</b><span>2019–21</span></p></div></div>
+<div class="hd"><h2 class="h2">¿Quién es el presentador?</h2></div>
+<div class="ph" style="position:absolute;left:150px;top:200px;width:790px;height:540px"><img src="assets/ms-badge.jpg" alt="Eric sostiene su credencial de Microsoft en la oficina de MSN"></div>
+<div class="ph" style="position:absolute;left:980px;top:200px;width:790px;height:540px"><img src="assets/aws-talk.jpg" alt="Eric presenta una demostración de AWS Glue en un proyector"></div>
+<div class="car c2" aria-label="Trayectoria profesional" style="top:785px">
+  <div data-s="1"><i class="tln"></i><div class="co"><span class="lg tx">🚀</span><p><b>Empresas emergentes</b><span>2019–21</span></p></div></div>
   <div data-s="2"><i class="tln"></i><div class="co"><span class="lg"><img src="assets/logo-microsoft.png" alt="Microsoft"></span><p><b>Microsoft</b><span>2021–22</span></p></div></div>
   <div data-s="3"><i class="tln"></i><div class="co"><span class="lg"><img src="assets/logo-aws.svg" alt="AWS"></span><p><b>AWS</b><span>2022–25</span></p></div></div>
-  <div data-s="4" class="now"><i class="tln"></i><div class="co"><span class="lg"><img src="assets/logo-youtube.png" alt="YouTube"></span><p><b>Eric Tech</b><span>2025 → now</span></p></div></div>
+  <div data-s="4" class="now"><i class="tln"></i><div class="co"><span class="lg"><img src="assets/logo-youtube.png" alt="YouTube"></span><p><b>Eric Tech</b><span>2025 → hoy</span></p></div></div>
 </div>
 </div>
-<aside class="notes"><p class="tm">⏱ ~30s</p><ul><li>"But first, quick intro for those who don't know me." That's me with my Microsoft badge, and that's me giving a talk at AWS, just with a lot more slides about Glue. (If the venue fits: "Funny enough, I actually used to work here.")</li><li>Walk the line left to right, one breath each: "Started out at a couple of startups, about two years. Then a year at Microsoft as a software engineer. Then about three years at AWS, also as a software engineer."</li><li>Last beat, the Eric Tech bar: "And since 2025, I've been doing Eric Tech full-time: building with AI and making AI builder and AI automation content."</li></ul></aside>
+<aside class="notes"><p class="tm">⏱ ~30s</p><ul><li>«Pero primero, una breve presentación para quienes no me conocen». Aquí estoy con mi credencial de Microsoft y aquí dando una charla en AWS, aunque con muchas más diapositivas sobre Glue. (Si corresponde al lugar: «Curiosamente, trabajé aquí»).</li><li>Recorrer la línea de izquierda a derecha, con una frase por etapa: «Empecé en un par de empresas emergentes, unos dos años. Luego pasé un año en Microsoft como ingeniero de software. Después, unos tres años en AWS, también como ingeniero de software».</li><li>Al final, la barra de Eric Tech: «Desde 2025 me dedico a Eric Tech a tiempo completo: creo con IA y hago contenido sobre desarrollo y automatización con IA».</li></ul></aside>
 </section>
-<section class="slide" data-id="youtube-channel-90-4k" data-ch="02" data-chn="Who is this guy" data-title="YouTube channel: 95.9K subs · 24.0M views" data-sec="15">
+<section class="slide" data-id="youtube-channel-90-4k" data-ch="02" data-chn="¿Quién es el presentador?" data-title="Canal de YouTube: 95,9 mil suscriptores · 24 millones de vistas" data-sec="15">
 <div class="st"><div class="glow" aria-hidden="true"></div>
-<div class="shot" style="left:90px;top:170px;width:1300px"><div class="bar"><i></i><i></i><i></i><span>youtube.com/@EricWTech/videos</span></div><div class="im"><img src="assets/shot-yt-channel-home.png" alt="Eric Tech YouTube channel page: 95.9K subscribers, 410 videos, latest Claude Code videos" style="display:block;width:100%"><span class="ytfix" aria-hidden="true" style="font-size:19.7px"><b>@EricWTech</b> • 95.9K subscribers • 410 videos</span></div></div>
+<div class="shot" style="left:90px;top:170px;width:1300px"><div class="bar"><i></i><i></i><i></i><span>youtube.com/@EricWTech/videos</span></div><div class="im"><img src="assets/shot-yt-channel-home.png" alt="Página del canal Eric Tech en YouTube: 95,9 mil suscriptores, 410 videos y los últimos videos sobre Claude Code" style="display:block;width:100%"><span class="ytfix" aria-hidden="true" style="font-size:19.7px"><b>@EricWTech</b> • 95.9K suscriptores • 410 videos</span></div></div>
 <div style="position:absolute;left:1450px;right:90px;top:150px;display:grid;gap:22px;justify-items:start">
-  <div style="display:grid;gap:12px;justify-items:start"><span class="lg" style="width:300px;height:300px;padding:16px"><img src="assets/qr-youtube.png" alt="QR code to the Eric Tech YouTube channel"></span><span style="font:500 24px/1.3 var(--fm);color:var(--dim)">Scan to subscribe</span></div>
-  <div class="stat" data-s="1"><b style="font-family:var(--fm);font-weight:600;font-size:124px;letter-spacing:-.05em">95.9K</b><span>subscribers</span></div>
-  <div class="stat" data-s="2"><b style="font-family:var(--fm);font-weight:600;font-size:110px;letter-spacing:-.05em">24.0M</b><span>views</span></div>
+  <div style="display:grid;gap:12px;justify-items:start"><span class="lg" style="width:300px;height:300px;padding:16px"><img src="assets/qr-youtube.png" alt="Código QR al canal de YouTube de Eric Tech"></span><span style="font:500 24px/1.3 var(--fm);color:var(--dim)">Escanea para suscribirte</span></div>
+  <div class="stat" data-s="1"><b style="font-family:var(--fm);font-weight:600;font-size:124px;letter-spacing:-.05em">95.9K</b><span>suscriptores</span></div>
+  <div class="stat" data-s="2"><b style="font-family:var(--fm);font-weight:600;font-size:110px;letter-spacing:-.05em">24.0M</b><span>vistas</span></div>
 </div>
-<div class="src">YouTube · youtube.com/@EricWTech · 27 Nov 2026</div>
+<div class="src">YouTube · youtube.com/@EricWTech · 27 nov 2026</div>
 </div>
-<aside class="notes"><p class="tm">⏱ ~15s</p><ul><li>Self-deprecating, four seconds: "And yes, I yap about coding agents on YouTube a lot."</li><li>"Almost 96 thousand subscribers, 24 million views, 410 videos." Move on.</li></ul></aside>
+<aside class="notes"><p class="tm">⏱ ~15s</p><ul><li>Con humor autocrítico, en cuatro segundos: «Y sí, hablo mucho de agentes de programación en YouTube».</li><li>«Casi 96 mil suscriptores, 24 millones de vistas y 410 videos». Continuar.</li></ul></aside>
 </section>
-<section class="slide" data-id="youtube-system-design-all" data-ch="02" data-chn="Who is this guy" data-title="YouTube: system design → all-in on AI" data-sec="40" data-hook="spot" data-steps="5">
+<section class="slide" data-id="youtube-system-design-all" data-ch="02" data-chn="¿Quién es el presentador?" data-title="YouTube: diseño de sistemas → dedicación total a la IA" data-sec="40" data-hook="spot" data-steps="5">
 <div class="st">
 <span class="lg ywlg"><img src="assets/logo-youtube.png" alt="YouTube"></span>
-<div class="hd" style="left:316px;right:110px"><span class="kick">Then YouTube</span><h2 class="h2 sm">System design → <em>all-in on AI</em></h2></div>
+<div class="hd" style="left:316px;right:110px"><span class="kick">Luego, YouTube</span><h2 class="h2 sm">Diseño de sistemas → <em>dedicación total a la IA</em></h2></div>
 <div class="yw">
-  <div class="pg" data-s="1" data-k="1"><p><span class="sn"><em>1</em><i>Then</i></span><b>System design</b><span class="vw">203K</span></p><div class="th"><img src="assets/thumb-yt-YO7R0rYWDl8.jpg" alt="14 Front End System Design Concepts | Explained in 10 Minutes"><img src="assets/thumb-yt-OmLsV8Dljzo.jpg" alt="Micro-Frontend Architecture Setup &amp; Key Concepts Explained"><img src="assets/thumb-yt-i1YlVHr_BGM.jpg" alt="Master Web Rendering Exposed: SSG, ISR, SSR, CSR, and PPR Strategies"><img src="assets/thumb-yt-aJRUoB-9Qjc.jpg" alt="Event Sourcing Explained in 5 Minutes | CQRS + System Design"></div></div>
-  <div class="pg" data-s="1" data-k="1"><p><span class="sn"><em>2</em><i>Then</i></span><b>Career growth</b><span class="vw">46K</span></p><div class="th"><img src="assets/thumb-yt-MXaneNPDYOU.jpg" alt="What does a Staff Software Engineer do? - Aaron Rehaag (Google Staff Software Engineer)"><img src="assets/thumb-yt-Uagis02DU3s.jpg" alt="How to become a Solutions Architect (SA)? - iLyas Bakouch"><img src="assets/thumb-yt-XKRD3vZnMeU.jpg" alt="From Developer to Engineer Manager - Gregory Witek"><img src="assets/thumb-yt-t4MtI_lp4BY.jpg" alt="From Software Engineer to VP Engineering - Vincent Chu"></div></div>
-  <div class="pg" data-s="2" data-k="2"><p><span class="sn"><em>3</em></span><b>n8n AI agents</b><span class="vw">194K</span></p><div class="th"><img src="assets/thumb-yt-mfj1WGjJuWQ.jpg" alt="How to Build an AI SQL Agent with n8n to Query Databases Effortlessly"><img src="assets/thumb-yt-idT2Igu8X2w.jpg" alt="How to Build AI Chatbots &amp; Chatflow Automation with Dify.ai"><img src="assets/thumb-yt-4Tp4Kx-ThwI.jpg" alt="Gemini File Search Just Killed Traditional RAG (Free Vector DB)"></div></div>
-  <div class="pg" data-s="2" data-k="2"><p><span class="sn"><em>4</em></span><b>Claude Code 101</b><span class="vw">327K</span></p><div class="th"><img src="assets/thumb-yt-q4NP2_ROvPU.jpg" alt="Claude Code Full Course: Zero to Pro in One Hour"><img src="assets/thumb-yt-Jvl_MOBPRXI.jpg" alt="Your Claude Code Terminal Could Look Like This"><img src="assets/thumb-yt-NjOqPbUecC4.jpg" alt="Claude Code Now Has Eyes | Playwright MCP Integration"><img src="assets/thumb-yt-P-5bWpUbO60.jpg" alt="Claude Code Setup That Actually Works | Full Tutorial 2025"></div></div>
-  <div class="pg" data-s="2" data-k="2"><p><span class="sn"><em>5</em></span><b>Claude Code workflows</b><span class="vw">310K</span></p><div class="th"><img src="assets/thumb-yt-vPPAhTYoCdA.jpg" alt="Claude Code Just Got Way Better | Auto Claude Kanban Boards"><img src="assets/thumb-yt-TxsNTqaTrKw.jpg" alt="Shadcn&#x27;s NEW MCP is Here: Build UIs with AI Agents &amp; Claude Code"><img src="assets/thumb-yt-M5CsRj6zSCA.jpg" alt="5 MCP Servers That Make Claude Code 10x More Powerful (Full-Stack App Build)"><img src="assets/thumb-yt-3bej6c3O8d0.jpg" alt="Claude Code Web Changed How I Code | Here&#x27;s My Full Setup"></div></div>
-  <div class="pg" data-s="3" data-k="3"><p><span class="sn"><em>6</em></span><b>Second brain</b><span class="vw">390K</span></p><div class="th"><img src="assets/thumb-second-brain-obsidian.jpg" alt="Obsidian + Claude Code: The Second Brain Setup That Actually Works"><img src="assets/thumb-yt-Ynv_WYO_slw.jpg" alt="Understand-Anything vs Graphify: I Tested Both on My SaaS"><img src="assets/thumb-yt-v8rCHym0lXE.jpg" alt="Karpathy&#x27;s LLM Wiki + This Skill = Game Changer"><img src="assets/thumb-yt-LXl0Wx6qSs0.jpg" alt="Your Claude Knowledge Base Is Missing This Skill"></div></div>
-  <div class="pg" data-s="3" data-k="3"><p><span class="sn"><em>7</em></span><b>Claude Code skills</b><span class="vw">259K</span></p><div class="th"><img src="assets/thumb-yt-bFC1QGEQ2E8.jpg" alt="Claude Skills Explained: 4 Skills to 10x Your Coding Workflow"><img src="assets/thumb-yt-EsgUfrwsV5A.jpg" alt="Karpathy&#x27;s Skill Just Fixed Claude Code&#x27;s Biggest Problem"><img src="assets/thumb-yt-nN5R9DFYsXY.jpg" alt="Claude Code + Playwright CLI: Automate QA with Less Tokens"><img src="assets/thumb-yt-fV17ZkPBlAc.jpg" alt="This NotebookLM + Claude Code Workflow Is Insane"></div></div>
-  <div class="pg" data-s="4" data-k="4"><p><span class="sn"><em>8</em></span><b>Spec-driven dev</b><span class="vw">721K</span></p><div class="th"><img src="assets/thumb-yt-4wBVuj2an8E.jpg" alt="Pstack: How a Cursor Engineer Ships Code With AI"><img src="assets/thumb-yt-TX91PdBn_IA.jpg" alt="Claude Code + SUPERPOWERS = The End of Vibe Coding? (Full Tutorial)"><img src="assets/thumb-yt-8D8ewFBJfFM.jpg" alt="Matt Pocock&#x27;s Claude Code Skills Beat Superpowers Now"><img src="assets/thumb-gstack-2026-04-17.jpg" alt="This GStack Skill Saves Weeks of Development"></div></div>
-  <div class="pg" data-s="4" data-k="4"><p><span class="sn"><em>9</em></span><b>Software factory</b><span class="vw">84K</span></p><div class="th"><img src="assets/thumb-yt-aggJvNZxfKA.jpg" alt="I Built a Self-Improving Software Factory"><img src="assets/thumb-yt-nX_bGyIOFM4.jpg" alt="How I Make Claude Code Build Apps Autonomously"><img src="assets/thumb-yt-C6gSYhjflGU.jpg" alt="This Agentic OS Builds Entire Apps While You Sleep (Fable 5)"></div></div>
+  <div class="pg" data-s="1" data-k="1"><p><span class="sn"><em>1</em><i>Antes</i></span><b>Diseño de sistemas</b><span class="vw">203K</span></p><div class="th"><img src="assets/thumb-yt-YO7R0rYWDl8.jpg" alt="14 conceptos de diseño de sistemas front-end explicados en 10 minutos"><img src="assets/thumb-yt-OmLsV8Dljzo.jpg" alt="Configuración de arquitectura de micro frontends y conceptos clave"><img src="assets/thumb-yt-i1YlVHr_BGM.jpg" alt="Renderizado web: estrategias SSG, ISR, SSR, CSR y PPR"><img src="assets/thumb-yt-aJRUoB-9Qjc.jpg" alt="Event sourcing explicado en 5 minutos | CQRS y diseño de sistemas"></div></div>
+  <div class="pg" data-s="1" data-k="1"><p><span class="sn"><em>2</em><i>Antes</i></span><b>Desarrollo profesional</b><span class="vw">46K</span></p><div class="th"><img src="assets/thumb-yt-MXaneNPDYOU.jpg" alt="¿Qué hace un ingeniero de software sénior? - Aaron Rehaag (ingeniero de software sénior de Google)"><img src="assets/thumb-yt-Uagis02DU3s.jpg" alt="¿Cómo convertirse en arquitecto de soluciones (SA)? - iLyas Bakouch"><img src="assets/thumb-yt-XKRD3vZnMeU.jpg" alt="De desarrollador a gerente de ingeniería - Gregory Witek"><img src="assets/thumb-yt-t4MtI_lp4BY.jpg" alt="De ingeniero de software a vicepresidente de ingeniería - Vincent Chu"></div></div>
+  <div class="pg" data-s="2" data-k="2"><p><span class="sn"><em>3</em></span><b>Agentes de IA con n8n</b><span class="vw">194K</span></p><div class="th"><img src="assets/thumb-yt-mfj1WGjJuWQ.jpg" alt="Cómo crear un agente SQL con IA y n8n para consultar bases de datos fácilmente"><img src="assets/thumb-yt-idT2Igu8X2w.jpg" alt="Cómo crear chatbots de IA y automatizar conversaciones con Dify.ai"><img src="assets/thumb-yt-4Tp4Kx-ThwI.jpg" alt="Gemini File Search acaba con el RAG tradicional (base de datos vectorial gratis)"></div></div>
+  <div class="pg" data-s="2" data-k="2"><p><span class="sn"><em>4</em></span><b>Claude Code 101</b><span class="vw">327K</span></p><div class="th"><img src="assets/thumb-yt-q4NP2_ROvPU.jpg" alt="Curso completo de Claude Code: de cero a experto en una hora"><img src="assets/thumb-yt-Jvl_MOBPRXI.jpg" alt="Tu terminal de Claude Code podría verse así"><img src="assets/thumb-yt-NjOqPbUecC4.jpg" alt="Claude Code ahora tiene ojos | Integración con Playwright MCP"><img src="assets/thumb-yt-P-5bWpUbO60.jpg" alt="Una configuración de Claude Code que funciona | Tutorial completo 2025"></div></div>
+  <div class="pg" data-s="2" data-k="2"><p><span class="sn"><em>5</em></span><b>Flujos de trabajo de Claude Code</b><span class="vw">310K</span></p><div class="th"><img src="assets/thumb-yt-vPPAhTYoCdA.jpg" alt="Claude Code acaba de mejorar mucho | Tableros Kanban de Auto Claude"><img src="assets/thumb-yt-TxsNTqaTrKw.jpg" alt="Llegó el nuevo MCP de Shadcn: crea interfaces con agentes de IA y Claude Code"><img src="assets/thumb-yt-M5CsRj6zSCA.jpg" alt="5 servidores MCP que hacen Claude Code diez veces más potente (creación de una aplicación full-stack)"><img src="assets/thumb-yt-3bej6c3O8d0.jpg" alt="Claude Code Web cambió mi forma de programar | Mi configuración completa"></div></div>
+  <div class="pg" data-s="3" data-k="3"><p><span class="sn"><em>6</em></span><b>Segundo cerebro</b><span class="vw">390K</span></p><div class="th"><img src="assets/thumb-second-brain-obsidian.jpg" alt="Obsidian + Claude Code: una configuración de segundo cerebro que funciona"><img src="assets/thumb-yt-Ynv_WYO_slw.jpg" alt="Understand-Anything frente a Graphify: probé ambos en mi SaaS"><img src="assets/thumb-yt-v8rCHym0lXE.jpg" alt="La wiki de LLM de Karpathy y esta habilidad lo cambian todo"><img src="assets/thumb-yt-LXl0Wx6qSs0.jpg" alt="A tu base de conocimiento de Claude le falta esta habilidad"></div></div>
+  <div class="pg" data-s="3" data-k="3"><p><span class="sn"><em>7</em></span><b>Habilidades de Claude Code</b><span class="vw">259K</span></p><div class="th"><img src="assets/thumb-yt-bFC1QGEQ2E8.jpg" alt="Habilidades de Claude explicadas: 4 habilidades para potenciar diez veces tu flujo de programación"><img src="assets/thumb-yt-EsgUfrwsV5A.jpg" alt="La habilidad de Karpathy acaba de resolver el mayor problema de Claude Code"><img src="assets/thumb-yt-nN5R9DFYsXY.jpg" alt="Claude Code + Playwright CLI: automatiza el control de calidad con menos tokens"><img src="assets/thumb-yt-fV17ZkPBlAc.jpg" alt="Este flujo de trabajo con NotebookLM y Claude Code es increíble"></div></div>
+  <div class="pg" data-s="4" data-k="4"><p><span class="sn"><em>8</em></span><b>Desarrollo guiado por especificaciones</b><span class="vw">721K</span></p><div class="th"><img src="assets/thumb-yt-4wBVuj2an8E.jpg" alt="Pstack: cómo un ingeniero de Cursor entrega código con IA"><img src="assets/thumb-yt-TX91PdBn_IA.jpg" alt="Claude Code + SUPERPOWERS = ¿el fin de programar por intuición? (Tutorial completo)"><img src="assets/thumb-yt-8D8ewFBJfFM.jpg" alt="Las habilidades de Claude Code de Matt Pocock ahora superan a Superpowers"><img src="assets/thumb-gstack-2026-04-17.jpg" alt="Esta habilidad de GStack ahorra semanas de desarrollo"></div></div>
+  <div class="pg" data-s="4" data-k="4"><p><span class="sn"><em>9</em></span><b>Fábrica de software</b><span class="vw">84K</span></p><div class="th"><img src="assets/thumb-yt-aggJvNZxfKA.jpg" alt="Creé una fábrica de software que mejora por sí sola"><img src="assets/thumb-yt-nX_bGyIOFM4.jpg" alt="Cómo hago que Claude Code cree aplicaciones de forma autónoma"><img src="assets/thumb-yt-C6gSYhjflGU.jpg" alt="Este sistema operativo con agentes crea aplicaciones completas mientras duermes (Fable 5)"></div></div>
 </div>
 </div>
-<aside class="notes"><ul><li>"This is who we are and what we do: we build with AI, and here's the kind of content we make."</li></ul></aside>
+<aside class="notes"><ul><li>«Esto es lo que somos y hacemos: creamos con IA y este es el tipo de contenido que hacemos».</li></ul></aside>
 </section>
-<section class="slide" data-id="demo-meet-jarvis" data-ch="03" data-chn="Demo" data-title="Demo: meet Jarvis" data-sec="120">
+<section class="slide" data-id="demo-meet-jarvis" data-ch="03" data-chn="Demostración" data-title="Demostración: conoce a Jarvis" data-sec="120">
 <div class="st s1"><div class="glow" aria-hidden="true"></div>
 <div class="orbglow" aria-hidden="true" style="left:250px;top:150px;width:780px;height:780px"></div>
-<div class="orb" style="left:430px;top:330px;width:420px;height:420px"><img src="assets/jarvis/jarvis-orb.gif" alt="Jarvis, a glowing orb of light that ripples as it speaks"></div>
-<div class="kick" style="top:430px;left:1150px;right:auto;text-align:left">Live demo</div>
-<h1 class="hq" style="top:480px;left:1140px;right:auto;width:640px;text-align:left;font-size:170px"><em>Demo</em></h1>
+<div class="orb" style="left:430px;top:330px;width:420px;height:420px"><img src="assets/jarvis/jarvis-orb.gif" alt="Jarvis, un orbe luminoso que ondula al hablar"></div>
+<div class="kick" style="top:430px;left:1150px;right:auto;text-align:left">Demostración en vivo</div>
+<h1 class="hq" style="top:480px;left:1140px;right:auto;width:640px;text-align:left;font-size:170px"><em>Demostración</em></h1>
 </div>
-<aside class="notes"><ul><li>Switch to the Mac. Show Jarvis on the desktop.</li><li>Hold Ctrl+Option, ask it something about your screen. Let it answer out loud.</li><li>"So that's Jarvis. Now let's see how it works, one level deeper each time."</li></ul></aside>
+<aside class="notes"><ul><li>Cambiar a la Mac. Mostrar Jarvis en el escritorio.</li><li>Mantener presionado Ctrl+Option y preguntarle algo sobre la pantalla. Dejar que responda en voz alta.</li><li>«Ese es Jarvis. Ahora veamos cómo funciona, profundizando un nivel cada vez».</li></ul></aside>
 </section>
 
-<section class="slide" data-id="three-levels" data-ch="04" data-chn="Level 1 · Voice" data-title="Three levels" data-sec="25">
+<section class="slide" data-id="three-levels" data-ch="04" data-chn="Nivel 1 · Voz" data-title="Tres niveles" data-sec="25">
 <div class="st">
-<div class="hd" style="right:110px"><span class="kick">The plan</span><h2 class="h2 sm">Three <em>levels</em></h2></div>
-<div class="lvc" data-s="1" style="left:110px"><i class="pb">1</i><span class="tc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M7.5 7v10M12 3v18M16.5 7v10M21 10v4"/></svg></span><b>Voice</b></div>
-<div class="lvc" data-s="2" style="left:700px"><i class="pb">2</i><span class="tc"><img src="assets/logos/gemini.svg" alt=""></span><b>Inside Gemini Live</b></div>
-<div class="lvc" data-s="3" style="left:1290px"><i class="pb acc">3</i><span class="tc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg></span><b>Code</b></div>
+<div class="hd" style="right:110px"><span class="kick">El plan</span><h2 class="h2 sm">Tres <em>niveles</em></h2></div>
+<div class="lvc" data-s="1" style="left:110px"><i class="pb">1</i><span class="tc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M7.5 7v10M12 3v18M16.5 7v10M21 10v4"/></svg></span><b>Voz</b></div>
+<div class="lvc" data-s="2" style="left:700px"><i class="pb">2</i><span class="tc"><img src="assets/logos/gemini.svg" alt=""></span><b>Dentro de Gemini Live</b></div>
+<div class="lvc" data-s="3" style="left:1290px"><i class="pb acc">3</i><span class="tc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg></span><b>Código</b></div>
 </div>
-<aside class="notes"><ul><li>"Here's the plan. Three levels, each one a bit deeper."</li><li>"Level one: voice. The two ways to talk to AI."</li><li>(→) "Level two: inside Gemini Live. The open line, and the loop that runs it."</li><li>(→) "Level three: code. SDK versus ADK, and the one switch I built into Jarvis."</li></ul></aside>
+<aside class="notes"><ul><li>«Este es el plan. Tres niveles, cada uno un poco más profundo».</li><li>«Nivel uno: voz. Las dos formas de hablar con la IA».</li><li>(→) «Nivel dos: dentro de Gemini Live. La línea abierta y el bucle que la mantiene funcionando».</li><li>(→) «Nivel tres: código. SDK frente a ADK y el selector que incorporé a Jarvis».</li></ul></aside>
 </section>
-<section class="slide" data-id="tts-reads-live-hears" data-ch="04" data-chn="Level 1 · Voice" data-title="TTS reads. Gemini Live hears." data-sec="50">
+<section class="slide" data-id="tts-reads-live-hears" data-ch="04" data-chn="Nivel 1 · Voz" data-title="La síntesis de voz lee. Gemini Live escucha." data-sec="50">
 <div class="st">
-<div class="hd" style="right:110px"><span class="kick">Level 1 · Two ways to talk to AI</span><h2 class="h2 sm">Most AI voice reads. <em>Gemini Live hears.</em></h2></div>
-<figure class="art" data-until="0" style="left:285px;top:230px;width:1350px;height:759px"><img class="scene-art" src="assets/art/tts-vs-live.png" alt="Left: a robot reads a script into a megaphone and ignores a waving person. Right: a person and a robot chat, sound flowing both ways" onerror="this.parentNode.classList.add('miss')"><figcaption class="cap">One reads. One listens.</figcaption></figure>
-<div data-s="1"><span class="kick" style="left:110px;top:262px;color:var(--mut)">Classic · <span class="rd" style="color:var(--bad)">one way</span></span>
-<div class="dn" style="left:110px;top:320px;width:250px;height:150px" aria-label="You"><svg class="ico" viewBox="0 0 24 24" width="80" height="80" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div>
-<div class="dn" style="left:410px;top:320px;width:330px;height:150px"><b style="font-size:40px">Speech→text</b></div>
-<div class="dn" style="left:790px;top:320px;width:300px;height:150px" aria-label="AI model, Gemini"><img src="assets/logos/gemini.svg" alt="" style="width:84px;height:84px;display:block;margin:0 auto"></div>
-<div class="dn" style="left:1140px;top:320px;width:330px;height:150px"><b style="font-size:40px">Text→speech</b></div>
-<div class="dn" style="left:1520px;top:320px;width:290px;height:150px" aria-label="Sound"><svg class="ico" viewBox="0 0 24 24" width="80" height="80" aria-hidden="true"><path d="M3 10v4M7.5 7v10M12 3v18M16.5 7v10M21 10v4"/></svg></div>
+<div class="hd" style="right:110px"><span class="kick">Nivel 1 · Dos formas de hablar con la IA</span><h2 class="h2 sm">La mayoría de las voces de IA leen. <em>Gemini Live escucha.</em></h2></div>
+<figure class="art" data-until="0" style="left:285px;top:230px;width:1350px;height:759px"><img class="scene-art" src="assets/art/tts-vs-live.png" alt="Izquierda: un robot lee un guion por un megáfono e ignora a una persona que saluda. Derecha: una persona y un robot conversan, con sonido en ambos sentidos" onerror="this.parentNode.classList.add('miss')"><figcaption class="cap">Uno lee. El otro escucha.</figcaption></figure>
+<div data-s="1"><span class="kick" style="left:110px;top:262px;color:var(--mut)">Classic · <span class="rd" style="color:var(--bad)">un sentido</span></span>
+<div class="dn" style="left:110px;top:320px;width:250px;height:150px" aria-label="Tú"><svg class="ico" viewBox="0 0 24 24" width="80" height="80" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div>
+<div class="dn" style="left:410px;top:320px;width:330px;height:150px"><b style="font-size:40px">Voz→texto</b></div>
+<div class="dn" style="left:790px;top:320px;width:300px;height:150px" aria-label="Modelo de IA, Gemini"><img src="assets/logos/gemini.svg" alt="" style="width:84px;height:84px;display:block;margin:0 auto"></div>
+<div class="dn" style="left:1140px;top:320px;width:330px;height:150px"><b style="font-size:40px">Texto→voz</b></div>
+<div class="dn" style="left:1520px;top:320px;width:290px;height:150px" aria-label="Sonido"><svg class="ico" viewBox="0 0 24 24" width="80" height="80" aria-hidden="true"><path d="M3 10v4M7.5 7v10M12 3v18M16.5 7v10M21 10v4"/></svg></div>
 </div>
-<svg class="dg" viewBox="0 0 1920 1080" aria-label="Classic, one way: you, speech to text, AI model, text to speech, sound. Live, both ways: you and Gemini Live, voice in and out at the same time">
+<svg class="dg" viewBox="0 0 1920 1080" aria-label="Classic, en un sentido: tú, voz a texto, modelo de IA, texto a voz, sonido. Live, en ambos sentidos: tú y Gemini Live, voz de entrada y salida al mismo tiempo">
   <g data-s="1"><path class="dg-edge ar" d="M366,395 L404,395"/><path class="dg-edge ar" d="M746,395 L784,395"/><path class="dg-edge ar" d="M1096,395 L1134,395"/><path class="dg-edge ar" d="M1476,395 L1514,395"/></g>
-  <g data-s="2"><path class="dg-edge ar" d="M520,670 L1340,670"/><text class="dg-plain" x="930" y="650" text-anchor="middle">you</text>
-  <path class="dg-edge nw ar" d="M1340,740 L520,740"/><text class="dg-plain" x="930" y="790" text-anchor="middle" style="fill:var(--acc)">it</text></g>
+  <g data-s="2"><path class="dg-edge ar" d="M520,670 L1340,670"/><text class="dg-plain" x="930" y="650" text-anchor="middle">tú</text>
+  <path class="dg-edge nw ar" d="M1340,740 L520,740"/><text class="dg-plain" x="930" y="790" text-anchor="middle" style="fill:var(--acc)">él</text></g>
 </svg>
-<div data-s="2"><span class="kick" style="left:110px;top:570px;color:var(--mut)">Live · <span style="color:var(--acc)">both ways</span></span>
-<div class="dn" style="left:110px;top:620px;width:400px;height:170px" aria-label="You"><svg class="ico" viewBox="0 0 24 24" width="96" height="96" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div>
+<div data-s="2"><span class="kick" style="left:110px;top:570px;color:var(--mut)">Live · <span style="color:var(--acc)">ambos sentidos</span></span>
+<div class="dn" style="left:110px;top:620px;width:400px;height:170px" aria-label="Tú"><svg class="ico" viewBox="0 0 24 24" width="96" height="96" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div>
 <div class="dn on" style="left:1350px;top:620px;width:460px;height:170px"><span class="lg"><img src="assets/logos/gemini.svg" alt=""></span><b>Gemini Live</b></div></div>
-<p class="tk" data-s="3">It hears <em>tone, pauses, energy</em>.</p>
+<p class="tk" data-s="3">Escucha el <em>tono, las pausas y la energía</em>.</p>
 </div>
-<aside class="notes"><ul><li>"Most AI voice today reads. Look at the classic chain: three steps, all text in the middle."</li><li>"You talk. Speech-to-text turns your voice into words. The AI model thinks in text. Text-to-speech reads the answer out as sound."</li><li>"And it only goes one way. While it talks, it can't hear you."</li><li>(→) "Gemini Live is different. One model. Your voice goes in, its voice comes out. Both ways, at the same time."</li><li>(→) "And because it hears the audio itself, it hears your tone, your pauses, your energy. Not just the words."</li></ul></aside>
+<aside class="notes"><ul><li>«Hoy en día la mayoría de las voces de IA leen. Miren la cadena clásica: tres pasos, todos con texto en medio».</li><li>«Hablas. El reconocimiento de voz convierte tu voz en palabras. El modelo de IA piensa en texto. La síntesis de voz lee la respuesta en voz alta».</li><li>«Y solo va en un sentido. Mientras habla, no puede escucharte».</li><li>(→) «Gemini Live es diferente. Un solo modelo. Entra tu voz y sale la suya. En ambos sentidos, al mismo tiempo».</li><li>(→) «Y como escucha el audio mismo, percibe tu tono, tus pausas y tu energía. No solo las palabras».</li></ul></aside>
 </section>
-<section class="slide" data-id="two-architectures" data-ch="04" data-chn="Level 1 · Voice" data-title="Takes turns, or cut in anytime" data-sec="50">
+<section class="slide" data-id="two-architectures" data-ch="04" data-chn="Nivel 1 · Voz" data-title="Por turnos o con interrupciones en cualquier momento" data-sec="50">
 <div class="st">
-<div class="hd" style="right:110px"><span class="kick">Level 1 · How it feels</span><h2 class="h2 sm">Takes turns, or <em>cut in anytime</em></h2></div>
-<figure class="art" data-until="0" style="left:285px;top:230px;width:1350px;height:759px"><img class="scene-art" src="assets/art/relay-vs-one.png" alt="Left: three robots pass a baton in a relay. Right: one robot chats directly with a person" onerror="this.parentNode.classList.add('miss')"><figcaption class="cap">A relay, or one runner</figcaption></figure>
+<div class="hd" style="right:110px"><span class="kick">Nivel 1 · La experiencia</span><h2 class="h2 sm">Por turnos o <em>interrumpe cuando quieras</em></h2></div>
+<figure class="art" data-until="0" style="left:285px;top:230px;width:1350px;height:759px"><img class="scene-art" src="assets/art/relay-vs-one.png" alt="Izquierda: tres robots se pasan un testigo en una carrera de relevos. Derecha: un robot conversa directamente con una persona" onerror="this.parentNode.classList.add('miss')"><figcaption class="cap">Una carrera de relevos o un solo corredor</figcaption></figure>
 
 <span class="kick" style="left:110px;top:278px;color:var(--mut);display:flex;align-items:center;gap:14px" data-s="1"><svg class="ico" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><rect x="6" y="7" width="12" height="15" rx="2.5"/><path d="M9 7V2M9 12h6M9 15h6M9 18h6"/></svg>Classic</span>
 <span class="kick" style="left:110px;top:558px;color:var(--mut);display:flex;align-items:center;gap:14px" data-s="2"><svg class="ico" style="color:var(--acc)" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M5 3.5h3.5l2 5-2.5 1.6a11.5 11.5 0 0 0 5.4 5.4l1.6-2.5 5 2v3.5a2 2 0 0 1-2 2A17 17 0 0 1 3 5.5a2 2 0 0 1 2-2z"/></svg>Live</span>
-<svg class="dg" viewBox="0 0 1920 1080" aria-label="Classic: you talk, it thinks, then it talks while you wait. Live: you talk, it talks, you cut in and it stops">
-  <g data-s="1"><rect x="110" y="330" width="500" height="100" rx="14" class="dg-seg"/><text x="360" y="391" text-anchor="middle" class="dg-plain" style="font-size:36px;font-weight:600">You talk</text>
-  <rect x="620" y="330" width="270" height="100" rx="14" class="dg-seg bad"/><text x="755" y="391" text-anchor="middle" class="dg-plain" style="font-size:32px;fill:var(--bad)">thinking…</text>
-  <rect x="900" y="330" width="600" height="100" rx="14" class="dg-seg acc"/><text x="1200" y="391" text-anchor="middle" class="dg-plain" style="font-size:36px;font-weight:600">It talks</text>
-  <text x="1530" y="393" class="dg-hw mut">you wait</text></g>
-  <g data-s="2"><rect x="110" y="610" width="500" height="100" rx="14" class="dg-seg"/><text x="360" y="671" text-anchor="middle" class="dg-plain" style="font-size:36px;font-weight:600">You talk</text>
-  <rect x="620" y="610" width="380" height="100" rx="14" class="dg-seg acc"/><text x="810" y="671" text-anchor="middle" class="dg-plain" style="font-size:36px;font-weight:600">It talks</text>
-  <rect x="1010" y="610" width="440" height="100" rx="14" class="dg-seg good"/><text x="1230" y="671" text-anchor="middle" class="dg-plain" style="font-size:36px;font-weight:600;fill:var(--good)">You cut in</text>
-  <text x="1480" y="673" class="dg-hw acc">it stops</text></g>
+<svg class="dg" viewBox="0 0 1920 1080" aria-label="Classic: tú hablas, piensa y luego habla mientras esperas. Live: tú hablas, responde, interrumpes y se detiene">
+  <g data-s="1"><rect x="110" y="330" width="500" height="100" rx="14" class="dg-seg"/><text x="360" y="391" text-anchor="middle" class="dg-plain" style="font-size:36px;font-weight:600">Tú hablas</text>
+  <rect x="620" y="330" width="270" height="100" rx="14" class="dg-seg bad"/><text x="755" y="391" text-anchor="middle" class="dg-plain" style="font-size:32px;fill:var(--bad)">pensando…</text>
+  <rect x="900" y="330" width="600" height="100" rx="14" class="dg-seg acc"/><text x="1200" y="391" text-anchor="middle" class="dg-plain" style="font-size:36px;font-weight:600">Responde</text>
+  <text x="1530" y="393" class="dg-hw mut">esperas</text></g>
+  <g data-s="2"><rect x="110" y="610" width="500" height="100" rx="14" class="dg-seg"/><text x="360" y="671" text-anchor="middle" class="dg-plain" style="font-size:36px;font-weight:600">Tú hablas</text>
+  <rect x="620" y="610" width="380" height="100" rx="14" class="dg-seg acc"/><text x="810" y="671" text-anchor="middle" class="dg-plain" style="font-size:36px;font-weight:600">Responde</text>
+  <rect x="1010" y="610" width="440" height="100" rx="14" class="dg-seg good"/><text x="1230" y="671" text-anchor="middle" class="dg-plain" style="font-size:36px;font-weight:600;fill:var(--good)">Interrumpes</text>
+  <text x="1480" y="673" class="dg-hw acc">se detiene</text></g>
 </svg>
-<p class="tk" data-s="3">Jarvis now does <em>both</em>.</p>
+<p class="tk" data-s="3">Jarvis ahora hace <em>ambas cosas</em>.</p>
 </div>
-<aside class="notes"><ul><li>"So what does that feel like?"</li><li>"Classic takes turns. You talk, it turns your voice into text, thinks, then reads the answer out. And you wait until it's done."</li><li>(→) "Live: you talk, it answers fast, and you can cut in anytime. It just stops and listens, like a phone call."</li><li>(→) "And Jarvis now does both. There's a switch, I'll show you in a minute."</li></ul></aside>
+<aside class="notes"><ul><li>«¿Y cómo se siente eso?»</li><li>«Classic funciona por turnos. Hablas, convierte tu voz en texto, piensa y luego lee la respuesta. Y esperas hasta que termine».</li><li>(→) «Live: hablas, responde rápido y puedes interrumpir en cualquier momento. Simplemente se detiene y escucha, como en una llamada».</li><li>(→) «Y Jarvis ahora hace ambas cosas. Hay un selector; se los mostraré en un momento».</li></ul></aside>
 </section>
-<section class="slide" data-id="pros-cons-cascaded-vs-s2s" data-ch="04" data-chn="Level 1 · Voice" data-title="Pros and cons: cascaded vs speech-to-speech" data-sec="60">
+<section class="slide" data-id="pros-cons-cascaded-vs-s2s" data-ch="04" data-chn="Nivel 1 · Voz" data-title="Ventajas y desventajas: cascada frente a voz a voz" data-sec="60">
 <div class="st">
-<div class="hd" style="right:110px"><span class="kick">The trade-off</span><h2 class="h2 sm">Classic vs <em>Live</em></h2></div>
+<div class="hd" style="right:110px"><span class="kick">La comparación</span><h2 class="h2 sm">Classic vs <em>Live</em></h2></div>
 <table class="cmp r6 chk">
 <thead><tr><th></th><th>Classic</th><th>Live</th></tr></thead>
 <tbody>
-<tr><th>Faster</th><td><span class="no" aria-label="no">–</span></td><td><span class="ok" aria-label="wins">✓</span></td></tr>
-<tr><th>Cut in anytime</th><td><span class="no" aria-label="no">–</span></td><td><span class="ok" aria-label="wins">✓</span></td></tr>
-<tr><th>Hears tone and pauses</th><td><span class="no" aria-label="no">–</span></td><td><span class="ok" aria-label="wins">✓</span></td></tr>
-<tr><th>Any model</th><td><span class="ok" aria-label="wins">✓</span></td><td><span class="no" aria-label="no">–</span></td></tr>
+<tr><th>Más rápido</th><td><span class="no" aria-label="no">–</span></td><td><span class="ok" aria-label="gana">✓</span></td></tr>
+<tr><th>Interrumpir en cualquier momento</th><td><span class="no" aria-label="no">–</span></td><td><span class="ok" aria-label="gana">✓</span></td></tr>
+<tr><th>Escucha el tono y las pausas</th><td><span class="no" aria-label="no">–</span></td><td><span class="ok" aria-label="gana">✓</span></td></tr>
+<tr><th>Cualquier modelo</th><td><span class="ok" aria-label="gana">✓</span></td><td><span class="no" aria-label="no">–</span></td></tr>
 </tbody></table>
-<p class="tk" data-s="1" style="top:830px">Live wins on feel. <em>Classic wins on control.</em></p>
+<p class="tk" data-s="1" style="top:830px">Live gana en experiencia. <em>Classic gana en control.</em></p>
 </div>
-<aside class="notes"><ul><li>"So which one is better? Honestly, it depends. The check is the winner."</li><li>"Faster: Live, it streams while it thinks. Cutting in: Live, you can interrupt it anytime. Hearing tone and pauses: Live, Classic only gets the words."</li><li>"Any model: Classic. Jarvis Classic runs on Gemini, Claude, GPT or a local model. Live is Gemini only."</li><li>(→) "So: Live wins on feel. Classic wins on control."</li></ul></aside>
+<aside class="notes"><ul><li>«¿Cuál es mejor? Sinceramente, depende. La marca indica el ganador».</li><li>«Más rápido: Live, transmite mientras piensa. Interrupciones: Live, puedes interrumpirlo cuando quieras. Escuchar tono y pausas: Live; Classic solo recibe las palabras».</li><li>«Cualquier modelo: Classic. Jarvis Classic funciona con Gemini, Claude, GPT o un modelo local. Live solo usa Gemini».</li><li>(→) «En resumen: Live gana en experiencia. Classic gana en control».</li></ul></aside>
 </section>
-<section class="slide" data-id="architecture-browser-backend-live" data-ch="05" data-chn="Level 2 · Inside Live" data-title="Architecture: browser ⇄ /ws ⇄ backend ⇄ Gemini Live" data-sec="50">
+<section class="slide" data-id="architecture-browser-backend-live" data-ch="05" data-chn="Nivel 2 · Dentro de Live" data-title="Arquitectura: navegador ⇄ /ws ⇄ servidor ⇄ Gemini Live" data-sec="50">
 <div class="st">
-<div class="hd" style="right:110px"><span class="kick">Level 2 · Inside Gemini Live</span><h2 class="h2 sm">Three pieces, <em>one open line</em></h2></div>
-<figure class="art" data-until="0" style="left:285px;top:230px;width:1350px;height:759px"><img class="scene-art" src="assets/art/open-line.png" alt="Two people at either end of a tin-can telephone string, sound travelling both ways at once" onerror="this.parentNode.classList.add('miss')"><figcaption class="cap">A line that stays open</figcaption></figure>
-<div data-s="1" class="dn v" style="left:110px;top:290px;width:380px;height:400px"><span class="lg" style="width:120px;height:120px;padding:18px"><img src="assets/logos/googlechrome.svg" alt=""></span><b style="font-size:52px">Browser</b></div>
-<div data-s="1" class="dn v" style="left:770px;top:290px;width:380px;height:400px"><span class="lg" style="width:120px;height:120px;padding:18px"><svg class="ico" viewBox="0 0 24 24" width="84" height="84" aria-hidden="true"><rect x="3" y="3.5" width="18" height="7" rx="2"/><rect x="3" y="13.5" width="18" height="7" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></svg></span><b style="font-size:52px">Your server</b></div>
+<div class="hd" style="right:110px"><span class="kick">Nivel 2 · Dentro de Gemini Live</span><h2 class="h2 sm">Tres componentes, <em>una línea abierta</em></h2></div>
+<figure class="art" data-until="0" style="left:285px;top:230px;width:1350px;height:759px"><img class="scene-art" src="assets/art/open-line.png" alt="Dos personas en los extremos de un teléfono de latas, con sonido en ambos sentidos a la vez" onerror="this.parentNode.classList.add('miss')"><figcaption class="cap">Una línea que permanece abierta</figcaption></figure>
+<div data-s="1" class="dn v" style="left:110px;top:290px;width:380px;height:400px"><span class="lg" style="width:120px;height:120px;padding:18px"><img src="assets/logos/googlechrome.svg" alt=""></span><b style="font-size:52px">Navegador</b></div>
+<div data-s="1" class="dn v" style="left:770px;top:290px;width:380px;height:400px"><span class="lg" style="width:120px;height:120px;padding:18px"><svg class="ico" viewBox="0 0 24 24" width="84" height="84" aria-hidden="true"><rect x="3" y="3.5" width="18" height="7" rx="2"/><rect x="3" y="13.5" width="18" height="7" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></svg></span><b style="font-size:52px">Tu servidor</b></div>
 <div data-s="1" class="dn on v" style="left:1430px;top:290px;width:380px;height:400px"><span class="lg" style="width:120px;height:120px;padding:18px"><img src="assets/logos/gemini.svg" alt=""></span><b style="font-size:52px">Gemini Live</b></div>
-<svg class="dg" viewBox="0 0 1920 1080" aria-label="Browser, your server and Gemini Live, joined by two WebSocket links that stay open, audio flowing both ways">
-  <g data-s="2"><path class="dg-edge nw two" style="marker-start:url(#aha);marker-end:url(#aha);stroke-width:6" d="M506,490 L754,490"/><text class="dg-plain" x="630" y="452" text-anchor="middle" style="font-weight:600;font-size:34px">WebSocket</text><text class="dg-cap acc" x="630" y="544" text-anchor="middle" style="font-size:28px">stays open</text>
-  <path class="dg-edge nw two" style="marker-start:url(#aha);marker-end:url(#aha);stroke-width:6" d="M1166,490 L1414,490"/><text class="dg-plain" x="1290" y="452" text-anchor="middle" style="font-weight:600;font-size:34px">WebSocket</text><text class="dg-cap acc" x="1290" y="544" text-anchor="middle" style="font-size:28px">stays open</text></g>
+<svg class="dg" viewBox="0 0 1920 1080" aria-label="Navegador, tu servidor y Gemini Live, conectados por dos enlaces WebSocket que permanecen abiertos, con audio en ambos sentidos">
+  <g data-s="2"><path class="dg-edge nw two" style="marker-start:url(#aha);marker-end:url(#aha);stroke-width:6" d="M506,490 L754,490"/><text class="dg-plain" x="630" y="452" text-anchor="middle" style="font-weight:600;font-size:34px">WebSocket</text><text class="dg-cap acc" x="630" y="544" text-anchor="middle" style="font-size:28px">permanece abierto</text>
+  <path class="dg-edge nw two" style="marker-start:url(#aha);marker-end:url(#aha);stroke-width:6" d="M1166,490 L1414,490"/><text class="dg-plain" x="1290" y="452" text-anchor="middle" style="font-weight:600;font-size:34px">WebSocket</text><text class="dg-cap acc" x="1290" y="544" text-anchor="middle" style="font-size:28px">permanece abierto</text></g>
 </svg>
 </div>
-<aside class="notes"><ul><li>"Level two. What's inside Gemini Live?"</li><li>"Think of it as a phone line that stays open. A normal web request asks once and hangs up. This one stays open."</li><li>(→) "Three pieces. The browser has the mic and speaker. Gemini Live, gemini-3.8-live, is the model in Google's cloud. And in the middle, your small server holding the line."</li><li>(→) "Both links are WebSockets. They stay open, and audio flows both ways the whole time. Your voice up at 16 kilohertz, its voice back at 24."</li><li>"So your server runs two jobs at the same time. Let me show you."</li></ul></aside>
+<aside class="notes"><ul><li>«Nivel dos. ¿Qué hay dentro de Gemini Live?»</li><li>«Piensen en una línea telefónica que permanece abierta. Una solicitud web normal pregunta una vez y cuelga. Esta permanece abierta».</li><li>(→) «Tres componentes. El navegador tiene el micrófono y el altavoz. Gemini Live, gemini-3.8-live, es el modelo en la nube de Google. Y en medio, tu pequeño servidor mantiene la línea».</li><li>(→) «Ambos enlaces son WebSockets. Permanecen abiertos y el audio fluye en ambos sentidos todo el tiempo. Tu voz sube a 16 kilohercios y la suya vuelve a 24».</li><li>«Así que tu servidor ejecuta dos tareas al mismo tiempo. Se los mostraré».</li></ul></aside>
 </section>
-<section class="slide" data-id="two-jobs-at-once" data-ch="05" data-chn="Level 2 · Inside Live" data-title="Two jobs at once: upstream and downstream" data-sec="50">
+<section class="slide" data-id="two-jobs-at-once" data-ch="05" data-chn="Nivel 2 · Dentro de Live" data-title="Dos tareas simultáneas: envío y recepción" data-sec="50">
 <div class="st">
-<div class="hd" style="right:110px"><span class="kick">Level 2 · Inside your backend</span><h2 class="h2 sm">Two jobs <em>at once</em></h2></div>
+<div class="hd" style="right:110px"><span class="kick">Nivel 2 · Dentro de tu servidor</span><h2 class="h2 sm">Dos tareas <em>a la vez</em></h2></div>
 <div class="ed" data-s="1" style="left:260px;top:230px;width:1400px"><div class="bar"><i></i><i></i><i></i><span class="tab">live.py</span></div><pre>session = live.<span class="f">connect</span>(model)   <span class="c"># open the line once</span>
 
 <span class="c"># job 1: your mic → Gemini</span>
@@ -1238,39 +1238,39 @@ kbd{display:inline-flex;align-items:center;height:56px;padding:0 18px;border-rad
     <span class="k">if</span> msg.audio: <span class="f">play</span>(msg.audio)
 <span class="hx">    if msg.interrupted: stop()   <span class="c"># you talked, it stops</span></span></pre></div>
 </div>
-<aside class="notes"><ul><li>"Inside your server, two jobs run at the same time."</li><li>"Job one, forever: take your mic audio and send it up to Gemini. Mic audio goes up."</li><li>"Job two, forever: take whatever comes back down, Gemini's voice, and play it out your speaker."</li><li>"Look at the orange line. If the message says interrupted, stop. You talk, it stops. And job one already sent your words, because it never stopped sending."</li><li>"Neither job blocks the other. That's the trick."</li><li>It's one loop split in two, so sending never waits for playing. Both run until you hang up.</li><li>Gotcha: session.receive() ends after every turn, so keep looping while the call is open.</li></ul></aside>
+<aside class="notes"><ul><li>«Dentro de tu servidor se ejecutan dos tareas al mismo tiempo».</li><li>«Primera tarea, continuamente: tomar el audio de tu micrófono y enviarlo a Gemini. El audio del micrófono sube».</li><li>«Segunda tarea, continuamente: tomar lo que llega de vuelta, la voz de Gemini, y reproducirlo por el altavoz».</li><li>«Miren la línea naranja. Si el mensaje indica interrupted, detén la reproducción. Hablas y se detiene. Y la primera tarea ya envió tus palabras porque nunca dejó de enviar».</li><li>«Ninguna de las dos tareas bloquea a la otra. Ese es el truco».</li><li>Es un bucle dividido en dos, de modo que el envío nunca espera a la reproducción. Ambos funcionan hasta que cuelgas.</li><li>Atención: session.receive() termina después de cada turno, así que hay que seguir iterando mientras la llamada esté abierta.</li></ul></aside>
 </section>
-<section class="slide" data-id="feels-alive" data-ch="05" data-chn="Level 2 · Inside Live" data-title="What makes it feel alive" data-sec="60">
+<section class="slide" data-id="feels-alive" data-ch="05" data-chn="Nivel 2 · Dentro de Live" data-title="Qué hace que parezca vivo" data-sec="60">
 <div class="st">
-<div class="hd" style="right:110px"><span class="kick">What makes it feel alive</span><h2 class="h2 sm">It listens, <em>stops and acts</em></h2></div>
-<figure class="art" data-s="1" style="left:110px;top:300px;width:540px;height:380px"><img class="scene-art" src="assets/art/vad-listen.png" alt="A robot with headphones cups its ear, holding a sign with a sound wave and a flat line" onerror="this.parentNode.classList.add('miss')"></figure>
-<div class="fbox box" style="left:110px;top:710px;width:540px;height:130px" data-s="1">Knows when you stop</div>
-<figure class="art" data-s="2" style="left:690px;top:300px;width:540px;height:380px"><img class="scene-art" src="assets/art/barge-in.png" alt="A person starts talking; a robot speaker stops and presses pause" onerror="this.parentNode.classList.add('miss')"></figure>
-<div class="fbox box" style="left:690px;top:710px;width:540px;height:130px" data-s="2">You can cut in</div>
-<figure class="art" data-s="3" style="left:1270px;top:300px;width:540px;height:380px"><img class="scene-art" src="assets/art/mira-dj.png" alt="A DJ robot plays music for a person" onerror="this.parentNode.classList.add('miss')"></figure>
-<div class="fbox box" style="left:1270px;top:710px;width:540px;height:130px" data-s="3">It uses tools</div>
+<div class="hd" style="right:110px"><span class="kick">Qué hace que parezca vivo</span><h2 class="h2 sm">Escucha, <em>se detiene y actúa</em></h2></div>
+<figure class="art" data-s="1" style="left:110px;top:300px;width:540px;height:380px"><img class="scene-art" src="assets/art/vad-listen.png" alt="Un robot con audífonos se lleva la mano al oído y sostiene un cartel con una onda sonora y una línea plana" onerror="this.parentNode.classList.add('miss')"></figure>
+<div class="fbox box" style="left:110px;top:710px;width:540px;height:130px" data-s="1">Sabe cuándo te detienes</div>
+<figure class="art" data-s="2" style="left:690px;top:300px;width:540px;height:380px"><img class="scene-art" src="assets/art/barge-in.png" alt="Una persona empieza a hablar; un robot que habla se detiene y pulsa pausa" onerror="this.parentNode.classList.add('miss')"></figure>
+<div class="fbox box" style="left:690px;top:710px;width:540px;height:130px" data-s="2">Puedes interrumpir</div>
+<figure class="art" data-s="3" style="left:1270px;top:300px;width:540px;height:380px"><img class="scene-art" src="assets/art/mira-dj.png" alt="Un robot DJ reproduce música para una persona" onerror="this.parentNode.classList.add('miss')"></figure>
+<div class="fbox box" style="left:1270px;top:710px;width:540px;height:130px" data-s="3">Usa herramientas</div>
 </div>
-<aside class="notes"><ul><li>"Three things make it feel alive."</li><li>"One. It knows when you stop. That's VAD, voice activity detection: it keeps asking, is this speech or silence? Keep streaming audio even when you're quiet so it catches the moment you start. It's built in."</li><li>(→) "Two. You can cut in. That's barge-in. Gemini notices on the server in about 200 milliseconds, but the trick is to stop the sound in the browser first, the moment the mic hears you. Stop locally, then let the model catch up."</li><li>(→) "Three. It uses tools. You say play some dream pop, the model decides to call play_playlist, and your code actually runs it. The model decides, your code acts."</li><li>(→) "Catch: while a tool runs, the model waits. Slow tool, silent agent. So fire the job and return right away."</li><li>Jargon for the curious: knowing when you stop is VAD (voice activity detection). Cutting in is barge-in. Using tools is tool calls.</li><li>Punchline (cut from slide): "Slow tool = silent agent."</li></ul></aside>
+<aside class="notes"><ul><li>«Tres cosas hacen que parezca vivo».</li><li>«Una. Sabe cuándo te detienes. Eso es VAD, detección de actividad de voz: pregunta continuamente si hay habla o silencio. Sigue transmitiendo audio incluso cuando estés en silencio para detectar el momento en que empiezas. Está integrado».</li><li>(→) «Dos. Puedes interrumpirlo. Eso se llama barge-in. Gemini lo detecta en el servidor en unos 200 milisegundos, pero el truco es detener primero el sonido en el navegador, en cuanto te escucha el micrófono. Detén el audio localmente y luego deja que el modelo se ponga al día».</li><li>(→) «Tres. Usa herramientas. Dices que reproduzca dream pop, el modelo decide llamar a play_playlist y tu código realmente lo ejecuta. El modelo decide, tu código actúa».</li><li>(→) «La limitación: mientras se ejecuta una herramienta, el modelo espera. Herramienta lenta, agente silencioso. Así que inicia la tarea y devuelve el control de inmediato».</li><li>Terminología para quien tenga curiosidad: saber cuándo te detienes es VAD (detección de actividad de voz). Interrumpir es barge-in. El uso de herramientas se realiza mediante llamadas a herramientas.</li><li>Remate (retirado de la diapositiva): «Herramienta lenta = agente silencioso».</li></ul></aside>
 </section>
 
-<section class="slide" data-id="sdk-vs-adk" data-ch="06" data-chn="Level 3 · Code" data-title="SDK vs ADK" data-sec="60">
+<section class="slide" data-id="sdk-vs-adk" data-ch="06" data-chn="Nivel 3 · Código" data-title="SDK vs ADK" data-sec="60">
 <div class="st">
-<div class="hd" style="right:110px"><span class="kick">Level 3 · Same model, same voice</span><h2 class="h2 sm">SDK vs <em>ADK</em></h2></div>
-<div class="ed" data-s="1" style="left:110px;top:235px;width:1700px"><div class="bar"><i></i><i></i><i></i><span class="tab">sdk.py</span><span class="tg2">you run the tool</span></div><pre style="font-size:36px;padding:22px 44px 26px">session = live.<span class="f">connect</span>(model, tools)
+<div class="hd" style="right:110px"><span class="kick">Nivel 3 · Mismo modelo, misma voz</span><h2 class="h2 sm">SDK vs <em>ADK</em></h2></div>
+<div class="ed" data-s="1" style="left:110px;top:235px;width:1700px"><div class="bar"><i></i><i></i><i></i><span class="tab">sdk.py</span><span class="tg2">tú ejecutas la herramienta</span></div><pre style="font-size:36px;padding:22px 44px 26px">session = live.<span class="f">connect</span>(model, tools)
 msg = session.<span class="f">receive</span>()     <span class="c"># from Gemini</span>
 <span class="hx">if msg.tool_call:           <span class="c"># Gemini: "run open_app"</span>
     result = <span class="f">open_app</span>(...)  <span class="c"># YOU run it</span>
     session.<span class="f">send_tool_response</span>(result)</span></pre></div>
-<div class="ed" data-s="2" style="left:110px;top:665px;width:1700px"><div class="bar"><i></i><i></i><i></i><span class="tab">adk.py</span><span class="tg2">ADK runs the tool</span></div><pre style="font-size:36px;padding:22px 44px 26px">agent = <span class="f">Agent</span>(model, tools=[open_app])
+<div class="ed" data-s="2" style="left:110px;top:665px;width:1700px"><div class="bar"><i></i><i></i><i></i><span class="tab">adk.py</span><span class="tg2">ADK ejecuta la herramienta</span></div><pre style="font-size:36px;padding:22px 44px 26px">agent = <span class="f">Agent</span>(model, tools=[open_app])
 runner.<span class="f">run_live</span>(agent, queue)
 <span class="hx"><span class="c"># ADK runs it, sends result back</span></span></pre></div>
 </div>
-<aside class="notes"><ul><li>Flow (cut from the slide): you say "open Safari" → Gemini → tool_call: open_app → SDK: your code runs it / ADK: runs it for you.</li><li>"Level three. In code, you have two ways in. Same model, same voice."</li><li>"The SDK is a phone line to Gemini Live. You pass everything along yourself, and when it asks for a tool, you run it and send the answer back."</li><li>(→) "ADK, Google's Agent Development Kit, is the phone line plus an assistant. It runs the tools for you and keeps notes on the conversation."</li><li>"In code: with the SDK your receive loop has three extra lines: check for a tool call, run it, send the response. ADK removes those three lines."</li><li>(→) "So: building a new agent from scratch, especially in Python? Pick ADK. Jarvis uses the SDK because it already has its own agent loop, tools, memory and safety checks. It just needs the phone line."</li><li>SDK: you run what it asks for. ADK: it runs the tools for you.</li><li>Analogy: the SDK is a phone line, you run what it asks for. The ADK is a phone line plus an assistant, it runs the tools for you.</li><li>Who sends tool_call? Gemini does. You say "open Safari", Gemini decides to call open_app and sends a tool_call. With the SDK your code runs it and sends the result back. With the ADK, the ADK runs it for you.</li><li>Punchline (cut from slide): "New agent? ADK. Jarvis? SDK."</li></ul></aside>
+<aside class="notes"><ul><li>Flujo (retirado de la diapositiva): dices «abre Safari» → Gemini → tool_call: open_app → SDK: tu código lo ejecuta / ADK: lo ejecuta por ti.</li><li>«Nivel tres. En código tienes dos formas de acceder. El mismo modelo, la misma voz».</li><li>«El SDK es una línea telefónica hacia Gemini Live. Tú transmites todo y, cuando pide una herramienta, la ejecutas y devuelves la respuesta».</li><li>(→) «ADK, el Agent Development Kit de Google, es la línea telefónica más un asistente. Ejecuta las herramientas por ti y toma notas de la conversación».</li><li>«En código: con el SDK tu bucle de recepción tiene tres líneas adicionales: comprobar si hay una llamada a una herramienta, ejecutarla y enviar la respuesta. ADK elimina esas tres líneas».</li><li>(→) «¿Creas un agente nuevo desde cero, especialmente en Python? Elige ADK. Jarvis usa el SDK porque ya tiene su propio bucle de agente, herramientas, memoria y controles de seguridad. Solo necesita la línea telefónica».</li><li>SDK: tú ejecutas lo que pide. ADK: ejecuta las herramientas por ti.</li><li>Analogía: el SDK es una línea telefónica; tú ejecutas lo que pide. ADK es una línea telefónica más un asistente; ejecuta las herramientas por ti.</li><li>¿Quién envía tool_call? Gemini. Dices «abre Safari», Gemini decide llamar a open_app y envía un tool_call. Con el SDK tu código lo ejecuta y devuelve el resultado. Con ADK, ADK lo ejecuta por ti.</li><li>Remate (retirado de la diapositiva): «¿Agente nuevo? ADK. ¿Jarvis? SDK».</li></ul></aside>
 </section>
 
-<section class="slide" data-id="jarvis-one-switch" data-ch="06" data-chn="Level 3 · Code" data-title="Jarvis: one config, Classic and Live" data-sec="60">
+<section class="slide" data-id="jarvis-one-switch" data-ch="06" data-chn="Nivel 3 · Código" data-title="Jarvis: una configuración, Classic y Live" data-sec="60">
 <div class="st">
-<div class="hd" style="right:110px"><span class="kick">Jarvis · settings.json</span><h2 class="h2 sm">One <em>config</em></h2></div>
+<div class="hd" style="right:110px"><span class="kick">Jarvis · settings.json</span><h2 class="h2 sm">Una <em>configuración</em></h2></div>
 <div class="ed" data-s="1" style="left:110px;top:235px;width:830px"><div class="bar"><i></i><i></i><i></i><span class="tab">settings.json</span><span class="tg2">Classic</span></div><pre style="font-size:28px;padding:22px 40px 26px">{
 <span class="hx">  <span class="k">"voiceMode"</span>: <span class="v">"classic"</span>,</span><span class="hx">  <span class="k">"provider"</span>: <span class="v">"anthropic"</span>,</span><span class="hx">  <span class="k">"model"</span>: <span class="v">"claude-haiku-5-5"</span>,</span><span class="hx">  <span class="k">"tts"</span>: <span class="v">"fish"</span>,</span><span style="opacity:.4">  <span class="k">"liveModel"</span>: <span class="v">...</span>,</span>
 <span style="opacity:.4">  <span class="k">"liveVoice"</span>: <span class="v">...</span>,</span>
@@ -1287,95 +1287,95 @@ runner.<span class="f">run_live</span>(agent, queue)
 <span style="opacity:.4">  ...</span>
 }</pre></div>
 </div>
-<aside class="notes"><ul><li>Classic uses provider + model (the text brain), tts (fish | gemini | voicestudio) and speechLang. Live uses liveModel and liveVoice (null follows the look; JARVIS = Charon). Both share allowActions (gates file edits, commands, act_in_app and background agents) and secondBrain (its AGENTS.md rides in the system prompt, in Classic and Live).</li><li>"So here's what I did with Jarvis. One switch. It lives in Settings, on the Spoken replies page, under Voice mode: Classic or Live. Classic is the default."</li><li>"Classic = listen, think, speak, one sentence at a time. Live = a hands-free Gemini Live call, talk over it any time."</li><li>"Classic: I listen, think, then speak, one sentence at a time. Any model, about 33 built-in tools."</li><li>"Live is a hands-free Gemini Live call: talk over me any time."</li><li>(→) Flip it on stage. Ask it something long, then talk over it. "See? It stops."</li><li>Exact UI: Settings › Spoken replies › Voice mode. Choices "Classic" (default) and "Live".</li><li>Classic hint: "I listen, think, then speak, one sentence at a time." Live hint: "A hands-free Gemini Live call: talk over me any time."</li><li>Real file: the Jarvis Data folder, settings.json (live-mode branch). Keys from sidecar DEFAULTS: voiceMode (classic|live, default classic), liveModel (gemini-3.8-live), liveVoice (null follows the look; JARVIS look = Charon), allowActions ("Allow File Edits &amp; Commands"), secondBrain (root plus raw, context, research, projects, agents).</li></ul></aside>
+<aside class="notes"><ul><li>Classic usa provider + model (el cerebro de texto), tts (fish | gemini | voicestudio) y speechLang. Live usa liveModel y liveVoice (null sigue la apariencia; JARVIS = Charon). Ambos comparten allowActions (controla ediciones de archivos, comandos, act_in_app y agentes en segundo plano) y secondBrain (su AGENTS.md se incluye en el prompt del sistema, tanto en Classic como en Live).</li><li>«Esto es lo que hice con Jarvis. Un selector. Está en Configuración, en la página de respuestas habladas, bajo Modo de voz: Classic o Live. Classic es la opción predeterminada».</li><li>«Classic = escuchar, pensar y hablar, una frase a la vez. Live = una llamada manos libres de Gemini Live, puedes interrumpirla en cualquier momento».</li><li>«Classic: escucho, pienso y luego hablo, una frase a la vez. Cualquier modelo, unas 33 herramientas integradas».</li><li>«Live es una llamada manos libres de Gemini Live: puedes interrumpirme cuando quieras».</li><li>(→) Cambiar el selector en el escenario. Pedir una respuesta larga y luego interrumpir. «¿Ven? Se detiene».</li><li>Interfaz exacta: Configuración › Respuestas habladas › Modo de voz. Opciones «Classic» (predeterminada) y «Live».</li><li>Texto de ayuda de Classic: «Escucho, pienso y luego hablo, una frase a la vez». Ayuda de Live: «Una llamada manos libres de Gemini Live: puedes interrumpirme cuando quieras».</li><li>Archivo real: carpeta Jarvis Data, settings.json (rama live-mode). Claves de DEFAULTS del sidecar: voiceMode (classic|live, predeterminado classic), liveModel (gemini-3.8-live), liveVoice (null sigue la apariencia; apariencia JARVIS = Charon), allowActions («Permitir edición de archivos y comandos»), secondBrain (root más raw, context, research, projects y agents).</li></ul></aside>
 </section>
 
-<section class="slide" data-id="brain-and-hands" data-ch="07" data-chn="Brain, memory, hands" data-title="Brain, memory, hands" data-sec="90">
+<section class="slide" data-id="brain-and-hands" data-ch="07" data-chn="Cerebro, memoria y manos" data-title="Cerebro, memoria y manos" data-sec="90">
 <div class="st">
-<div class="hd" style="right:110px"><h2 class="h2 sm">Brain, memory, <em>hands</em></h2></div>
-<div class="bhc" data-s="1" style="left:110px"><div class="bhh"><b>Memory</b></div><div class="bht"><div class="bhf"><svg class="ico" viewBox="0 0 24 24" width="48" height="48" aria-hidden="true" style="color:var(--acc)"><path d="M3 6.5a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>_context/</span></div><div class="bhf"><svg class="ico" viewBox="0 0 24 24" width="48" height="48" aria-hidden="true" style="color:var(--acc)"><path d="M3 6.5a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>projects/</span></div><div class="bhf"><svg class="ico" viewBox="0 0 24 24" width="48" height="48" aria-hidden="true" style="color:var(--acc)"><path d="M3 6.5a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>notes/</span></div><div class="bhf"><svg class="ico" viewBox="0 0 24 24" width="48" height="48" aria-hidden="true" style="color:var(--acc)"><path d="M3 6.5a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>skills/</span></div></div></div>
-<div class="bhm" data-s="2" style="left:740px;width:440px"><img src="assets/logos/gemini.svg" alt=""><b style="white-space:nowrap;font-size:40px">Brain · Gemini Live</b></div>
-<div class="bhc" data-s="3" style="left:1250px"><div class="bhh"><b>Hands</b></div><div class="bhs"><svg class="ico" viewBox="0 0 24 24" width="150" height="150" aria-hidden="true" style="stroke-width:1.2"><path d="M5 3l14 7-6 2-2 6z" style="fill:var(--ink)"/></svg><div class="bhr"><span class="bha"><img src="assets/logos/googlechrome.svg" alt="Browser"></span><span class="bha"><svg class="ico" viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" style=""><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg></span><span class="bha"><svg class="ico" viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" style=""><path d="M3 6.5a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="bha"><svg class="ico" viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" style=""><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="bha"><svg class="ico" viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" style=""><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span></div></div></div>
-<svg class="dg" viewBox="0 0 1920 1080" aria-label="Your second brain, Gemini Live reads it, then acts on your computer">
- <g data-s="2"><path class="dg-edge nw ar" style="stroke-width:6" d="M690,560 L790,560"/><text class="dg-plain" x="740" y="520" text-anchor="middle" style="font-size:34px;font-weight:600">reads</text></g>
- <g data-s="3"><path class="dg-edge nw ar" style="stroke-width:6" d="M1130,560 L1230,560"/><text class="dg-plain" x="1180" y="520" text-anchor="middle" style="font-size:34px;font-weight:600">acts</text></g>
+<div class="hd" style="right:110px"><h2 class="h2 sm">Cerebro, memoria y <em>manos</em></h2></div>
+<div class="bhc" data-s="1" style="left:110px"><div class="bhh"><b>Memoria</b></div><div class="bht"><div class="bhf"><svg class="ico" viewBox="0 0 24 24" width="48" height="48" aria-hidden="true" style="color:var(--acc)"><path d="M3 6.5a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>_context/</span></div><div class="bhf"><svg class="ico" viewBox="0 0 24 24" width="48" height="48" aria-hidden="true" style="color:var(--acc)"><path d="M3 6.5a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>projects/</span></div><div class="bhf"><svg class="ico" viewBox="0 0 24 24" width="48" height="48" aria-hidden="true" style="color:var(--acc)"><path d="M3 6.5a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>notes/</span></div><div class="bhf"><svg class="ico" viewBox="0 0 24 24" width="48" height="48" aria-hidden="true" style="color:var(--acc)"><path d="M3 6.5a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>skills/</span></div></div></div>
+<div class="bhm" data-s="2" style="left:740px;width:440px"><img src="assets/logos/gemini.svg" alt=""><b style="white-space:nowrap;font-size:40px">Cerebro · Gemini Live</b></div>
+<div class="bhc" data-s="3" style="left:1250px"><div class="bhh"><b>Manos</b></div><div class="bhs"><svg class="ico" viewBox="0 0 24 24" width="150" height="150" aria-hidden="true" style="stroke-width:1.2"><path d="M5 3l14 7-6 2-2 6z" style="fill:var(--ink)"/></svg><div class="bhr"><span class="bha"><img src="assets/logos/googlechrome.svg" alt="Navegador"></span><span class="bha"><svg class="ico" viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" style=""><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg></span><span class="bha"><svg class="ico" viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" style=""><path d="M3 6.5a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="bha"><svg class="ico" viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" style=""><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="bha"><svg class="ico" viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" style=""><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span></div></div></div>
+<svg class="dg" viewBox="0 0 1920 1080" aria-label="Tu segundo cerebro: Gemini Live lo lee y luego actúa en tu computadora">
+ <g data-s="2"><path class="dg-edge nw ar" style="stroke-width:6" d="M690,560 L790,560"/><text class="dg-plain" x="740" y="520" text-anchor="middle" style="font-size:34px;font-weight:600">lee</text></g>
+ <g data-s="3"><path class="dg-edge nw ar" style="stroke-width:6" d="M1130,560 L1230,560"/><text class="dg-plain" x="1180" y="520" text-anchor="middle" style="font-size:34px;font-weight:600">actúa</text></g>
 </svg>
 </div>
-<aside class="notes"><ul><li>"OK. The brain is solved: Gemini Live listens, thinks and talks. Now the memory."</li><li>"The thing that makes an assistant actually useful is that it knows you."</li><li>(→) "That means giving the AI the right context about you: who you are, what you do, how you like things done."</li><li>(→) "So it can answer and act on your behalf, not like a stranger."</li><li>(→) "That's context engineering: the right context, at the right time."</li><li>The right context means about you, your work, your way. So it answers and does things your way.</li><li>"So where does that context live? In its memory: a second brain folder. It's just a folder."</li><li>"Here's what one looks like. AGENTS.md at the top: who I am, how I work. Jarvis reads that first."</li><li>"Then context about my business and audience, raw notes and transcripts as evidence, what I've learned, per-project rules, and skills, the how-tos it can follow."</li><li>(→) "Jarvis has a Second brain page in Settings. You point it at that folder. Who you are, what you do, how you work."</li><li>(→) "Your context, in files it can read."</li><li>Where to set it: Settings › Second brain.</li><li>"And now the hands. Tools are the AI's hands. Jarvis has about 33 built in."</li><li>"It can move the cursor and click inside your apps. That's act_in_app."</li><li>(→) "It can open your browser and your apps."</li><li>(→) "It takes screenshots, so it sees what you see."</li><li>(→) "It can draw right on your screen to point at things."</li><li>(→) "And new: press Control, Option, A, drag a box, and Jarvis sees just that area."</li><li>Tool names if asked: act_in_app (move and click), open (browser and apps). Repo: github.com/EricTechPro/jarvis.</li><li>Cut slide text: "AI that knows you", "The right context", "So it acts for you", "Context engineering = the right context, at the right time".</li><li>Cut second-brain tree: AGENTS.md (who I am, how I work, Jarvis reads this), _context/ (business, audience, goals, voice), _raw/ (notes, transcripts, emails), _research/ (what I've learned), projects/ (each project's rules), .agents/skills/ (how-tos). Chips: who you are, what you do, how you work. "A folder → Jarvis reads it." "Your context, in files it can read."</li><li>Cut tools list: move and click in apps, open the browser and apps, take screenshots, draw on the screen, crop what it sees (Ctrl + Option + A). ~33 tools built in.</li></ul></aside>
+<aside class="notes"><ul><li>«Bien. El cerebro está resuelto: Gemini Live escucha, piensa y habla. Ahora, la memoria».</li><li>«Lo que hace que un asistente sea realmente útil es que te conozca».</li><li>(→) «Eso significa darle a la IA el contexto adecuado sobre ti: quién eres, qué haces y cómo te gusta hacer las cosas».</li><li>(→) «Así puede responder y actuar en tu nombre, no como un desconocido».</li><li>(→) «Eso es ingeniería de contexto: el contexto adecuado, en el momento adecuado».</li><li>El contexto adecuado trata de ti, tu trabajo y tu manera de hacer las cosas. Así responde y actúa a tu manera.</li><li>«¿Y dónde vive ese contexto? En su memoria: una carpeta de segundo cerebro. Es solo una carpeta».</li><li>«Así se ve una. AGENTS.md al principio: quién soy, cómo trabajo. Jarvis lee eso primero».</li><li>«Luego, contexto sobre mi negocio y mi audiencia, notas y transcripciones originales como evidencia, lo que he aprendido, reglas para cada proyecto y habilidades, las instrucciones que puede seguir».</li><li>(→) «Jarvis tiene una página de segundo cerebro en Configuración. Allí seleccionas esa carpeta. Quién eres, qué haces y cómo trabajas».</li><li>(→) «Tu contexto, en archivos que puede leer».</li><li>Dónde configurarlo: Configuración › Segundo cerebro.</li><li>«Y ahora las manos. Las herramientas son las manos de la IA. Jarvis tiene unas 33 integradas».</li><li>«Puede mover el cursor y hacer clic dentro de tus aplicaciones. Eso es act_in_app».</li><li>(→) «Puede abrir tu navegador y tus aplicaciones».</li><li>(→) «Hace capturas de pantalla, así que ve lo que tú ves».</li><li>(→) «Puede dibujar directamente en tu pantalla para señalar cosas».</li><li>(→) «Y algo nuevo: pulsa Control, Option y A, arrastra para marcar un área y Jarvis verá solo esa zona».</li><li>Nombres de herramientas si preguntan: act_in_app (mover y hacer clic), open (navegador y aplicaciones). Repositorio: github.com/EricTechPro/jarvis.</li><li>Texto retirado de la diapositiva: «IA que te conoce», «El contexto adecuado», «Para que actúe por ti», «Ingeniería de contexto = el contexto adecuado, en el momento adecuado».</li><li>Árbol del segundo cerebro retirado: AGENTS.md (quién soy, cómo trabajo, Jarvis lee esto), _context/ (negocio, audiencia, objetivos, voz), _raw/ (notas, transcripciones, correos), _research/ (lo que he aprendido), projects/ (reglas de cada proyecto), .agents/skills/ (instrucciones). Etiquetas: quién eres, qué haces, cómo trabajas. «Una carpeta → Jarvis la lee». «Tu contexto, en archivos que puede leer».</li><li>Lista de herramientas retirada: mover y hacer clic en aplicaciones, abrir el navegador y aplicaciones, hacer capturas, dibujar en la pantalla, recortar lo que ve (Ctrl + Option + A). Unas 33 herramientas integradas.</li></ul></aside>
 </section>
 
 
-<section class="slide" data-id="qr-second-brain-playlist" data-ch="07" data-chn="Memory" data-title="QR: AI Knowledge Graph playlist" data-sec="20">
+<section class="slide" data-id="qr-second-brain-playlist" data-ch="07" data-chn="Memoria" data-title="QR: lista de reproducción AI Knowledge Graph" data-sec="20">
 <div class="st">
-<div class="hd" style="right:110px"><span class="kick">Watch the playlist</span><h2 class="h2 sm">Build your <em>second brain</em></h2></div>
-<div class="shot" style="left:110px;top:270px;width:1120px;height:560px"><div class="im" style="height:100%"><img src="assets/shot-playlist-knowledge-graph-clean.png" alt="Eric's AI Knowledge Graph playlist on YouTube: 7 videos on Graphify, second brains and Claude knowledge bases" style="display:block;width:100%;height:100%;object-fit:cover"></div></div>
-<div class="qr" style="position:absolute;right:110px;top:290px;width:520px"><div class="qi" style="width:380px;height:380px;padding:16px"><img src="assets/qr-ai-knowledge-graph.png" alt="QR code to Eric's AI Knowledge Graph playlist on YouTube"></div><span class="ql" style="margin-top:6px"><span class="lgc"><img src="assets/logo-youtube.png" alt=""></span><span>AI Knowledge Graph</span></span></div>
+<div class="hd" style="right:110px"><span class="kick">Mira la lista de reproducción</span><h2 class="h2 sm">Crea tu <em>segundo cerebro</em></h2></div>
+<div class="shot" style="left:110px;top:270px;width:1120px;height:560px"><div class="im" style="height:100%"><img src="assets/shot-playlist-knowledge-graph-clean.png" alt="Lista AI Knowledge Graph de Eric en YouTube: 7 videos sobre Graphify, segundos cerebros y bases de conocimiento de Claude" style="display:block;width:100%;height:100%;object-fit:cover"></div></div>
+<div class="qr" style="position:absolute;right:110px;top:290px;width:520px"><div class="qi" style="width:380px;height:380px;padding:16px"><img src="assets/qr-ai-knowledge-graph.png" alt="Código QR a la lista AI Knowledge Graph de Eric en YouTube"></div><span class="ql" style="margin-top:6px"><span class="lgc"><img src="assets/logo-youtube.png" alt=""></span><span>AI Knowledge Graph</span></span></div>
 </div>
-<aside class="notes"><ul><li>"If you want to build your own second brain, I have a whole playlist on it. AI Knowledge Graph."</li><li>Hold the QR a few seconds for phones. "Scan that, it walks you through it step by step."</li><li>Playlist link: youtube.com/playlist?list=PLm7xfhMOszqxZxUJ-2rbZFVe3xIwOkpUE</li></ul></aside>
+<aside class="notes"><ul><li>«Si quieren crear su propio segundo cerebro, tengo una lista de reproducción completa sobre el tema: AI Knowledge Graph».</li><li>Dejar el QR unos segundos para que lo escaneen con sus teléfonos. «Escanéenlo; los guía paso a paso».</li><li>Enlace a la lista: youtube.com/playlist?list=PLm7xfhMOszqxZxUJ-2rbZFVe3xIwOkpUE</li></ul></aside>
 </section>
 
-<section class="slide" data-id="demo-jarvis-acts" data-ch="08" data-chn="Demo" data-title="Demo: Jarvis draws and acts" data-sec="90">
+<section class="slide" data-id="demo-jarvis-acts" data-ch="08" data-chn="Demostración" data-title="Demostración: Jarvis dibuja y actúa" data-sec="90">
 <div class="st s1"><div class="glow" aria-hidden="true"></div>
 <div class="orbglow" aria-hidden="true" style="left:250px;top:150px;width:780px;height:780px"></div>
-<div class="orb" style="left:430px;top:330px;width:420px;height:420px"><img src="assets/jarvis/jarvis-orb.gif" alt="Jarvis, a glowing orb of light that ripples as it speaks"></div>
-<div class="kick" style="top:430px;left:1150px;right:auto;text-align:left">Live demo · it acts</div>
-<h1 class="hq" style="top:480px;left:1140px;right:auto;width:640px;text-align:left;font-size:170px"><em>Demo</em></h1>
+<div class="orb" style="left:430px;top:330px;width:420px;height:420px"><img src="assets/jarvis/jarvis-orb.gif" alt="Jarvis, un orbe luminoso que ondula al hablar"></div>
+<div class="kick" style="top:430px;left:1150px;right:auto;text-align:left">Demostración en vivo · actúa</div>
+<h1 class="hq" style="top:480px;left:1140px;right:auto;width:640px;text-align:left;font-size:170px"><em>Demostración</em></h1>
 </div>
-<aside class="notes"><ul><li>Live demo: draws and acts.</li><li>Back to the Mac.</li><li>Ask Jarvis to point at something on screen: it draws on it.</li><li>Ask it to open the browser and do a small task: it acts.</li><li>Try the crop: Ctrl+Option+A (⌃⌥A), drag a box, ask about it.</li></ul></aside>
+<aside class="notes"><ul><li>Demostración en vivo: dibuja y actúa.</li><li>Volver a la Mac.</li><li>Pedir a Jarvis que señale algo en la pantalla: dibuja sobre ella.</li><li>Pedirle que abra el navegador y realice una tarea pequeña: actúa.</li><li>Probar el recorte: Ctrl+Option+A (⌃⌥A), arrastrar para marcar un área y preguntar por ella.</li></ul></aside>
 </section>
 
 
-<section class="slide" data-id="recap-three-parts" data-ch="09" data-chn="Recap" data-title="Recap: brain, memory, hands" data-sec="30">
+<section class="slide" data-id="recap-three-parts" data-ch="09" data-chn="Resumen" data-title="Resumen: cerebro, memoria y manos" data-sec="30">
 <div class="st">
-<div class="hd"><span class="kick">Recap</span><h2 class="h2 sm">Brain, memory, <em>hands</em></h2></div>
+<div class="hd"><span class="kick">Resumen</span><h2 class="h2 sm">Cerebro, memoria y <em>manos</em></h2></div>
 <div class="parts">
- <div class="part box" data-s="1"><i class="pb lg2">1</i><span class="lg" style="width:120px;height:120px;padding:20px;font-size:64px"><img src="assets/logos/gemini.svg" alt=""></span><span class="pk">Brain</span><b>Gemini Live</b></div>
- <div class="part box" data-s="2"><i class="pb lg2">2</i><span class="lg" style="width:120px;height:120px;padding:20px;font-size:64px;color:var(--acc)"><svg class="ico" viewBox="0 0 24 24" width="80" height="80" aria-hidden="true" style="color:var(--acc)"><path d="M3 6.5a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="pk">Memory</span><b>Second brain</b></div>
- <div class="part box" data-s="3"><i class="pb lg2 acc">3</i><span class="lg" style="width:120px;height:120px;padding:20px;font-size:64px">🖐️</span><span class="pk">Hands</span><b>Tools</b></div>
+ <div class="part box" data-s="1"><i class="pb lg2">1</i><span class="lg" style="width:120px;height:120px;padding:20px;font-size:64px"><img src="assets/logos/gemini.svg" alt=""></span><span class="pk">Cerebro</span><b>Gemini Live</b></div>
+ <div class="part box" data-s="2"><i class="pb lg2">2</i><span class="lg" style="width:120px;height:120px;padding:20px;font-size:64px;color:var(--acc)"><svg class="ico" viewBox="0 0 24 24" width="80" height="80" aria-hidden="true" style="color:var(--acc)"><path d="M3 6.5a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="pk">Memoria</span><b>Segundo cerebro</b></div>
+ <div class="part box" data-s="3"><i class="pb lg2 acc">3</i><span class="lg" style="width:120px;height:120px;padding:20px;font-size:64px">🖐️</span><span class="pk">Manos</span><b>Herramientas</b></div>
 </div>
 </div>
-<aside class="notes"><ul><li>"So, three things."</li><li>"The brain: Gemini Live. One open line, and you can cut in anytime."</li><li>(→) "The memory: a second brain folder, so it knows you. That's context engineering."</li><li>(→) "The hands: tools. Click, open, draw on your screen."</li><li>"Put them together and you get your own Jarvis."</li><li>Recap details: Brain = Gemini Live, one open line, cut in anytime. Memory = the second brain folder, context engineering. Hands = tools. The ~33 tools click, open and draw.</li></ul></aside>
+<aside class="notes"><ul><li>«En resumen, tres cosas».</li><li>«El cerebro: Gemini Live. Una línea abierta que puedes interrumpir en cualquier momento».</li><li>(→) «La memoria: una carpeta de segundo cerebro para que te conozca. Eso es ingeniería de contexto».</li><li>(→) «Las manos: herramientas. Hacer clic, abrir y dibujar en tu pantalla».</li><li>«Júntenlos y obtendrán su propio Jarvis».</li><li>Detalles del resumen: Cerebro = Gemini Live, una línea abierta que se puede interrumpir. Memoria = la carpeta de segundo cerebro, ingeniería de contexto. Manos = herramientas. Las aproximadamente 33 herramientas hacen clic, abren y dibujan.</li></ul></aside>
 </section>
-<section class="slide" data-id="repo-qr-jarvis" data-ch="10" data-chn="Close" data-title="QR: Jarvis repo" data-sec="20">
+<section class="slide" data-id="repo-qr-jarvis" data-ch="10" data-chn="Cierre" data-title="QR: repositorio de Jarvis" data-sec="20">
 <div class="st qx">
-<div class="hd"><span class="kick">The repo · open source</span><h2 class="h2 qxt">Scan to get <em>Jarvis</em></h2></div>
+<div class="hd"><span class="kick">El repositorio · código abierto</span><h2 class="h2 qxt">Escanea para obtener <em>Jarvis</em></h2></div>
 <div class="qx-row">
- <figure class="qx-orb"><div class="orbglow" aria-hidden="true"></div><div class="orb"><img src="assets/jarvis/jarvis-orb.gif" alt="Jarvis, a glowing orb of light that ripples as it speaks"></div><figcaption>Your own voice desktop agent</figcaption></figure>
- <div class="qr"><div class="qi" style="width:500px;height:500px"><img src="assets/qr-jarvis.png" alt="QR code to github.com/EricTechPro/jarvis"></div><span class="ql"><span class="lgc"><img src="assets/logos/github.svg" alt=""></span><span>github.com/EricTechPro/jarvis</span></span></div>
+ <figure class="qx-orb"><div class="orbglow" aria-hidden="true"></div><div class="orb"><img src="assets/jarvis/jarvis-orb.gif" alt="Jarvis, un orbe luminoso que ondula al hablar"></div><figcaption>Tu propio agente de voz para escritorio</figcaption></figure>
+ <div class="qr"><div class="qi" style="width:500px;height:500px"><img src="assets/qr-jarvis.png" alt="Código QR a github.com/EricTechPro/jarvis"></div><span class="ql"><span class="lgc"><img src="assets/logos/github.svg" alt=""></span><span>github.com/EricTechPro/jarvis</span></span></div>
 </div>
 </div>
-<aside class="notes"><ul><li>"Everything you saw today is open source. Scan that and you get Jarvis."</li><li>Hold the QR a few seconds for phones.</li><li>Link: https://github.com/EricTechPro/jarvis</li></ul></aside>
+<aside class="notes"><ul><li>«Todo lo que vieron hoy es de código abierto. Escaneen ese código para obtener Jarvis».</li><li>Dejar el QR unos segundos para que lo escaneen con sus teléfonos.</li><li>Enlace: https://github.com/EricTechPro/jarvis</li></ul></aside>
 </section>
-<section class="slide" data-id="free-cloud-credits" data-ch="10" data-chn="Close" data-title="Free Google Cloud credits (DevFest)" data-sec="30">
+<section class="slide" data-id="free-cloud-credits" data-ch="10" data-chn="Cierre" data-title="Créditos gratis de Google Cloud (DevFest)" data-sec="30">
 <div class="st qx">
-<div class="hd"><span class="kick">DevFest Vancouver · for attendees</span><h2 class="h2 qxt">Free Google Cloud <em>credits</em></h2></div>
+<div class="hd"><span class="kick">DevFest Vancouver · para asistentes</span><h2 class="h2 qxt"><em>Créditos</em> gratis de Google Cloud</h2></div>
 <div class="qx-row" style="bottom:250px">
- <div class="gcc" role="img" aria-label="Google Cloud credits card for DevFest Vancouver 2026"><i class="gcc-bar" aria-hidden="true"></i>
+ <div class="gcc" role="img" aria-label="Tarjeta de créditos de Google Cloud para DevFest Vancouver 2026"><i class="gcc-bar" aria-hidden="true"></i>
   <div class="gcc-top"><img src="assets/logos/googlecloud.svg" alt=""><b>Google Cloud</b></div>
-  <div class="gcc-amt"><span>$</span>Credits</div>
-  <div class="gcc-ft"><b>Fri 27 Nov · 10 AM PT</b><span>DevFest Vancouver 2026</span></div>
+  <div class="gcc-amt"><span>$</span>Créditos</div>
+  <div class="gcc-ft"><b>Vie 27 nov · 10:00 hora del Pacífico</b><span>DevFest Vancouver 2026</span></div>
  </div>
- <div class="qr"><div class="qi" style="width:440px;height:440px"><img src="assets/qr-devfest-credits.png" alt="QR code to g.dev/credits/devfest-vancouver-2026"></div><small style="white-space:nowrap">g.dev/credits/devfest-vancouver-2026</small></div>
+ <div class="qr"><div class="qi" style="width:440px;height:440px"><img src="assets/qr-devfest-credits.png" alt="Código QR a g.dev/credits/devfest-vancouver-2026"></div><small style="white-space:nowrap">g.dev/credits/devfest-vancouver-2026</small></div>
 </div>
 <ol class="qx-steps">
- <li><i class="pb lg2">1</i><b>Scan the QR</b></li>
- <li><i class="pb lg2">2</i><b>Sign in with Gmail</b></li>
- <li><i class="pb lg2">3</i><b>Claim the badge</b></li>
- <li><i class="pb lg2">4</i><b>Create a project</b></li>
+ <li><i class="pb lg2">1</i><b>Escanea el QR</b></li>
+ <li><i class="pb lg2">2</i><b>Inicia sesión con Gmail</b></li>
+ <li><i class="pb lg2">3</i><b>Obtén la insignia</b></li>
+ <li><i class="pb lg2">4</i><b>Crea un proyecto</b></li>
 </ol>
 </div>
-<aside class="notes"><ul><li>"One more thing. Everyone here at DevFest gets free Google Cloud credits, for today's codelabs or your own project."</li><li>Walk the room through it: phones out, scan the QR, sign in with a personal Gmail, claim the badge, then make a new project on the credits billing account. Pause until most phones are up.</li><li>"The claim window opens Friday 10 AM Pacific, and the credits expire after the event, so do it today."</li><li>Details cut from the slide: the claim window opens Fri 27 Nov, 10:00 AM Pacific, for up to 12 hours. Credits expire after the event. Step 2 means your personal Gmail, and join GDP. Step 3: verify on mobile. Step 4: a new Cloud project on the credits billing account.</li></ul></aside>
+<aside class="notes"><ul><li>«Una cosa más. Todos los presentes en DevFest reciben créditos gratis de Google Cloud, para los laboratorios de hoy o su propio proyecto».</li><li>Guiar al público: sacar el teléfono, escanear el QR, iniciar sesión con un Gmail personal, obtener la insignia y crear un proyecto nuevo en la cuenta de facturación de créditos. Esperar hasta que la mayoría tenga el teléfono listo.</li><li>«El plazo para solicitarlos abre el viernes a las 10 de la mañana, hora del Pacífico, y los créditos vencen después del evento, así que háganlo hoy».</li><li>Detalles retirados de la diapositiva: el plazo abre el viernes 27 de noviembre a las 10:00, hora del Pacífico, durante un máximo de 12 horas. Los créditos vencen después del evento. El paso 2 requiere un Gmail personal y unirse a GDP. Paso 3: verificar en el móvil. Paso 4: crear un proyecto de Cloud en la cuenta de facturación de créditos.</li></ul></aside>
 </section>
 </div><!-- /stage -->
 
 <div class="npanel" id="npanel" aria-live="polite"></div>
-<div class="ov" id="ov" role="dialog" aria-label="Slide overview"></div>
-<div class="ovbar" id="ovbar"><span>Drag to reorder</span><button type="button" id="ov-reset" hidden>Reset order</button><button type="button" id="ov-save" class="pri" hidden>Save order</button></div>
+<div class="ov" id="ov" role="dialog" aria-label="Vista general de diapositivas"></div>
+<div class="ovbar" id="ovbar"><span>Arrastra para cambiar el orden</span><button type="button" id="ov-reset" hidden>Restablecer orden</button><button type="button" id="ov-save" class="pri" hidden>Guardar orden</button></div>
 <div class="hud" id="hud"></div>
-<div class="ctl" id="ctl" role="toolbar" aria-label="Presenter controls">
-  <button type="button" class="ic" id="ctl-ov" title="Slide overview (O)" aria-label="Slide overview"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg></button>
-  <button type="button" class="tg" id="ctl-anim" title="Animations: step through builds (A)" aria-pressed="false"><i aria-hidden="true"></i>Animations</button>
-  <div class="seg" id="ctl-theme" role="group" aria-label="Theme (T cycles)"><button type="button" data-t="a" aria-pressed="false" title="Obsidian Luxe (dark)">Obsidian</button><button type="button" data-t="d" aria-pressed="false" title="Whiteboard Dark">Whiteboard</button><button type="button" data-t="e" aria-pressed="false" title="Paper Light (bright room)">Paper</button></div>
+<div class="ctl" id="ctl" role="toolbar" aria-label="Controles de presentación">
+  <button type="button" class="ic" id="ctl-ov" title="Vista general de diapositivas (O)" aria-label="Vista general de diapositivas"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg></button>
+  <button type="button" class="tg" id="ctl-anim" title="Animaciones: avanzar paso a paso (A)" aria-pressed="false"><i aria-hidden="true"></i>Animaciones</button>
+  <div class="seg" id="ctl-theme" role="group" aria-label="Tema (T para cambiar)"><button type="button" data-t="a" aria-pressed="false" title="Obsidian Luxe (oscuro)">Obsidian</button><button type="button" data-t="d" aria-pressed="false" title="Pizarra oscura">Pizarra</button><button type="button" data-t="e" aria-pressed="false" title="Papel claro (sala iluminada)">Papel</button></div>
   <span class="cn" id="ctl-n" aria-live="off"></span>
 </div>
 
@@ -1403,13 +1403,13 @@ var N=slides.length, cur=0, step=0;
 var rm=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 
 /* theme: A Obsidian Luxe -> D Whiteboard Dark -> E Paper Light (T cycles, switcher bottom right) */
-var THEMES=['a','d','e'],TNAME={a:'Obsidian Luxe (dark room)',d:'Whiteboard Dark',e:'Paper Light (bright room)'};
+var THEMES=['a','d','e'],TNAME={a:'Obsidian Luxe (sala oscura)',d:'Pizarra oscura',e:'Papel claro (sala iluminada)'};
 var qs=new URLSearchParams(location.search);
 var theme=qs.get('theme')||store('gl-theme-paper')||'e';
 var ctlTheme=[].slice.call(document.querySelectorAll('#ctl-theme button'));
 function setTheme(t){if(THEMES.indexOf(t)<0)t='e';theme=t;root.classList.remove('t-a','t-d','t-e');root.classList.add('t-'+t);store('gl-theme-paper',t);
   ctlTheme.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t);});}
-function cycleTheme(){setTheme(THEMES[(THEMES.indexOf(theme)+1)%THEMES.length]);toast('Theme · '+TNAME[theme]);}
+function cycleTheme(){setTheme(THEMES[(THEMES.indexOf(theme)+1)%THEMES.length]);toast('Tema · '+TNAME[theme]);}
 setTheme(theme);
 
 /* chrome: tracker + brand on every slide */
@@ -1533,7 +1533,7 @@ var np=document.getElementById('npanel');
 function renderNotes(){if(!np.classList.contains('show'))return;var s=slides[cur],n=s.querySelector('.notes');
   var run=0,tot=0;slides.forEach(function(x,i){var v=+(x.dataset.sec||0);tot+=v;if(i<=cur)run+=v;});
   function mm(t){return Math.floor(t/60)+':'+('0'+t%60).slice(-2);}
-  np.innerHTML='<h5>'+(cur+1)+' / '+N+' · '+(s.dataset.chn||'')+' · '+s.dataset.title+' · ⏱ ~'+(s.dataset.sec||0)+'s · '+mm(run)+' / '+mm(tot)+'</h5>'+(n?n.innerHTML:'')+(cur<N-1?'<p class="nx">Next: '+slides[cur+1].dataset.title+'</p>':'');}
+  np.innerHTML='<h5>'+(cur+1)+' / '+N+' · '+(s.dataset.chn||'')+' · '+s.dataset.title+' · ⏱ ~'+(s.dataset.sec||0)+'s · '+mm(run)+' / '+mm(tot)+'</h5>'+(n?n.innerHTML:'')+(cur<N-1?'<p class="nx">Siguiente: '+slides[cur+1].dataset.title+'</p>':'');}
 
 /* overview */
 var ov=document.getElementById('ov');
@@ -1558,32 +1558,32 @@ function dirty(){return !same(curOrder(),SAVED_ORDER);}
 function updOvBar(){var open=ov.classList.contains('show');ovBar.classList.toggle('show',open);ovSave.hidden=!dirty();ovReset.hidden=same(curOrder(),HTML_ORDER);}
 function setOrder(ids){var keep=slides[cur];slides=applyOrder(ids);cur=slides.indexOf(keep);
   store('gl-order-pending',dirty()?JSON.stringify(curOrder()):null);go(cur);var y=ov.scrollTop;openOv();ov.scrollTop=y;}
-function moveSlide(a,b){if(a<0||a===b)return;var ids=curOrder(),id=ids.splice(a,1)[0];ids.splice(b,0,id);setOrder(ids);toast('Moved to '+(b+1)+(dirty()?' · unsaved, press Save order':''));}
+function moveSlide(a,b){if(a<0||a===b)return;var ids=curOrder(),id=ids.splice(a,1)[0];ids.splice(b,0,id);setOrder(ids);toast('Movida a la posición '+(b+1)+(dirty()?' · sin guardar, pulsa Guardar orden':''));}
 function orderFile(ids){return '/* Slide order for index.html. Saved from the grid overview (O → drag → Save order); edit by hand if you like. */\nwindow.SLIDE_ORDER = [\n'+ids.map(function(i){return '  "'+i+'"';}).join(',\n')+'\n];\n';}
 function idb(mode,fn){return new Promise(function(res,rej){var q=indexedDB.open('gemini-live-agents',1);q.onupgradeneeded=function(){q.result.createObjectStore('kv');};
   q.onerror=function(){rej(q.error);};q.onsuccess=function(){var t=q.result.transaction('kv',mode),r=fn(t.objectStore('kv'));t.oncomplete=function(){res(r&&r.result);};t.onerror=function(){rej(t.error);};};});}
 function saved(ids,msg){SAVED_ORDER=ids;store('gl-order-pending',null);updOvBar();toast(msg);}
 function download(ids){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([orderFile(ids)],{type:'text/javascript'}));a.download='order.js';document.body.appendChild(a);a.click();a.remove();
-  saved(ids,'Downloaded order.js, move it into _slides/gemini-live-agents');}
+  saved(ids,'Se descargó order.js; muévelo a _slides/gemini-live-agents');}
 async function saveOrder(){var ids=curOrder();
   if(!window.showDirectoryPicker){download(ids);return;}
   try{var dir=null;try{dir=await idb('readonly',function(st){return st.get('dir');});}catch(e){}
     if(dir&&(await dir.requestPermission({mode:'readwrite'}))!=='granted')dir=null;
     if(!dir){dir=await window.showDirectoryPicker({id:'gemini-live-agents',mode:'readwrite'});
-      try{await dir.getFileHandle('index.html');}catch(e){toast('That folder has no index.html · pick the _slides/gemini-live-agents folder');return;}
+      try{await dir.getFileHandle('index.html');}catch(e){toast('Esa carpeta no contiene index.html · elige la carpeta _slides/gemini-live-agents');return;}
       try{await idb('readwrite',function(st){return st.put(dir,'dir');});}catch(e){}}
     var w=await (await dir.getFileHandle('order.js',{create:true})).createWritable();await w.write(orderFile(ids));await w.close();
-    saved(ids,'Order saved to order.js');}
-  catch(e){if(e&&e.name==='AbortError'){toast('Save cancelled · order still unsaved');return;}download(ids);}}
+    saved(ids,'Orden guardado en order.js');}
+  catch(e){if(e&&e.name==='AbortError'){toast('Guardado cancelado · el orden sigue sin guardarse');return;}download(ids);}}
 [ovSave,ovReset].forEach(function(b){b.addEventListener('mousedown',function(e){e.preventDefault();});});
 ovSave.addEventListener('click',function(e){e.stopPropagation();saveOrder();});
-ovReset.addEventListener('click',function(e){e.stopPropagation();setOrder(HTML_ORDER);toast(dirty()?'Back to the HTML order · unsaved, press Save order':'Back to the HTML order');});
+ovReset.addEventListener('click',function(e){e.stopPropagation();setOrder(HTML_ORDER);toast(dirty()?'Orden HTML restablecido · sin guardar, pulsa Guardar orden':'Orden HTML restablecido');});
 
 /* presenter controls (mouse): same actions as O and A; never keep focus, so arrows keep driving */
 var ctlOv=document.getElementById('ctl-ov'),ctlAnim=document.getElementById('ctl-anim');
-function toggleBuild(){build=!build;root.classList.toggle('build',build);ctlAnim.setAttribute('aria-pressed',build);step=build?0:maxStep(slides[cur]);applyStep();toast(build?'Build mode on · → steps through builds':'Build mode off · every slide complete');}
+function toggleBuild(){build=!build;root.classList.toggle('build',build);ctlAnim.setAttribute('aria-pressed',build);step=build?0:maxStep(slides[cur]);applyStep();toast(build?'Animaciones activadas · → avanza paso a paso':'Animaciones desactivadas · diapositivas completas');}
 ctlTheme.forEach(function(b){b.addEventListener('mousedown',function(e){e.preventDefault();});
-  b.addEventListener('click',function(e){e.stopPropagation();if(e.detail)this.blur();setTheme(this.dataset.t);toast('Theme · '+TNAME[theme]);});});
+  b.addEventListener('click',function(e){e.stopPropagation();if(e.detail)this.blur();setTheme(this.dataset.t);toast('Tema · '+TNAME[theme]);});});
 [ctlOv,ctlAnim].forEach(function(b){b.addEventListener('mousedown',function(e){e.preventDefault();});});
 ctlOv.addEventListener('click',function(e){e.stopPropagation();this.blur();if(ov.classList.contains('show'))closeOv();else openOv();});
 ctlAnim.addEventListener('click',function(e){e.stopPropagation();this.blur();toggleBuild();});
@@ -1599,7 +1599,7 @@ document.addEventListener('keydown',function(e){
   else if(k==='a'||k==='A'){toggleBuild();}
   else if(k==='t'||k==='T'){cycleTheme();}
   else if(k==='n'||k==='N'){np.classList.toggle('show');renderNotes();}
-  else if(k==='f'||k==='F'){try{var p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){toast('Fullscreen not allowed here');});}catch(err){toast('Fullscreen not allowed here');}}
+  else if(k==='f'||k==='F'){try{var p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){toast('No se permite pantalla completa aquí');});}catch(err){toast('No se permite pantalla completa aquí');}}
   else if(k==='o'||k==='O'){openOv();}
 });
 document.addEventListener('click',function(e){if(ov.classList.contains('show')||e.target.closest('button,a,.npanel,.ctl'))return;if(e.clientX>window.innerWidth*0.5)next();else prev();});
@@ -1611,7 +1611,7 @@ window.addEventListener('hashchange',function(){var i=fromHash();if(i!==cur)go(i
 if(qs.get('build')==='1'){build=true;root.classList.add('build');document.getElementById('ctl-anim').setAttribute('aria-pressed','true');}
 if(qs.has('shot'))root.classList.add('noui');
 go(fromHash());
-if(!qs.has('shot'))setTimeout(function(){toast(dirty()?'Unsaved slide order · O, then Save order':'← → slides · A builds · T theme · N notes · F full · O overview');},400);
+if(!qs.has('shot'))setTimeout(function(){toast(dirty()?'Orden sin guardar · O y luego Guardar orden':'← → diapositivas · A animaciones · T tema · N notas · F pantalla completa · O vista general');},400);
 })();
 </script>
 </body>
