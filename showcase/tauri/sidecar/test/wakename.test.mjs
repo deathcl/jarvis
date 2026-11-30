@@ -6,6 +6,8 @@ assert.deepEqual(cleanWakeName('Friday'), { ok: true, name: 'Friday' });
 assert.deepEqual(cleanWakeName('  friday '), { ok: true, name: 'Friday' });
 assert.deepEqual(cleanWakeName('Hey Friday'), { ok: true, name: 'Friday' }, 'the greeting is dropped');
 assert.deepEqual(cleanWakeName('hi, NOVA'), { ok: true, name: 'Nova' });
+assert.deepEqual(cleanWakeName('Hola, Jarvis'), { ok: true, name: '' });
+assert.deepEqual(cleanWakeName('hola Friday'), { ok: true, name: 'Friday' });
 assert.equal(cleanWakeName('Zoë').ok, false, 'under 4 letters');
 assert.deepEqual(cleanWakeName('Chloë'), { ok: true, name: 'Chloë' }, 'letters beyond English');
 assert.deepEqual(cleanWakeName(''), { ok: true, name: '' }, 'empty: back to Jarvis');

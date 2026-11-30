@@ -3,7 +3,7 @@
 // count too ("Jervis", "Jarvis's", "Jar vis"). The name can be the user's own ("Hey Friday"); the greeting stays, so
 // the name alone in a sentence never wakes it.
 
-const GREETINGS: [&str; 5] = ["hey", "hi", "hay", "heya", "hiya"];
+const GREETINGS: [&str; 6] = ["hola", "hey", "hi", "hay", "heya", "hiya"];
 const DEFAULT_NAMES: [&str; 1] = ["jarvis"];
 
 pub struct WakeWord {
@@ -182,6 +182,8 @@ mod tests {
     fn the_phrase_and_its_near_misses() {
         let w = WakeWord::default();
         for (text, want) in [
+            ("Hola Jarvis", Some("")),
+            ("Hola, Jarvis, abre el navegador.", Some("abre el navegador.")),
             ("Hey Jarvis", Some("")),
             ("Hey Jarvis, open Safari.", Some("open Safari.")),
             ("hey jarvis open safari", Some("open safari")),

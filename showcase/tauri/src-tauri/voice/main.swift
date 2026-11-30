@@ -478,7 +478,7 @@ final class AutoGain {
 // after a sentence end). Near-misses the recogniser writes count too ("Jervis", "Jarvis's", "Jar vis").
 // The name can be the user's own ("Hey Friday"); the greeting stays, so the name alone in a sentence never wakes it.
 enum WakeWord {
-    static let greetings: Set<String> = ["hey", "hi", "hay", "heya", "hiya"]
+    static let greetings: Set<String> = ["hola", "hey", "hi", "hay", "heya", "hiya"]
     static let defaultNames = ["jarvis"]
     // Set and read on the main thread.
     private(set) static var names = defaultNames
@@ -1449,6 +1449,8 @@ if args.contains("--test-wake") {
         print("\(got == want ? "ok" : "FAIL") \"\(text)\" -> \(got.map { "\"\($0)\"" } ?? "no wake")")
         if got != want { bad += 1 }
     }
+    check("Hola Jarvis", "")
+    check("Hola, Jarvis, abre el navegador.", "abre el navegador.")
     check("Hey Jarvis", "")
     check("Hey Jarvis, open Safari.", "open Safari.")
     check("hey jarvis open safari", "open safari")

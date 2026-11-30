@@ -15,6 +15,8 @@ assert.deepEqual(said(['It', "'s 36. That's", ' 15 percent of 240. Want', ' the 
 assert.deepEqual(said(['On it, checking the weather in Paris'], [0]), ['On it, checking the weather in Paris']);
 // Cards: the one-sentence answer is said; the points and sources are only shown.
 assert.deepEqual(said(['Paris will be sunny, around 18 degrees.\n- Morning: 12°C, clear\n- Afternoon: 18°C\n', 'Sources: [BBC](https://bbc.co.uk) [Met](https://x.y)']), ['Paris will be sunny, around 18 degrees.']);
+// Spanish source lines remain screen-only even when streamed one character at a time.
+assert.deepEqual(said([...'Respuesta.\nFuentes: [sitio](https://x.y)']), ['Respuesta.']);
 // Drafts quoted with "> ", numbered steps, code blocks, tables and headings stay on screen.
 assert.deepEqual(said(["Here's a draft for your landlord.\n> Hi Sam, the rent will be a few days late.\n> Thanks, Ken\nShall I send it?"]), ["Here's a draft for your landlord.", 'Shall I send it?']);
 assert.deepEqual(said(['Two steps.\n1. Open Settings\n2. Click Wi-Fi\nThen try again.']), ['Two steps.', 'Then try again.']);

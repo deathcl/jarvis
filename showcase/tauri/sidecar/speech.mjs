@@ -4,7 +4,7 @@
 //   "Sources:" line are for the screen only (lists and drafts show on screen, never read out).
 // - markdown, links, URLs, emoji, file paths and long code are dropped from what's said.
 const SENTENCE_END = /[.!?…]+["'”’)\]]*(?=\s)/g;
-const SCREEN_ONLY = /^\s*(?:[-*•+]\s|\d{1,2}[.)]\s|>|#{1,6}\s|\||sources?\s*:)/i;
+const SCREEN_ONLY = /^\s*(?:[-*•+]\s|\d{1,2}[.)]\s|>|#{1,6}\s|\||sources?\s*:|fuentes?\s*:)/i;
 const LONG = 220; // speak a run-on sentence in pieces rather than wait for its end
 
 // Fish Audio S2 voice cues: [chuckling], [warm], [break]… shape how a line is said (tested on the JARVIS voice:
@@ -210,7 +210,7 @@ export class SpeechText {
         const nl = this.buf.indexOf('\n');
         const head = (nl < 0 ? this.buf : this.buf.slice(0, nl)).trimStart();
         // Not enough of the line yet to know what kind it is ("1" could become "1. ").
-        const maybeSources = head && 'sources:'.startsWith(head.toLowerCase().replace(/\s+$/, ''));
+        const maybeSources = head && ['sources:', 'source:', 'fuentes:', 'fuente:'].some((label) => label.startsWith(head.toLowerCase().replace(/\s+$/, '')));
         if (nl < 0 && !all && (maybeSources || (head.length < 9 && !/[\p{L}]{3}/u.test(head)))) return;
         this.atLineStart = false;
         if (/^```|^~~~/.test(head)) { this.fence = !this.fence; this.skip = true; }
