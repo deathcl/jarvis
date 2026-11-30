@@ -51,7 +51,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   const { sp } = setup();
   assert.equal(sp.start(), null);
 }
-{ // Credit → Drama 3; audio goes out as base64 with the reply's id; end marks the end.
+{ // Credit → the saved pick (Drama 3 by default); audio goes out as base64 with the reply's id; end marks the end.
   const { sp, out } = setup();
   sp.setKey('k'); await tick();
   assert.equal(sp.model, 'drama-3');
@@ -193,14 +193,17 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   assert.deepEqual(problems, [], 'no problem is reported for a model that was never tried again');
 }
 
-{ // Switching the pick: the next reply uses it; no credit keeps it on the free tier; only real choices count.
+{ // Switching the pick: the next reply uses it; no credit keeps a paid pick on the free tier; unknown names are ignored.
   const { sp } = setup({ ok: true, credit: 0 });
   sp.setKey('k'); await tick();
   sp.setModel('s2.1-pro');
   assert.equal(sp.pick, 's2.1-pro');
   assert.equal(sp.model, 's2.1-pro-free', 'no credit stays free');
-  sp.setModel('s2.1-pro-free'); sp.setModel('nope');
-  assert.equal(sp.pick, 's2.1-pro', 'the free tier and unknown names are not picks');
+  sp.setModel('nope');
+  assert.equal(sp.pick, 's2.1-pro', 'unknown names are not picks');
+  sp.setModel('s2.1-pro-free');
+  assert.equal(sp.pick, 's2.1-pro-free', 'the free tier is a pick of its own');
+  sp.setModel('s2.1-pro');
   const { sp: sp2 } = setup();
   sp2.setKey('k'); await tick();
   sp2.setModel('s2.1-pro');
@@ -592,4 +595,24 @@ console.log('bundled beats: passed');
   assert.deepEqual(feels, [['joy', 7], [null, 26], ['sad', 35]], 'the beat and spoken text before each; no repeat; no cue is a plain face');
   assert.ok(out.filter((m) => 'feel' in m).every((m) => m.id === r.id && m.kind === 'speech'));
   console.log('speaker feeling tests: passed');
+}
+
+{ // S2.1 Pro Free picked: replies, beats and the account check all stay on it, never Drama 3 or S2.1 Pro, even with
+  // credit, and a failure there is reported instead of walked up to a paid model.
+  // Reported 2026-11-30: the free tier could not be picked, so every account kept using a paid model.
+  const { sp, problems } = setup(); // credit on the account
+  sp.setModel('s2.1-pro-free');
+  sp.setKey('k'); await tick(); await tick();
+  assert.equal(sp.pick, 's2.1-pro-free');
+  assert.equal(sp.model, 's2.1-pro-free', 'credit does not move it off the free model');
+  assert.ok(!made.some((v) => v.model !== 's2.1-pro-free'), 'no beat was made in a paid model');
+  made.length = 0;
+  const r = sp.start();
+  assert.equal(made.length, 1);
+  assert.equal(made[0].model, 's2.1-pro-free', 'the reply opens its socket on the free model');
+  r.say('Hola.'); r.end();
+  await made[0].onError(Object.assign(new Error('Could not reach Fish Audio'), { heard: false }));
+  assert.equal(made.length, 1, 'nothing else is tried');
+  assert.deepEqual(problems, ['Could not reach Fish Audio']);
+  console.log('speaker free pick tests: passed');
 }

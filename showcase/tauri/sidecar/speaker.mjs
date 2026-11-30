@@ -3,11 +3,11 @@
 // - VoiceStudio is the VoiceStudio app on this computer (voicestudio.mjs): no key, its selected engine, the user's saved
 //   VoiceStudio voice. A reply that fails there is reported and stays text; it never falls back to a paid service.
 //   Beats aren't made in it (each one would hold up the GPU for seconds), so its replies have none.
-// - Fish Audio: the model is the one the user picked (Drama 3 or S2.1 Pro) while the account has credit, the free tier
-//   otherwise (checked when the key is set, at start and after a failure). If a reply's voice fails before any
-//   audio, it's retried on the next model down from the pick, never a pricier one (Drama 3 → S2.1 Pro → free;
-//   S2.1 Pro → free) with everything said so far, and one that works is kept from then on; if it fails after
-//   audio, the rest stays text only.
+// - Fish Audio: the model is the one the user picked (Drama 3, S2.1 Pro or S2.1 Pro Free) while the account has
+//   credit, the free tier otherwise (checked when the key is set, at start and after a failure). If a reply's voice
+//   fails before any audio, it's retried on the next model down from the pick, never a pricier one (Drama 3 → S2.1
+//   Pro → free; S2.1 Pro → free; S2.1 Pro Free → nothing else) with everything said so far, and one that works is
+//   kept from then on; if it fails after audio, the rest stays text only.
 // - Each reply has its own id, so audio from one that was stopped can never play over the next.
 // - Beats: when something slow starts (a web search, a page, the screen) and the model hasn't said anything,
 //   a short line ("One sec.", "On it." and 32 more, picked at random) plays so it's never silent. They're made once
@@ -99,8 +99,19 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
   // provider's own timeout, and only then falls back, so the next reply starts where the audio came from instead of
   // paying the same failed attempt again. Cleared when the key, voice, pick or service changes.
   let good = null;
+  // What the account check last said about the credit (null: not asked yet).
+  let credit = null;
   // The pick and the cheaper ones after it (models run from priciest to free).
   const chain = () => P.models.slice(Math.max(0, P.models.indexOf(pref)));
+  // A reply that failed on m before any audio: the free tier when the account has no credit (twice at most), else the
+  // next model down from the pick, never a pricier one. Picked, the free tier is the whole chain: its failure is
+  // reported, never walked up to a paid model. null: nothing left to try.
+  const retryAfter = (m, a, tried) => {
+    const free = P.freeModel;
+    if (free && free === pref) return null;
+    if (free && a.ok && credit === false) return tried.filter((x) => x === free).length < 2 ? free : null;
+    return chain().slice(chain().indexOf(m) + 1).find((x) => !tried.includes(x)) ?? null;
+  };
   let beats = new Map(), recent = [], warming = null; // phrase → [base64 PCM], for the current key, voice and model
   let prewarmed = null; // Fish's socket opened ahead of a reply (prewarm), for the key, voice and model it was opened with
   // A random beat, not one of the last few: one that's already made if there is one, so it plays instantly.
@@ -158,7 +169,8 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
     const mine = checking = p.account(key).then((a) => {
       if (P !== p) return a; // the service was changed while this was out: its answer is about the old one
       // No credit: the free tier. Credit again: back to the best model, else keep the paid one that worked.
-      if (a.ok) model = a.credit != null && a.credit <= 0.01 && p.freeModel ? p.freeModel : startModel();
+      if (a.ok) credit = a.credit == null ? null : a.credit > 0.01;
+      if (a.ok) model = credit === false && p.freeModel ? p.freeModel : startModel();
       log(`${p.id}_account`, { ok: a.ok, reason: a.reason, model });
       if (a.ok) warm();
       return a;
@@ -304,6 +316,7 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
     stopAll();
     const id = `s${++seq}`, said = [];
     let ended = false, tries = 0, v = null, heard = false, done = false, beat = false, t0 = Date.now();
+    const tried = []; // the models this reply opened a socket on, so none is opened twice
     // The face follows the voice: a sentence whose feeling differs from the last one's (speech.mjs cueFeel) is marked
     // with where it starts, in characters spoken so far (cues left out); the overlay times it by the audio played.
     let spoken = 0, feel = null;
@@ -329,6 +342,17 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
       },
       end() { if (done || ended) return; ended = true; v.end(); },
       abort() { if (done) return; done = true; v?.abort(); if (current === me) current = null; },
+      // The pick moved to another model while nothing of this reply has been heard: it goes on there from its start.
+      rebind() {
+        if (done || heard || tries !== 1) return false;
+        v?.abort?.();
+        connect(startModel());
+        for (const s of said) v.say(s);
+        if (ended) v.end();
+        return true;
+      },
+      // Whether any of this reply has been heard yet (a socket is moved only before that).
+      heard: () => heard,
     };
     // A reply that played to its end also says how much it said (without the voice cues), so the overlay can learn
     // how fast the voice talks and pace drawings to it.
@@ -341,6 +365,7 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
     };
     const connect = (m) => {
       tries++;
+      tried.push(m);
       const cbs = {
         onAudio: (pcm) => {
           if (done) return;
@@ -356,13 +381,14 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
             const a = await check();
             if (done) return;
             if (!a.ok && a.reason === 'key') { onProblem('key'); return finish(); }
-            if (tries < chain().length) {
-              // Retry: the free tier when there's no credit, else the next model down (the free one again once at the bottom).
-              const c = chain();
-              const next = a.ok && P.freeModel && model === P.freeModel ? P.freeModel : c[Math.min(c.indexOf(m) + 1, c.length - 1)];
+            const next = retryAfter(m, a, tried);
+            if (next) {
+              log('speech_retry', { id, from: m, to: next });
+              const retried = v;
               connect(next);
               for (const s of said) v.say(s);
               if (ended) v.end();
+              retried.abort?.(); // the socket that failed is closed after the new one is open
               return;
             }
             onProblem(err.message);
@@ -384,11 +410,14 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
 
   return {
     setKey(k) { if (localOn) return; if ((k || null) !== key) { beats = new Map(); dropPrewarm(); good = null; if (!k) stopAll(); } key = k || null; if (key) check(); },
-    // The user's pick. Beats are remade in it; with no credit it stays on the free tier until there is some.
+    // The user's pick, the free tier included: picking it makes it the only model tried. Beats are remade in it; a
+    // pick made with no credit stays on the free tier until there is some.
     setModel(m) {
-      if (!P.models.includes(m) || m === P.freeModel || m === pref) return;
+      if (!P.models.includes(m) || m === pref) return;
       pref = m; beats = new Map(); good = null;
-      if (model !== P.freeModel) model = m;
+      if (m === P.freeModel || model !== P.freeModel) model = m;
+      // A reply still in flight with nothing heard moves to the free tier it was just moved onto: still no word.
+      if (m === P.freeModel && current && !current.heard()) { model = m; current.rebind(); }
       if (key) warm();
     },
     get pick() { return pref; },
