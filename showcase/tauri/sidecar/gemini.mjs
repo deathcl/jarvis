@@ -21,7 +21,10 @@ export const GEMINI_RATE = 24000;
 // ponytail: tape-style speed-up, pitch and tempo move together; a real pitch shifter if tempo must stay.
 export const GEMINI_PITCH = 1.06;
 // Left alone Gemini talks slowly. This goes on every sentence's style, after its mood: about 20% quicker (measured).
-export const GEMINI_PACE = 'speaking quickly';
+// The pace note, and the language: the model picks its accent from context, and without this it reads Spanish with an
+// English accent (heard on the real app). The interactions endpoint takes no system instruction; sustained directions go
+// in the style annotation, before any feeling cue of the sentence.
+export const GEMINI_PACE = 'speaking quickly, with a native neutral Spanish accent, never an English accent';
 export const GEMINI_DEFAULT_VOICE = 'Kore';
 // Each look's own Gemini voice until the user picks another for it (as each has its own Fish Audio voice).
 export const GEMINI_LOOK_VOICES = { jarvis: 'Charon', glayos: 'Erinome', ultren: 'Algenib', sarah: 'Sulafat', adrian: 'Achird', rita: 'Despina' };
@@ -59,12 +62,8 @@ export function plain(text) {
   return { text: s, style };
 }
 
-// The model picks its accent from context; without this it reads Spanish with an English accent (heard on the real app).
-export const GEMINI_SPEECH_INSTRUCTION = 'You are the voice of Jarvis, a desktop assistant. Read the text aloud exactly as written, in the language it is written in. When the text is Spanish, speak it with a natural, neutral Spanish accent (Spain, es-ES), never with an English accent. Do not add words.';
-
 export const speechRequest = (text, { voice = GEMINI_DEFAULT_VOICE, model = GEMINI_MODEL, style = null } = {}) => ({
   model,
-  system_instruction: { parts: [{ text: GEMINI_SPEECH_INSTRUCTION }] },
   input: [{ type: 'user_input', content: [{ type: 'text', text, ...(style ? { annotations: [{ type: 'speech_metadata', style }] } : {}) }] }],
   response_format: { type: 'audio' },
   generation_config: { speech_config: [{ voice }] },

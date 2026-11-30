@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { GeminiVoice, geminiAccount, plain, speechRequest, GEMINI_API, GEMINI_DEFAULT_VOICE, GEMINI_LOOK_VOICES, GEMINI_MODEL, GEMINI_TAGS, GEMINI_VOICES } from '../gemini.mjs';
+import { GEMINI_PACE, GeminiVoice, geminiAccount, plain, speechRequest, GEMINI_API, GEMINI_DEFAULT_VOICE, GEMINI_LOOK_VOICES, GEMINI_MODEL, GEMINI_TAGS, GEMINI_VOICES } from '../gemini.mjs';
 import { VOICE_CUES } from '../speech.mjs';
 
 const tick = (ms = 5) => new Promise((r) => setTimeout(r, ms));
@@ -51,16 +51,19 @@ assert.deepEqual(plain('Dear [Landlord Name], hello.'), { text: 'Dear [Landlord 
 assert.deepEqual(plain('[warm]'), { text: '', style: 'warm' });
 
 // The request: the documented shape, and no style note when there's no cue.
-// The request: the documented shape, and no style note when there's no cue. The system instruction keeps the
-// voice in the text's language with a neutral Spanish accent: without it the model reads Spanish with an English accent.
-const { system_instruction: si, ...spoken } = speechRequest('Hi.', { voice: 'Kore', style: 'warm' });
-assert.deepEqual(spoken, {
+assert.deepEqual(speechRequest('Hi.', { voice: 'Kore', style: 'warm' }), {
   model: GEMINI_MODEL,
   input: [{ type: 'user_input', content: [{ type: 'text', text: 'Hi.', annotations: [{ type: 'speech_metadata', style: 'warm' }] }] }],
   response_format: { type: 'audio' }, generation_config: { speech_config: [{ voice: 'Kore' }] }, stream: true,
 });
-assert.match(si.parts[0].text, /Spanish/i, 'the speech request tells the model to use a Spanish accent');
 assert.equal('annotations' in speechRequest('Hi.').input[0].content[0], false);
+// The pace note the client sends with every sentence also keeps the voice in the text's language: without it the
+// model reads Spanish with an English accent (heard on the real app). The interactions endpoint takes no system
+// instruction, so it travels in the style, after the sentence's feeling cue.
+assert.match(GEMINI_PACE, /Spanish accent/i);
+const styled = speechRequest('Hola.', { voice: 'Kore', style: ['warm', GEMINI_PACE].join(', ') });
+assert.equal(styled.input[0].content[0].annotations[0].style, `warm, ${GEMINI_PACE}`);
+assert.deepEqual(Object.keys(styled).sort(), ['generation_config', 'input', 'model', 'response_format', 'stream'], 'only documented fields');
 
 { // Each sentence is its own request, started at once; audio comes out in the order said, whatever arrives first.
   const { v, got, calls } = run();
@@ -72,10 +75,10 @@ assert.equal('annotations' in speechRequest('Hi.').input[0].content[0], false);
   assert.equal(calls[0].init.method, 'POST');
   assert.equal(calls[0].init.headers['x-goog-api-key'], 'AIza-test');
   assert.equal(calls[0].sent.input[0].content[0].text, 'One.');
-  assert.equal(calls[0].sent.input[0].content[0].annotations[0].style, 'warm, speaking quickly');
+  assert.equal(calls[0].sent.input[0].content[0].annotations[0].style, `warm, ${GEMINI_PACE}`);
   assert.equal(calls[0].sent.generation_config.speech_config[0].voice, 'Puck');
   assert.equal(calls[1].sent.input[0].content[0].text, 'Two.');
-  assert.equal(calls[1].sent.input[0].content[0].annotations[0].style, 'speaking quickly', 'no mood: the pace alone');
+  assert.equal(calls[1].sent.input[0].content[0].annotations[0].style, GEMINI_PACE, 'no mood: the pace and language note alone');
   calls[1].body.push(audio([7, 8])); await tick();
   assert.deepEqual(got.audio, [], 'the second sentence waits for the first');
   calls[0].body.push('event: step.start\ndata: {"index":0,"step":{"type":"model_output"},"event_type":"step.start"}\n\n' + audio([1, 2])); await tick();
