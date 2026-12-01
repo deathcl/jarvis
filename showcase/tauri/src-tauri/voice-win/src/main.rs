@@ -21,6 +21,7 @@
 mod audio;
 mod ink;
 mod keys;
+mod live;
 mod wake;
 
 use audio::{MicError, Sink, Source};
@@ -35,7 +36,17 @@ use std::time::{Duration, Instant};
 
 pub const RATE: u32 = 16_000;
 
+#[cfg(test)]
+fn sent<T>(f: impl FnOnce(&mut Vec<Value>) -> T) -> T {
+    std::thread_local! { static SENT: std::cell::RefCell<Vec<Value>> = std::cell::RefCell::new(Vec::new()) }
+    SENT.with(|all| f(&mut all.borrow_mut()))
+}
+
 pub fn emit(v: Value) {
+    // A test reads what went out: the lines are the helper's whole contract. Each test has its own list (thread-local),
+    // since they run side by side and the app isn't there to read them.
+    #[cfg(test)]
+    sent(|all| all.push(v.clone()));
     let mut out = std::io::stdout().lock();
     let _ = writeln!(out, "{v}");
     let _ = out.flush();
@@ -43,6 +54,12 @@ pub fn emit(v: Value) {
 
 pub fn log(s: &str) {
     eprintln!("[voice] {s}");
+}
+
+/// The call's mic couldn't open: the app shows its card and offers Classic (the Mac helper's live_mic error).
+fn live_mic_error(e: &MicError) {
+    let reason = if e.reason == "blocked" { "permission" } else { "failed" };
+    emit(json!({ "type": "error", "code": "live_mic", "reason": reason, "message": e.detail }));
 }
 
 /// The error the app shows when the microphone can't be used; `reason` picks what Jarvis says.
@@ -221,6 +238,10 @@ struct Voice {
     take: u64,
     buf: Arc<Mutex<Vec<f32>>>,
     source: Option<Source>,
+    // A Live call: whether the mode is on, and the call's own mic while it has one. In Live mode the chord taps the
+    // call open or shut instead of starting a take, and the wake word only listens while no call has the mic.
+    live_mode: bool,
+    live_mic: Option<Source>,
     engine: Option<Sender<Job>>,
     engine_error: Option<String>,
     reading: bool,
@@ -273,6 +294,8 @@ impl Voice {
             take: 0,
             buf: Arc::new(Mutex::new(Vec::new())),
             source: None,
+            live_mode: false,
+            live_mic: None,
             engine,
             engine_error: None,
             reading: false,
@@ -359,7 +382,12 @@ impl Voice {
         match self.phase {
             Phase::Idle => {
                 if chord && !prev && !self.blocked {
-                    self.arm(now);
+                    // In Live mode a tap opens or hangs up the call: the app decides which, from the call it has.
+                    if self.live_mode {
+                        emit(json!({ "type": "live_toggle" }));
+                    } else {
+                        self.arm(now);
+                    }
                 } else if self.wake_allowed(now) {
                     self.start_wake(now);
                 }
@@ -367,7 +395,11 @@ impl Voice {
             Phase::Wake => {
                 if chord && !prev && !self.blocked {
                     self.stop_wake();
-                    self.arm(now);
+                    if self.live_mode {
+                        emit(json!({ "type": "live_toggle" }));
+                    } else {
+                        self.arm(now);
+                    }
                 } else if !self.wake_on || self.wake_hold {
                     self.stop_wake();
                 }
@@ -437,7 +469,7 @@ impl Voice {
         self.read_len = 0;
         self.heard_len = 0;
         // Start the mic now so the first word isn't lost (a shortcut cancels it a moment later).
-        if self.engine.is_some() && keys::mic_allowed() {
+        if self.engine.is_some() && keys::mic_allowed() && self.live_mic.is_none() {
             self.start_audio();
         }
     }
@@ -456,7 +488,7 @@ impl Voice {
             emit(json!({ "type": "error", "code": "permission", "what": "microphone" }));
             return self.cancel();
         }
-        if self.source.is_none() {
+        if self.source.is_none() && self.live_mic.is_none() {
             self.start_audio();
             if self.phase == Phase::Idle {
                 return;
@@ -465,6 +497,64 @@ impl Voice {
         emit(json!({ "type": "state", "state": "listening", "mode": mode }));
         if !self.best.is_empty() {
             emit(json!({ "type": "partial", "text": self.best }));
+        }
+    }
+
+    // Live mode on: no takes from the chord and no dictation, so whatever the mic was open for is closed now; the wake
+    // word keeps listening until a call takes the mic. Live mode off: the call's mic is closed too.
+    fn set_live_mode(&mut self, on: bool) {
+        if on == self.live_mode {
+            return;
+        }
+        self.live_mode = on;
+        log(if on { "live mode on" } else { "live mode off" });
+        if self.phase == Phase::Wake {
+            self.stop_wake();
+        } else if self.phase != Phase::Idle {
+            self.cancel();
+        }
+        if !on {
+            self.stop_live_mic();
+        }
+        self.stop_audio();
+        self.wake_cooldown_until = 0.0;
+    }
+
+    // The call opening or hanging up its mic. A mode switch or a hang-up leaves nothing open.
+    fn set_live_capture(&mut self, on: bool) {
+        if !on {
+            return self.stop_live_mic();
+        }
+        if !self.live_mode {
+            return log("live: capture refused: not in live mode");
+        }
+        if self.live_mic.is_some() {
+            return;
+        }
+        if !keys::mic_allowed() {
+            log("live: the microphone is blocked by Windows");
+            return emit(json!({ "type": "error", "code": "live_mic", "reason": "permission" }));
+        }
+        let started = match &self.test_audio {
+            Some(p) => audio::play_file(p, live::live_sink()).map_err(|e| MicError::new("failed", e)),
+            None => audio::open_mic(live::live_sink()),
+        };
+        match started {
+            Ok(source) => {
+                self.live_mic = Some(source);
+                log("live: microphone on");
+                // The call's listening bubble is on screen already: the page needs nothing else.
+            }
+            Err(e) => {
+                log(&format!("live: couldn't open the mic: {} ({})", e.detail, e.reason));
+                live_mic_error(&e);
+            }
+        }
+    }
+
+    fn stop_live_mic(&mut self) {
+        if self.live_mic.take().is_some() {
+            log("live: microphone off");
         }
     }
 
@@ -636,7 +726,8 @@ impl Voice {
     /// Start listening hands-free without a key press (after an area snap). Ends on a pause or a tap.
     fn listen_now(&mut self, wait: Option<f64>) {
         self.stop_wake();
-        if self.phase != Phase::Idle {
+        // In Live mode the mic belongs to the call: no take starts on it, from a key or from the shell.
+        if self.phase != Phase::Idle || self.live_mode {
             return;
         }
         let now = self.now();
@@ -701,7 +792,7 @@ impl Voice {
         if !self.wake_on || self.wake_hold || self.engine.is_none() || now < self.wake_cooldown_until || now < self.wake_retry_at {
             return false;
         }
-        if !keys::mic_allowed() {
+        if !keys::mic_allowed() || self.live_mic.is_some() {
             self.wake_retry_at = now + 5.0;
             return false;
         }
@@ -796,6 +887,12 @@ impl Voice {
         };
         log(&format!("wake: heard the phrase (distance {})", scan.distance.unwrap_or(0)));
         let now = self.now();
+        if self.live_mode {
+            self.stop_wake();
+            self.wake_cooldown_until = now + WAKE_COOLDOWN;
+            emit(json!({ "type": "live_wake" }));
+            return;
+        }
         // Same mic, same buffer from where the phrase began: the rest of the sentence is already the take's start.
         let start = self.utter.take().unwrap_or(0);
         {
@@ -844,10 +941,17 @@ impl Voice {
                     let mods: Vec<String> = msg.get("mods").and_then(Value::as_array).map(|a| a.iter().filter_map(|v| v.as_str().map(str::to_owned)).collect()).unwrap_or_default();
                     self.set_chord(&mods);
                 }
+                // A Live call: in Live mode the helper keeps takes off its mic, and the call's mic streams from
+                // live_capture until the call hangs up.
+                Some("live_mode") => self.set_live_mode(msg.get("on").and_then(Value::as_bool) == Some(true)),
+                Some("live_capture") => self.set_live_capture(msg.get("on").and_then(Value::as_bool) == Some(true)),
                 // Muting the speakers while listening is macOS-only for now.
                 _ => {}
             },
-            Ev::StdinClosed => return true,
+            Ev::StdinClosed => {
+                self.stop_live_mic();
+                return true;
+            }
             Ev::Level(v) => self.on_level(v),
             Ev::AudioFailed(e) => {
                 log(&format!("audio stream: {} ({})", e.detail, e.reason));
@@ -1098,6 +1202,15 @@ mod tests {
         v.handle(Ev::Cmd(json!({ "cmd": cmd, "on": on })));
     }
 
+    fn live_cmd(v: &mut Voice, cmd: &str, on: bool) {
+        v.handle(Ev::Cmd(json!({ "cmd": cmd, "on": on })));
+    }
+
+    /// The last line the helper sent (and forget it, so the next check looks at what came after).
+    fn took() -> Option<Value> {
+        sent(|all| all.pop())
+    }
+
     // Wake listening with something said: the voice starts, then it's been going long enough to be read.
     fn heard_something(v: &mut Voice, jobs: &Receiver<Job>) -> Job {
         v.floor = NoiseFloor::default(); // a quiet room
@@ -1222,6 +1335,53 @@ mod tests {
         assert_eq!(v["code"], "no_input", "the code older app builds already handle");
         assert_eq!(v["reason"], "busy");
         assert_eq!(v["message"], "device in use");
+    }
+
+    #[test]
+    fn live_mode_turns_the_talk_chord_into_the_calls_own_tap() {
+        let (mut v, _jobs, wav) = voice();
+        live_cmd(&mut v, "live_mode", true);
+        assert!(v.live_mode);
+        // In Live mode the chord is the call's: no take starts, the app opens or hangs up the call.
+        let now = v.now();
+        v.tick_keys(now, keys::Held { mods: v.chord, altgr: false });
+        assert!(took().is_some_and(|m| m["type"] == "live_toggle"), "the app is told to open or hang up");
+        assert!(v.source.is_none(), "no take mic was opened");
+        live_cmd(&mut v, "live_mode", false);
+        assert!(!v.live_mode);
+        let _ = std::fs::remove_file(wav);
+    }
+
+    #[test]
+    fn live_mode_keeps_takes_from_starting_on_its_mic() {
+        let (mut v, _jobs, wav) = voice();
+        live_cmd(&mut v, "live_mode", true);
+        v.toggle();
+        assert_eq!(v.phase, Phase::Idle, "the shell's toggle is ignored in Live mode");
+        assert!(v.source.is_none());
+        live_cmd(&mut v, "live_mode", false);
+        v.toggle();
+        assert_eq!(v.phase, Phase::HandsFree, "and works again once it's off");
+        let _ = std::fs::remove_file(wav);
+    }
+
+    #[test]
+    fn the_wake_phrase_in_live_mode_opens_a_call_instead_of_a_take() {
+        let (mut v, jobs, wav) = voice();
+        wake_cmd(&mut v, "wake", true);
+        v.tick();
+        assert_eq!(v.phase, Phase::Wake, "with no call open the phrase still listens");
+        live_cmd(&mut v, "live_mode", true);
+        wake_cmd(&mut v, "wake", true);
+        while v.phase != Phase::Wake {
+            v.tick();
+        }
+        let job = heard_something(&mut v, &jobs);
+        v.handle(Ev::Text { take: job.take, text: "Hey Jarvis".into(), last: false, wake: true });
+        assert_eq!(v.phase, Phase::Idle, "no take: the call takes the mic");
+        assert!(v.source.is_none());
+        assert!(took().is_some_and(|m| m["type"] == "live_wake"), "the app opens a call");
+        let _ = std::fs::remove_file(wav);
     }
 
     #[test]
