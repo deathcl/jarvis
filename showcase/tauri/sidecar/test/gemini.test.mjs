@@ -139,7 +139,7 @@ assert.deepEqual(Object.keys(styled).sort(), ['generation_config', 'input', 'mod
 { // Too many requests.
   const { v, got } = run({}, () => ({ ok: false, status: 429, text: async () => '{}' }));
   v.say('Hi.'); await tick();
-  assert.match(got.errors[0].message, /rate limiting/); assert.equal(got.errors[0].status, 429);
+  assert.match(got.errors[0].message, /limitando las peticiones/); assert.equal(got.errors[0].status, 429);
 }
 { // An error in the middle of the stream, after some audio: heard says so.
   const { v, got, calls } = run();
@@ -151,12 +151,12 @@ assert.deepEqual(Object.keys(styled).sort(), ['generation_config', 'input', 'mod
   const { v, got, calls } = run();
   v.say('Hi.'); v.end(); await tick();
   calls[0].body.push(DONE); calls[0].body.close(); await tick();
-  assert.match(got.errors[0].message, /no audio/); assert.equal(got.ended, 0);
+  assert.match(got.errors[0].message, /no envió audio/); assert.equal(got.ended, 0);
 }
 { // Nothing arriving: gives up after the timeout.
   const { v, got } = run({ audioTimeout: 20 });
   v.say('Hi.'); await tick(60);
-  assert.match(got.errors[0].message, /stopped sending audio/); assert.equal(got.errors[0].heard, false);
+  assert.match(got.errors[0].message, /dejó de enviar audio/); assert.equal(got.errors[0].heard, false);
 }
 { // The network failing.
   const { v, got } = run({}, () => { throw new Error('offline'); });

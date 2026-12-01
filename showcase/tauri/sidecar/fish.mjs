@@ -74,14 +74,14 @@ export class FishVoice {
     catch (e) { return this.fail(e), this; }
     this.ws = ws;
     ws.binaryType = 'arraybuffer';
-    this.arm(this.openTimeout, 'Fish Audio took too long to connect');
+    this.arm(this.openTimeout, 'Fish Audio tardó demasiado en conectar');
     ws.onopen = () => {
       if (this.state === 'done') return;
       this.state = this.state === 'ending' ? 'ending' : 'open';
       this.clear();
       ws.send(encode({ event: 'start', request: startRequest(this.voice, this.rate) }));
       for (const m of this.queue.splice(0)) ws.send(m);
-      if (this.said) this.arm(this.audioTimeout, 'Fish Audio stopped sending audio');
+      if (this.said) this.arm(this.audioTimeout, 'Fish Audio dejó de enviar audio');
     };
     ws.onmessage = (e) => {
       if (this.state === 'done') return;
@@ -91,15 +91,15 @@ export class FishVoice {
         this.heard = true;
         // Audio is flowing: after the last sentence, keep watching until it finishes; before that, the gap until
         // the next sentence is the model thinking (or a tool running), which can be long and is fine.
-        if (this.state === 'ending') this.arm(this.audioTimeout, 'Fish Audio stopped sending audio'); else this.clear();
+        if (this.state === 'ending') this.arm(this.audioTimeout, 'Fish Audio dejó de enviar audio'); else this.clear();
         this.onAudio?.(this.whole(m.audio));
       } else if (m.event === 'finish') {
-        if (m.reason === 'error') return this.fail(new Error('Fish Audio could not finish speaking'));
+        if (m.reason === 'error') return this.fail(new Error('Fish Audio no pudo terminar de hablar'));
         this.finish();
       } else if (m.event === 'error') this.fail(new Error(`Fish Audio: ${m.error ?? 'error'}`));
     };
-    ws.onerror = () => this.fail(new Error(this.heard ? 'Fish Audio connection dropped' : 'Could not reach Fish Audio'));
-    ws.onclose = () => { if (this.state !== 'done') this.fail(new Error('Fish Audio closed the connection')); };
+    ws.onerror = () => this.fail(new Error(this.heard ? 'Se cortó la conexión con Fish Audio' : 'No se pudo conectar con Fish Audio'));
+    ws.onclose = () => { if (this.state !== 'done') this.fail(new Error('Fish Audio cerró la conexión')); };
     return this;
   }
 
@@ -114,7 +114,7 @@ export class FishVoice {
     this.said++;
     this.send({ event: 'text', text: `${text} ` });
     this.send({ event: 'flush' });
-    if (this.state !== 'opening' && !this.timer) this.arm(this.audioTimeout, 'Fish Audio stopped sending audio');
+    if (this.state !== 'opening' && !this.timer) this.arm(this.audioTimeout, 'Fish Audio dejó de enviar audio');
   }
 
   end() {
@@ -122,7 +122,7 @@ export class FishVoice {
     if (!this.said) return this.close(), this.onEnd?.();
     this.send({ event: 'stop' });
     this.state = 'ending';
-    if (!this.timer) this.arm(this.audioTimeout, 'Fish Audio stopped sending audio');
+    if (!this.timer) this.arm(this.audioTimeout, 'Fish Audio dejó de enviar audio');
   }
 
   abort() { this.close(); }

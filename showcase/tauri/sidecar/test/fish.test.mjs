@@ -91,15 +91,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 }
 { // Timeouts: never opens; opens but no audio after text. No timeout while just waiting for the next sentence.
   const a = run({ openTimeout: 30 }); a.v.open(); await sleep(60);
-  assert.match(a.got.errors[0]?.message ?? '', /too long to connect/);
+  assert.match(a.got.errors[0]?.message ?? '', /tardó demasiado en conectar/);
   const b = run({ audioTimeout: 30 }); b.v.open(); FakeWS.last.open(); b.v.say('Hi.'); await sleep(60);
-  assert.match(b.got.errors[0]?.message ?? '', /stopped sending audio/);
+  assert.match(b.got.errors[0]?.message ?? '', /dejó de enviar audio/);
   const c = run({ audioTimeout: 30 }); c.v.open(); const ws = FakeWS.last; ws.open(); c.v.say('Hi.');
   ws.server({ event: 'audio', audio: new Uint8Array([1, 2]) });
   await sleep(60); // the model is still thinking: fine
   assert.equal(c.got.errors.length, 0);
   c.v.end(); await sleep(60); // but after the last sentence, audio must finish
-  assert.match(c.got.errors[0]?.message ?? '', /stopped sending audio/); assert.equal(c.got.errors[0].heard, true);
+  assert.match(c.got.errors[0]?.message ?? '', /dejó de enviar audio/); assert.equal(c.got.errors[0].heard, true);
 }
 { // A socket that throws on construction fails cleanly.
   const { v, got } = run({ WebSocketImpl: class { constructor() { throw new Error('nope'); } } });

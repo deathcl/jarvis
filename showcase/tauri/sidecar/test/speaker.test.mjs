@@ -75,7 +75,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   sp.setKey('k');
   const r = sp.start(); // started before the account check finished: still on production
   r.say('One.'); r.say('Two.'); r.end();
-  await made[0].onError(Object.assign(new Error('Could not reach Fish Audio'), { heard: false }));
+  await made[0].onError(Object.assign(new Error('No se pudo conectar con Fish Audio'), { heard: false }));
   assert.equal(made.length, 2); assert.equal(made[1].model, 's2.1-pro-free');
   assert.deepEqual(made[1].said, ['One.', 'Two.']); assert.ok(made[1].ended);
   made[1].onAudio(new Uint8Array([0, 0])); made[1].onEnd();
@@ -85,7 +85,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   const { sp, out, problems } = setup({ ok: false, reason: 'key' });
   sp.setKey('bad');
   const r = sp.start(); r.say('Hi.');
-  await made[0].onError(Object.assign(new Error('Could not reach Fish Audio'), { heard: false }));
+  await made[0].onError(Object.assign(new Error('No se pudo conectar con Fish Audio'), { heard: false }));
   assert.equal(made.length, 1); assert.deepEqual(problems, ['key']);
   assert.deepEqual(out.at(-1), { kind: 'speech', id: r.id, end: true });
 }
@@ -144,7 +144,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   sp.setKey('k'); await tick();
   const r = sp.start(); r.say('Hi.'); r.end();
   const v = made.slice(made.length - 1); // this reply's sockets (an earlier test's beat warm-up can add to made)
-  await v[0].onError(Object.assign(new Error('Fish Audio closed the connection'), { heard: false }));
+  await v[0].onError(Object.assign(new Error('Fish Audio cerró la conexión'), { heard: false }));
   v.push(made.at(-1));
   assert.equal(v[0].model, 'drama-3'); assert.equal(v[1].model, 's2.1-pro'); assert.deepEqual(v[1].said, ['Hi.']);
   v[1].onAudio(new Uint8Array([0, 0])); v[1].onEnd();
@@ -156,10 +156,10 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   sp.setKey('k'); await tick();
   sp.start().say('Hi.');
   const v = [made.at(-1)];
-  for (let i = 0; i < 3; i++) { await v[i].onError(Object.assign(new Error('Could not reach Fish Audio'), { heard: false })); if (i < 2) v.push(made.at(-1)); }
+  for (let i = 0; i < 3; i++) { await v[i].onError(Object.assign(new Error('No se pudo conectar con Fish Audio'), { heard: false })); if (i < 2) v.push(made.at(-1)); }
   assert.deepEqual(v.map((x) => x.model), ['drama-3', 's2.1-pro', 's2.1-pro-free']);
   assert.equal(made.at(-1), v[2], 'no fourth try');
-  assert.deepEqual(problems, ['Could not reach Fish Audio']);
+  assert.deepEqual(problems, ['No se pudo conectar con Fish Audio']);
 }
 { // Picking S2.1 Pro: replies use it, and a failure falls back to the free tier, never up to the pricier Drama 3.
   const { sp, problems } = setup();
@@ -169,13 +169,13 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   sp.start().say('Hi.');
   const v = [made.at(-1)];
   assert.equal(v[0].model, 's2.1-pro');
-  for (let i = 0; i < 2; i++) { await v[i].onError(Object.assign(new Error('Could not reach Fish Audio'), { heard: false })); if (i < 1) v.push(made.at(-1)); }
+  for (let i = 0; i < 2; i++) { await v[i].onError(Object.assign(new Error('No se pudo conectar con Fish Audio'), { heard: false })); if (i < 1) v.push(made.at(-1)); }
   assert.deepEqual(v.map((x) => x.model), ['s2.1-pro', 's2.1-pro-free']);
   assert.equal(made.at(-1), v[1], 'no third try, and never Drama 3');
-  assert.deepEqual(problems, ['Could not reach Fish Audio']);
+  assert.deepEqual(problems, ['No se pudo conectar con Fish Audio']);
 }
 { // A model this key can't reach is not paid for again: the model that spoke starts the next reply.
-  // Reported 2026-11-30: with s2.1-pro pinned, every reply opened s2.1-pro, waited for "Could not reach Fish Audio",
+  // Reported 2026-11-30: with s2.1-pro pinned, every reply opened s2.1-pro, waited for "No se pudo conectar con Fish Audio",
   // and only then spoke with the free tier, so half of each reply's wait was an attempt the account can't use.
   const { sp, problems } = setup();
   sp.setModel('s2.1-pro');
@@ -183,7 +183,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   const r = sp.start(); r.say('Hola.'); r.end();
   const v = [made.at(-1)];
   assert.equal(v[0].model, 's2.1-pro');
-  await v[0].onError(Object.assign(new Error('Could not reach Fish Audio'), { heard: false }));
+  await v[0].onError(Object.assign(new Error('No se pudo conectar con Fish Audio'), { heard: false }));
   v.push(made.at(-1));
   assert.equal(v[1].model, 's2.1-pro-free', 'the fallback speaks');
   v[1].onAudio(new Uint8Array([0, 0])); v[1].onEnd();
@@ -432,7 +432,7 @@ console.log('bundled beats: passed');
 }
 { // A failed voice is said with the service's own reason, not a bare "isn't working" (#72).
   assert.equal(voiceProblemText('Gemini: User location is not supported for the API use.', 'Gemini'), "La voz no está disponible: User location is not supported for the API use. Por ahora, responderé por escrito.");
-  assert.equal(voiceProblemText('Gemini is rate limiting (the free allowance may be used up for now)', 'Gemini'), "La voz no está disponible: Gemini is rate limiting (the free allowance may be used up for now). Por ahora, responderé por escrito.");
+  assert.equal(voiceProblemText('Gemini está limitando las peticiones (puede que la cuota gratuita esté agotada por ahora)', 'Gemini'), "La voz no está disponible: Gemini está limitando las peticiones (puede que la cuota gratuita esté agotada por ahora). Por ahora, responderé por escrito.");
   assert.equal(voiceProblemText('key', 'Gemini'), "La clave de Gemini no funciona. Por ahora, responderé por escrito.");
   assert.equal(voiceProblemText(undefined, 'Gemini'), "La voz no está disponible. Por ahora, responderé por escrito.");
   console.log('speaker probe tests: passed');
@@ -611,8 +611,8 @@ console.log('bundled beats: passed');
   assert.equal(made.length, 1);
   assert.equal(made[0].model, 's2.1-pro-free', 'the reply opens its socket on the free model');
   r.say('Hola.'); r.end();
-  await made[0].onError(Object.assign(new Error('Could not reach Fish Audio'), { heard: false }));
+  await made[0].onError(Object.assign(new Error('No se pudo conectar con Fish Audio'), { heard: false }));
   assert.equal(made.length, 1, 'nothing else is tried');
-  assert.deepEqual(problems, ['Could not reach Fish Audio']);
+  assert.deepEqual(problems, ['No se pudo conectar con Fish Audio']);
   console.log('speaker free pick tests: passed');
 }

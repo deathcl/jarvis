@@ -128,7 +128,7 @@ export class GeminiVoice {
 
   async run(job) {
     job.state = 'running';
-    const arm = () => { clearTimeout(job.timer); job.timer = setTimeout(() => this.fail(new Error('Gemini stopped sending audio')), this.audioTimeout); };
+    const arm = () => { clearTimeout(job.timer); job.timer = setTimeout(() => this.fail(new Error('Gemini dejó de enviar audio')), this.audioTimeout); };
     arm();
     try {
       const r = await this.fetchImpl(`${GEMINI_API}/interactions`, {
@@ -137,7 +137,7 @@ export class GeminiVoice {
       });
       if (!r.ok) {
         const said = (await r.text().catch(() => '')).match(/"message"\s*:\s*"((?:\\.|[^"\\])*)"/)?.[1];
-        throw Object.assign(new Error(r.status === 429 ? 'Gemini is rate limiting (the free allowance may be used up for now)' : `Gemini: ${said ?? `error ${r.status}`}`), { status: r.status });
+        throw Object.assign(new Error(r.status === 429 ? 'Gemini está limitando las peticiones (puede que la cuota gratuita esté agotada por ahora)' : `Gemini: ${said ?? `error ${r.status}`}`), { status: r.status });
       }
       const text = new TextDecoder();
       let rest = '', got = false;
@@ -162,7 +162,7 @@ export class GeminiVoice {
         for (const l of lines) line(l);
       }
       line(rest);
-      if (!got) throw new Error('Gemini sent no audio');
+      if (!got) throw new Error('Gemini no envió audio');
     } catch (e) {
       return this.fail(e);
     }
