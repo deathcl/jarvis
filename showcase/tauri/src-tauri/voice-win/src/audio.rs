@@ -7,7 +7,7 @@ use crate::{Ev, RATE};
 use crate::log;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::Sender;
+use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Mutex};
 
 /// Mono, any rate in, 16 kHz out. Each output sample averages the input it covers (a box filter),
@@ -50,6 +50,8 @@ impl Resampler {
 pub struct Sink {
     buf: Arc<Mutex<Vec<f32>>>,
     tx: Sender<Ev>,
+    /// A Live call's frames instead of a take: the samples go there as they come, with no level events.
+    live: Option<Box<dyn FnMut(&[f32]) + Send>>,
     resampler: Option<Resampler>,
     channels: usize,
     mono: Vec<f32>,
@@ -58,7 +60,14 @@ pub struct Sink {
 
 impl Sink {
     pub fn new(buf: Arc<Mutex<Vec<f32>>>, tx: Sender<Ev>) -> Self {
-        Sink { buf, tx, resampler: None, channels: 1, mono: Vec::new(), out: Vec::new() }
+        Sink { buf, tx, live: None, resampler: None, channels: 1, mono: Vec::new(), out: Vec::new() }
+    }
+
+    /// A Live call's mic: 16 kHz mono samples handed to `on` as they come, with no buffer and no level events.
+    pub fn live(on: impl FnMut(&[f32]) + Send + 'static) -> Self {
+        let mut sink = Sink::new(Arc::new(Mutex::new(Vec::new())), mpsc::channel().0);
+        sink.live = Some(Box::new(on));
+        sink
     }
 
     fn start(&mut self, rate: u32, channels: usize) {
@@ -75,6 +84,9 @@ impl Sink {
             return;
         }
         let rms = (self.mono.iter().map(|s| s * s).sum::<f32>() / self.mono.len() as f32).sqrt();
+        if let Some(on) = self.live.as_mut() {
+            return on(&self.mono); // a call's frames, straight through: no resampler, no level
+        }
         // Same scale as the Mac helper: about -55 dB is silence, -15 dB is loud speech.
         let level = ((20.0 * rms.max(1e-7).log10() as f64 + 55.0) / 40.0).clamp(0.0, 1.0);
         self.out.clear();
