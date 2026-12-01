@@ -78,4 +78,13 @@ assert.match(rl, /\$\('gvoice'\)\.value = state\.liveVoice/);
 assert.match(guide, /if \(replies\.live\(\)\) \{ state\.liveVoice = v; send\(\{ type: 'ob_livevoice', voice: v \}\); \}/);
 assert.match(page, /<p class="lead" id="voice-lead">/);
 assert.match(src('../../../onboarding/onboarding.css'), /\.rows\[hidden\] \{ display: none; \}/, 'Live hides the mic rows (a grid ignores hidden)');
+// Classic hears with the on-device model, and with no model voice_config leaves the helper off, so the chord and the
+// wake phrase go quiet and nothing says why. The startup fetch is what turns that dead voice into one download: in
+// Classic it is voice that needs it, in Live only the wake word, and the rule itself lives in voicemodel.mjs.
+assert.match(src('../sidekick.mjs'), /const localModelWanted = \(\) => \(voiceModeOf\(config\) === 'classic' \? !!config\.voice : !!config\.wakeWord\);/,
+  'Classic hears with the model, Live only wakes with it');
+assert.match(src('../sidekick.mjs'), /if \(fetchModelOnStart\(\{[^\n]*\)\) startVoiceDownload\(\);/,
+  'and a missing model is fetched, not left silent until someone finds the panel');
+assert.match(src('../sidekick.mjs'), /voiceConfig\(\);\r?\nensureVoiceModel\(\);/, 'at startup, right after the helper has its settings');
+assert.match(src('../sidekick.mjs'), /saveConfig\(\); voiceConfig\(\); menu\(\);\r?\n  ensureVoiceModel\(\);/, 'and on a switch to Classic, where the helper would be stopped for good');
 console.log('voice mode tests: passed');

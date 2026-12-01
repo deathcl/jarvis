@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { downloadModel, isReady, totalBytes } from '../voicemodel.mjs';
+import { downloadModel, fetchModelOnStart, isReady, totalBytes } from '../voicemodel.mjs';
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'jarvis-model-test-'));
 process.on('exit', () => fs.rmSync(TMP, { recursive: true, force: true }));
@@ -77,6 +77,17 @@ assert.equal(isReady(dir2, model), false);
 const ac = new AbortController(); ac.abort();
 await assert.rejects(downloadModel(path.join(TMP, 'd'), { ...opts, signal: ac.signal }), (e) => e.code === 'aborted');
 await assert.rejects(downloadModel(path.join(TMP, 'e'), { ...opts, model: { ...model, files: [{ name: 'missing.bin', size: 5, sha256: 'x' }] }, retries: 1 }), (e) => e.code === 'network');
+
+// Classic hears with the on-device model, and with no model voice_config keeps the voice helper off: the chord and
+// the wake phrase would go quiet with nothing said. So the app fetches it by itself when it starts, once.
+const at = (o) => fetchModelOnStart({ needsModel: true, onboarded: true, needsIt: true, ready: false, status: 'missing', ...o });
+assert.equal(at({}), true, 'set up, something hears with it, no model: fetch it');
+assert.equal(at({ status: 'error' }), true, 'a download that failed is tried again next launch');
+assert.equal(at({ status: 'downloading' }), false, 'one download at a time');
+assert.equal(at({ ready: true, status: 'ready' }), false, 'already there');
+assert.equal(at({ needsIt: false }), false, 'nothing hears with it: leave it alone');
+assert.equal(at({ onboarded: false }), false, 'the first run is the guide\'s, which shows the download as a step');
+assert.equal(at({ needsModel: false }), false, 'macOS hears with Apple\'s speech: there is no model to fetch');
 
 server.close();
 console.log('voice model download tests: passed');

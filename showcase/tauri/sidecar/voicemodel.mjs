@@ -36,6 +36,14 @@ export function isReady(dir, model = MODEL) {
   } catch { return false; }
 }
 
+/**
+ * Whether the app fetches the model by itself when it starts. Windows and Linux hear with it, and with no model
+ * voice_config keeps the voice helper off, so the chord and the wake phrase go quiet with nothing said about why.
+ * The first run is the guide's (it shows the download as a step), and a download under way is left alone.
+ */
+export const fetchModelOnStart = ({ needsModel, onboarded, needsIt, ready, status }) =>
+  !!needsModel && !!onboarded && !!needsIt && !ready && status !== 'downloading';
+
 async function sha256(file) {
   const h = createHash('sha256');
   await pipeline(createReadStream(file), h);

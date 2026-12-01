@@ -39,8 +39,9 @@ import { cancelHighlightOpen, createLiveCall, lookAtArea, openForHighlight } fro
 import { listenThenAsk } from './areaask.mjs';
 import { KEY_NAME as SYNC_KEY, MIN_PASSPHRASE, checkFolder, folderReady, merge as syncMerge, newDevice, prepareFolder, readRemotes, suggestFolders, tooMuchGone, writeOwn } from './sync.mjs';
 import { EMOTES, EchoFilter, ReplyStream, ThoughtFilter } from './reply.mjs';
-import { downloadModel, isReady, modelDir, sizeLabel, totalBytes } from './voicemodel.mjs';
+import { downloadModel, fetchModelOnStart, isReady, modelDir, sizeLabel, totalBytes } from './voicemodel.mjs';
 import { SLOW_TOOLS, copyText, createTools, expand, fitImage, imageBlock, oneYesNoAtATime, winOpen } from './tools.mjs';
+import { makePiAcpTool } from './pi-acp.mjs';
 import { describeMarks } from './marks.mjs';
 import { faviconFor } from './draw.mjs';
 import { QUESTIONS, openNote, answerTurn, wantsSkip, endsChat, splitTurn, plain, stripNote, tourBeats, goalFrom, showcaseBeats } from './intro.mjs';
@@ -707,6 +708,11 @@ const { tools, hands, whereNow, frontNow: frontData, frontBounds, ink, nextTurn 
     return c?.accessToken ? { apiKey: c.accessToken, baseUrl: c.baseUrl } : null;
   },
 });
+const piAcpTool = makePiAcpTool({ ask, allowActions: () => !!config.allowActions });
+if (piAcpTool) {
+  tools.push(piAcpTool);
+  SLOW_TOOLS.add(piAcpTool.name);
+}
 // The app's own manual, read when they ask about Jarvis rather than sent with every request.
 tools.push({
   name: 'about_jarvis',
@@ -2379,6 +2385,9 @@ let langInfo = null; // what the voice helper settled on for it: { id, engine, o
 // Live mode runs the helper even with Classic talking off: a call needs its chord and its mic, not the speech model
 // (in Live the helper has no takes; its wake word opens a call, live_wake).
 const liveTalk = () => canLive(process.platform) && voiceModeOf(config) === 'live';
+// What still hears through the on-device model: Classic hears everything with it (voice on is what starts the helper
+// at all), and in Live only the wake word does.
+const localModelWanted = () => (voiceModeOf(config) === 'classic' ? !!config.voice : !!config.wakeWord);
 const voiceConfig = () => {
   send({ type: 'voice_config', enabled: VOICE_OK && (liveTalk() || (config.voice && voiceReady())), mute: config.muteWhileTalking !== false, sound: !!config.sound, wake: WAKE_OK && !!config.wakeWord, wakeName: config.wakeName || '', lang: MAC ? speechLangId() : 'auto', live: voiceModeOf(config) === 'live', ...(NEEDS_MODEL ? { model: MODEL_DIR } : {}) });
   // The native listening pill beside the cursor stays hidden while the notch capsule is where I appear.
@@ -2415,6 +2424,11 @@ async function getVoiceModel() {
   }
   modelUpdate(true);
 }
+// Classic hears with the on-device model, and with no model voice_config keeps the helper off: nothing hears and
+// nothing says why. Fetch it, the way the guide does, instead of leaving the voice dead until someone finds the panel.
+const ensureVoiceModel = () => {
+  if (fetchModelOnStart({ needsModel: NEEDS_MODEL, onboarded: !onboarding && !!config.onboarded, needsIt: localModelWanted(), ready: voiceReady(), status: voiceModel.status })) startVoiceDownload();
+};
 const startVoiceDownload = () => {
   if (voiceModel.status === 'downloading') return say(`Sigo descargando mi voz: ${Math.floor((voiceModel.done / voiceModel.total) * 100)} % completado.`, 'happy');
   say(`Descargando mi voz (${sizeLabel()}, solo esta vez). Te aviso cuando esté lista.`, 'happy');
@@ -2521,6 +2535,7 @@ function switchVoiceMode(mode) {
   if (!setVoiceMode(config, mode)) return;
   if (voiceModeOf(config) !== was) liveCall.hangUp('switch');
   saveConfig(); voiceConfig(); menu();
+  ensureVoiceModel(); // picking Classic with no speech model is a silent helper: fetch it and say so
   // Picked, not started: Live is the mode now, and saying so is the only sign the pick took. Saying it in Classic is
   // how the call gets opened from here on. (No call on a Mac-only build or without a Gemini key: then the helper gets
   // no live mode from voice_config, and the nod alone marks it.)
@@ -3229,6 +3244,7 @@ midnightClean();
 setTimeout(() => checkUpdates(), 20_000);
 setInterval(() => checkUpdates(), 6 * 3600_000);
 voiceConfig();
+ensureVoiceModel();
 refreshCodex(); // the crew's Codex slots count only once the CLI is checked, so check now, not just when the panel opens
 // First run (or setup never finished): open the guide.
 // v2 added the "Control apps" (Accessibility) permission: people who finished setup before that
