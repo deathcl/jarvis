@@ -1,7 +1,8 @@
 // Audio for a Live call: the microphone streamed as it comes, 16 kHz s16le mono in base64. The twin of
 // voice/livemic.swift, whose frames the app's call already knows (about 21 ms each, a fifth of a second in hundredths).
 //
-// These are the only samples at RATE, so audio.rs's resampler never touches them: frames go out exactly as recorded.
+// audio.rs's Sink hands these to us already at RATE (it resamples the device's own rate, 48 kHz on most USB mics),
+// so a frame is 20 ms of a call's audio and nothing else touches the samples.
 
 use crate::audio::Sink;
 use crate::emit;

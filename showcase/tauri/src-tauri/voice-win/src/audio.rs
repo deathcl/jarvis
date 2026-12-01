@@ -85,7 +85,13 @@ impl Sink {
         }
         let rms = (self.mono.iter().map(|s| s * s).sum::<f32>() / self.mono.len() as f32).sqrt();
         if let Some(on) = self.live.as_mut() {
-            return on(&self.mono); // a call's frames, straight through: no resampler, no level
+            // A call's frames, resampled and with no level events: the device opens at its own rate (48 kHz on most
+            // USB mics) and Gemini takes 16 kHz, so the resampler is what keeps her hearing them at the right speed.
+            self.out.clear();
+            if let Some(r) = self.resampler.as_mut() {
+                r.push(&self.mono, &mut self.out);
+            }
+            return on(&self.out);
         }
         // Same scale as the Mac helper: about -55 dB is silence, -15 dB is loud speech.
         let level = ((20.0 * rms.max(1e-7).log10() as f64 + 55.0) / 40.0).clamp(0.0, 1.0);
@@ -347,6 +353,19 @@ mod tests {
         assert_eq!(whole, pieces);
         // A slow sine survives the box filter almost unchanged.
         assert!((whole[8000] - input[24_000]).abs() < 0.01);
+    }
+
+    // The device opens at its own rate (48 kHz on most USB mics) and a Live call's frames are declared 16 kHz, so
+    // they must be resampled like a take's: at 48 kHz they went out three times too fast and Gemini heard nothing.
+    #[test]
+    fn a_live_call_gets_16_khz_whatever_the_device_rate() {
+        let got = Arc::new(Mutex::new(Vec::new()));
+        let into = got.clone();
+        let mut sink = Sink::live(move |s: &[f32]| into.lock().unwrap().extend_from_slice(s));
+        sink.start(48_000, 1);
+        sink.feed(&vec![0.5; 48_000]);
+        let n = got.lock().unwrap().len();
+        assert!((15_990..=16_000).contains(&n), "one second at 48 kHz is {} samples at 16 kHz", n);
     }
 
     #[test]
