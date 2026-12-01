@@ -425,7 +425,7 @@ const PANEL = LINUX ? 'the panel (Open Panel… in my tray icon\'s menu, or open
 // What the shortcuts are on Wayland: whatever keys they bound to these commands in their desktop's settings.
 // JARVIS_LAUNCH: how this copy is started (the app says: plain jarvis for a package, the AppImage's path for one).
 const LAUNCH = process.env.JARVIS_LAUNCH || 'jarvis';
-const BIND = Object.fromEntries(['summon', 'talk', 'ask', 'list', 'panel'].map((k) => [k, `${LAUNCH} --${k}`]));
+const BIND = Object.fromEntries(['summon', 'talk', 'ask', 'list', 'panel', 'new'].map((k) => [k, `${LAUNCH} --${k}`]));
 
 const auth = openAuth();
 // OpenRouter's and OpenCode's full model lists (gg-core ships only a few of each), cached next to the sessions.
@@ -2483,11 +2483,18 @@ function onVoice(m) {
 
 const overlays = () => send({ type: 'overlays', ids: ['sidekick'] });
 
-// What a second launch asked for (jarvis --list | --talk | --ask).
+// What a second launch asked for (jarvis --list | --talk | --ask | --new).
 async function onCli(action) {
   logLine('cli', { action });
   if (action === 'list') return showList({ seconds: 20, toggle: true });
   if (action === 'ask') return onMenu('ask');
+  // A new conversation even if one is going: what's running is stopped, whatever was waiting is let go, then the
+  // conversation is swapped as the menu's New does (which says so, and never swaps an empty one).
+  if (action === 'new') {
+    if (busy) await onMenu('stop', 'new');
+    while (queued) await running;
+    return onMenu('new');
+  }
   if (action !== 'talk' || !VOICE_OK) return;
   if (!config.voice) return say(`La voz está desactivada. Actívala en la página «Escucha» de ${PANEL}.`, 'happy');
   if (!voiceReady()) return startVoiceDownload();
@@ -2550,7 +2557,7 @@ async function onMenu(id, via) {
   else if (id === 'stop') { const cancelled = busy; if (busy) logLine('stopped', { by: via === 'esc' ? 'esc' : 'stop' }); endIntro(); controller?.abort(); speech.stop(); ink.stop(cancelled); }
   else if (id === 'new') {
     endIntro();
-    freshSession('new'); menu();
+    if (session?.messages.length) { freshSession('new'); menu(); } // already empty (jarvis --new): only said
     say('Empezamos de cero. ¿Qué hacemos?', 'happy');
   } else if (id.startsWith('forget:')) { await forgetFact(id.slice(7)); menu(); }
   else if (id === 'panel') send({ type: 'panel_show' });
