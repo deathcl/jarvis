@@ -383,8 +383,17 @@ const setup = ({ tools = [], key = 'k', answer = null, newTurn, now } = {}) => {
   assert.match(voiceRs, /Some\("live_wake"\) => Some\(json!\(\{ "type": "live_wake" \}\)\)/, 'Rust passes live_wake on to the sidecar');
   assert.match(src, /m\.type === 'live_hangup'\) \{ if \(!liveCall\.hangUp\(m\.via === 'esc' \? 'esc' : 'tap'\)\) ui\(\{ kind: 'live', state: 'closed' \}\); \}/,
     "the overlay's Esc hangs up through the same path, and with no call left (a respawned sidecar) it still tells the overlay the call is closed so Esc is let go");
-  // Live mode starts the helper even with Classic talking off (macOS: the only helper with a Live mic).
-  assert.match(src, /const liveTalk = \(\) => MAC && voiceModeOf\(config\) === 'live';/);
+  // Live mode starts the helper even with Classic talking off.
+  assert.match(src, /const liveTalk = \(\) => canLive\(process\.platform\) && voiceModeOf\(config\) === 'live';/);
+  const plat = fs.readFileSync(new URL('../platform.mjs', import.meta.url), 'utf8');
+  assert.match(plat, /export const canLive = \(platform\) => platform === 'darwin' \|\| platform === 'win32';/, 'macOS and Windows helpers both stream a call\'s mic');
+  // Both helpers answer the same live messages: the Windows one hands the mic straight over to audio.rs's live sink.
+  const winRs = fs.readFileSync(new URL('../../src-tauri/voice-win/src/main.rs', import.meta.url), 'utf8');
+  assert.match(winRs, /Some\("live_mode"\) => self\.set_live_mode/, 'the Windows helper takes the live_mode voice_config sends');
+  assert.match(winRs, /Some\("live_capture"\) => self\.set_live_capture/, "and opens the call's mic when Live asks for it");
+  assert.match(winRs, /audio::open_mic\(live::live_sink\(\)\)/, 'the call\'s mic is the shared sink, so --test-audio stands in for it too');
+  const winLive = fs.readFileSync(new URL('../../src-tauri/voice-win/src/live.rs', import.meta.url), 'utf8');
+  assert.match(winLive, /emit\(json!\(\{ "type": "pcm", "data": base64\(frame\) \}\)\)/, 'and its frames go out as the same 21 ms frames the Mac helper sends');
   assert.match(src, /type: 'voice_config', enabled: VOICE_OK && \(liveTalk\(\) \|\| \(config\.voice && voiceReady\(\)\)\),/);
   // One source for the helper's live mode: voice_config. A restarted helper is sent the whole config again.
   assert.match(src, /m\.type === 'voice_ready'\) \{[^\n]*voiceConfig\(\);/);

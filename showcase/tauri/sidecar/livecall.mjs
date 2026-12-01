@@ -15,7 +15,7 @@ const ERRORS = {
   network: "No se pudo conectar con Gemini Live. Comprueba tu conexión a Internet o cambia al modo Clásico.",
   dropped: 'Se interrumpió la llamada en vivo. ¿Quieres cambiar al modo Clásico para seguir hablando?',
   mic: "No puedo usar el micrófono para la llamada en vivo. ¿Quieres cambiar al modo Clásico?",
-  mic_permission: "macOS no permite usar el micrófono en la llamada en vivo. Activa Jarvis en los ajustes de privacidad que acabo de abrir o cambia al modo Clásico.",
+  mic_permission: "El sistema no permite usar el micrófono en la llamada en vivo. Activa Jarvis en los ajustes de privacidad que acabo de abrir o cambia al modo Clásico.",
 };
 export const liveErrorText = (reason) => ERRORS[reason] ?? ERRORS.dropped;
 export const SWITCH_TO_CLASSIC = 'Cambiar a Clásico';

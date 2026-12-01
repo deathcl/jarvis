@@ -89,6 +89,9 @@ export const hasWakeWord = (platform) => platform === 'darwin' || needsVoiceMode
  *  helper is there (Jarvis sets JARVIS_HANDS to it). */
 export const hasHands = (platform, hands) => platform === 'darwin' || !!hands;
 
+/** A Gemini Live call's mic: the helper streams it (16 kHz PCM as live_pcm) on macOS and Windows. */
+export const canLive = (platform) => platform === 'darwin' || platform === 'win32';
+
 /** Ask About an Area (the snap shortcut and menu item): the helper's area selection, on macOS and Windows.
  *  Linux has no hands helper yet, so none of the three below. */
 export const canSnap = (platform, hands) => platform === 'darwin' || (platform === 'win32' && !!hands);
