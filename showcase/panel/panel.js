@@ -790,7 +790,7 @@
     return [
       group('Modo de voz', 'Cómo hablo contigo.', null,
         picks('Modo de voz', [['classic', 'Clásico'], ['live', 'En vivo']], state.voiceMode ?? 'classic', (x) => act(`voicemode_${x}`), 'voicemode',
-          { classic: 'Escucho, pienso y después hablo, una frase a la vez.', live: 'Una llamada de Gemini Live con manos libres: puedes interrumpirme cuando quieras.' })),
+          { classic: 'Escucho, pienso y después hablo, una frase a la vez.', live: 'Una llamada de Gemini Live con manos libres: puedes interrumpirme cuando quieras. Si ya está puesto, pulsa En vivo otra vez para abrir la llamada.' })),
       group('Respuestas de voz', 'Escúchame además de leerme.', null,
         picks('Respuestas', [['text', 'Solo texto'], ['voice', 'Voz y texto']], state.replies, (x) => {
           if (x === 'voice' && !hasKey) { ui.key = tts; render(`key-${tts}`); note(`Añade una clave de ${T} para oírme hablar.`); return; }

@@ -2521,7 +2521,12 @@ function switchVoiceMode(mode) {
   if (!setVoiceMode(config, mode)) return;
   if (voiceModeOf(config) !== was) liveCall.hangUp('switch');
   saveConfig(); voiceConfig(); menu();
+  // Picked, not started: Live is the mode now, and saying so is the only sign the pick took. Saying it in Classic is
+  // how the call gets opened from here on. (No call on a Mac-only build or without a Gemini key: then the helper gets
+  // no live mode from voice_config, and the nod alone marks it.)
+  if (mode === 'live' && voiceModeOf(config) === 'live') say(LIVE_PICKED, 'happy');
 }
+const LIVE_PICKED = 'Modo en vivo activado: mantén pulsadas las teclas de hablar para abrir la llamada, o di «Hola Jarvis».';
 
 async function onMenu(id, via) {
   if (id === 'show') ui({ kind: 'summon', show: true });
@@ -2611,6 +2616,12 @@ async function onMenu(id, via) {
   else if (id.startsWith('local:remove:')) removeServer(id.slice(13));
   else if (id.startsWith('size:') && SIZES.some(([s]) => s === id.slice(5))) { config.size = id.slice(5); saveConfig(); ui({ kind: 'size', size: config.size }); menu(); }
   else if (id.startsWith('look:')) setLook(id.slice(5));
+  // «En vivo» when Live is already the mode opens the call: a picker never presses its own value, so this pair of
+  // keys is sent any time it's pressed, and reading it as a plain switch left the button doing nothing.
+  else if (id === 'voicemode_live' && voiceModeOf(config) === 'live') {
+    if (!liveCall.open) { interruptQuietly('live'); speech.stop(); }
+    liveCall.toggle().catch((e) => console.error('live', e));
+  }
   else if (/^voicemode_(classic|live)$/.test(id)) switchVoiceMode(id.slice(10));
   else if (id === 'replies:text') setReplies('text');
   else if (id === 'replies:voice') setReplies('voice');

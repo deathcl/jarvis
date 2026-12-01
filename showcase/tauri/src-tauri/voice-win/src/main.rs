@@ -508,15 +508,14 @@ impl Voice {
         }
         self.live_mode = on;
         log(if on { "live mode on" } else { "live mode off" });
-        if self.phase == Phase::Wake {
-            self.stop_wake();
-        } else if self.phase != Phase::Idle {
+        // The wake word keeps listening, mic and all (tick_keys starts it if it wasn't): in Live it's how a call opens
+        // by voice. Only a take in progress is dropped, and the call's own mic closes when it opens.
+        if !matches!(self.phase, Phase::Idle | Phase::Wake) {
             self.cancel();
         }
         if !on {
             self.stop_live_mic();
         }
-        self.stop_audio();
         self.wake_cooldown_until = 0.0;
     }
 
@@ -530,6 +529,10 @@ impl Voice {
         }
         if self.live_mic.is_some() {
             return;
+        }
+        // The call's mic takes over from wake listening: one mic, one reader.
+        if self.phase == Phase::Wake {
+            self.stop_wake();
         }
         if !keys::mic_allowed() {
             log("live: the microphone is blocked by Windows");
@@ -555,6 +558,8 @@ impl Voice {
     fn stop_live_mic(&mut self) {
         if self.live_mic.take().is_some() {
             log("live: microphone off");
+            // The call had the mic, not a failure: the phrase listens again at once.
+            self.wake_retry_at = 0.0;
         }
     }
 
@@ -1340,15 +1345,46 @@ mod tests {
     #[test]
     fn live_mode_turns_the_talk_chord_into_the_calls_own_tap() {
         let (mut v, _jobs, wav) = voice();
+        wake_cmd(&mut v, "wake", true);
         live_cmd(&mut v, "live_mode", true);
         assert!(v.live_mode);
+        v.tick();
+        // No call yet: the phrase still has to be heard, or nobody could open one by voice.
+        assert_eq!(v.phase, Phase::Wake);
+        assert!(v.source.is_some(), "on the mic it was already listening with");
+        assert!(v.wake_on, "Live mode leaves the wake word as the user set it");
         // In Live mode the chord is the call's: no take starts, the app opens or hangs up the call.
         let now = v.now();
         v.tick_keys(now, keys::Held { mods: v.chord, altgr: false });
         assert!(took().is_some_and(|m| m["type"] == "live_toggle"), "the app is told to open or hang up");
         assert!(v.source.is_none(), "no take mic was opened");
+        assert!(v.live_mic.is_none());
         live_cmd(&mut v, "live_mode", false);
         assert!(!v.live_mode);
+        let _ = std::fs::remove_file(wav);
+    }
+
+    #[test]
+    fn live_mode_keeps_wake_listening_until_the_call_takes_the_mic() {
+        let (mut v, jobs, wav) = voice();
+        wake_cmd(&mut v, "wake", true);
+        v.tick();
+        assert_eq!(v.phase, Phase::Wake);
+        live_cmd(&mut v, "live_mode", true);
+        v.tick();
+        assert_eq!(v.phase, Phase::Wake, "Live mode left the phrase alone, so a call can still be opened by voice");
+        assert!(v.source.is_some(), "and the mic it listens on stays open");
+        // The call's mic: the same mic, now feeding the call, and no wake read on top of it.
+        live_cmd(&mut v, "live_capture", true);
+        assert!(v.live_mic.is_some());
+        assert_eq!(v.phase, Phase::Idle);
+        v.tick();
+        assert!(jobs.try_recv().is_err(), "nothing is read for the phrase while the call has the mic");
+        // Hung up: the phrase listens again.
+        live_cmd(&mut v, "live_capture", false);
+        v.tick();
+        assert_eq!(v.phase, Phase::Wake);
+        assert!(v.source.is_some());
         let _ = std::fs::remove_file(wav);
     }
 
