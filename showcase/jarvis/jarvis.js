@@ -16,16 +16,6 @@
   });
   const DOTS = { default: sphere(520), small: sphere(260) };
 
-  // HUD glyphs for the blob's moments, drawn as read-outs beside the globe: heart, bolt, alarm, anger, flame.
-  const GLYPH = {
-    heart: ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'],
-    bolt: ['...##', '..##.', '.##..', '#####', '..##.', '.##..', '##...'],
-    excl: ['##', '##', '##', '##', '..', '##'],
-    clock: ['..###..', '.#...#.', '#..#..#', '#..##.#', '#.....#', '.#...#.', '..###..'],
-    anger: ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'],
-    flame: ['..#...', '..##..', '.###.#', '.#####', '######', '##.###', '#...##', '.####.'],
-  };
-
   R.jarvis = {
     // Voice level: rises while it talks or hears you, settles to a slow breath otherwise.
     level(st) {
@@ -123,33 +113,5 @@
       if (st.mode === 'think') { const a = t * 5; put(cx + Math.cos(a) * r, cy + Math.sin(a) * r, L); }
     },
 
-    // The blob's moments as HUD read-outs: a bracketed panel with the glyph, a pulsing ring and a short label.
-    // Returns nothing; draws with put. gx, gy: the panel's bottom-centre cell.
-    readout(k, gx, gy, icon, a, dur, small) {
-      const { put, L } = k;
-      const rows = GLYPH[icon];
-      if (!rows) return;
-      const sc = small ? 1 : 2, w = rows[0].length * sc, h = rows.length * sc;
-      // Brackets fly out from the glyph and settle; they close again at the end.
-      const open = smooth(a / 0.22) * (1 - smooth((a - (dur - 0.2)) / 0.2));
-      if (open < 0.02) return;
-      const pad = Math.round(2 + 2 * open), x0 = gx - Math.ceil(w / 2) - pad, x1 = gx + Math.floor(w / 2) + pad, y0 = gy - h - pad * 2, y1 = gy;
-      const arm = Math.max(1, Math.round(3 * open));
-      for (const [x, y, dx, dy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) {
-        for (let i = 0; i <= arm; i++) { put(x + dx * i, y, L - 1); put(x, y + dy * i, L - 1); }
-      }
-      // A scan line drops through the panel as it opens.
-      if (a < 0.4) { const sy = Math.round(y0 + (y1 - y0) * (a / 0.4)); for (let x = x0 + 1; x < x1; x++) put(x, sy, 2); }
-      // The glyph: hot cells, flickering in like a projector for its first moment.
-      if (a > 0.12) rows.forEach((row, j) => {
-        for (let i = 0; i < row.length; i++) if (row[i] === '#') {
-          if (a < 0.3 && ((i * 7 + j * 3 + Math.floor(a * 40)) % 3) === 0) continue;
-          for (let p = 0; p < sc; p++) for (let q = 0; q < sc; q++) put(gx - Math.ceil(w / 2) + i * sc + q, y0 + pad + j * sc + p, L);
-        }
-      });
-      // A small bar under the panel fills over the moment, like a HUD timer.
-      const fill = Math.round((x1 - x0 - 2) * clamp(a / dur, 0, 1));
-      for (let x = 0; x <= x1 - x0 - 2; x++) put(x0 + 1 + x, y1 + 2, x <= fill ? 2 : 1);
-    },
   };
 })();

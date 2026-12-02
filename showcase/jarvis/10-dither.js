@@ -201,27 +201,6 @@
           for (let k = 0; k < thick; k++) put(b.x + i, b.y + dy - k, 0);
         }
       };
-      const ICONS = {
-        heart: ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'],
-        bolt: ['...##', '..##.', '.##..', '#####', '..##.', '.##..', '##...'],
-        excl: ['##', '##', '##', '##', '..', '##'],
-        clock: ['..###..', '.#...#.', '#..#..#', '#..##.#', '#.....#', '.#...#.', '..###..'],
-        anger: ['.##.##.', '##...##', '.......', '##...##', '.##.##.'],
-        flame: ['..#...', '..##..', '.###.#', '.#####', '######', '##.###', '#...##', '.####.'],
-      };
-      const bubble = (gx, gy, icon) => {
-        const rows = ICONS[icon], sc = P < 6 && form === 'default' ? 2 : 1, h = rows.length * sc, w = rows[0].length * sc;
-        const x0 = gx - Math.ceil(w / 2) - 2, y0 = gy - h - 3, x1 = x0 + w + 3, y1 = gy;
-        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-          const corner = (x === x0 || x === x1) && (y === y0 || y === y1);
-          if (corner) continue;
-          const edge = x === x0 || x === x1 || y === y0 || y === y1;
-          put(x, y, edge ? 0 : L);
-        }
-        put(x0 + 1, y1 + 1, 0); put(x0 + 2, y1 + 1, 0); put(x0 + 1, y1 + 2, 0); put(x0 + 2, y1, L);
-        const ink = icon === 'heart' || icon === 'flame' ? 1 : 0;
-        rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') for (let a = 0; a < sc; a++) for (let b = 0; b < sc; b++) put(x0 + 2 + i * sc + b, y0 + 2 + j * sc + a, ink); });
-      };
       const drawHands = (bx, by) => {
         if (arms < 0.12 || form === 'cursor' || look === 'jarvis') return;
         // Floating mitts, no arms: they pop out of the body edge and stay readable over it.
@@ -835,15 +814,6 @@
             if (q.size === 1) disc(gx, gy, q.life > 0.5 ? 1 : 0, q.life > 0.5 ? 1 : 0, q.lvl);
             else if (q.size === 2 && q.life > 0.45) { put(gx, gy, q.lvl); put(gx - 1, gy, q.lvl - 1); put(gx + 1, gy, q.lvl - 1); put(gx, gy - 1, q.lvl - 1); put(gx, gy + 1, q.lvl - 1); }
             else put(gx, gy, q.lvl);
-          }
-          if (act && act.a > 0.18 && act.a < act.dur - 0.15 && !plug?.calm?.()) {
-            const icon = { wave: 'heart', hype: 'bolt', remind: act.a % 1.2 < 0.6 ? 'excl' : 'clock', upset: 'anger', motivate: 'flame' }[A];
-            const side = A === 'remind' && hands[0].x > hands[1].x - R ? -1 : 1;
-            const sf = env.safe ?? {}, top = Math.ceil(((sf.top ?? 0) + R * 0.9) / P);
-            const gx = clamp(Math.round((bx + side * R * 0.95) / P), Math.ceil(((sf.left ?? 0) + R * 0.4) / P), Math.floor((env.w - (sf.right ?? 0) - R * 0.4) / P));
-            const gy = Math.max(top, Math.round((by - R * 1.3) / P) - Math.round(Math.abs(Math.sin(act.a * 6))));
-            if (look === 'jarvis') Jarvis.jarvis?.readout({ put, L }, gx, gy, icon, act.a, act.dur, !(P < 6 && form === 'default'));
-            else bubble(gx, gy, icon);
           }
           plug?.gridOver?.(env);
           pd = dx1 >= dx0 ? [dx0, dy0, dx1 + 1, dy1 + 1] : null;
