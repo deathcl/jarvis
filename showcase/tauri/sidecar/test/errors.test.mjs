@@ -90,6 +90,12 @@ const CASES = [
   ['reply', new Error('Not logged in'), 'OpenAI', "Falló el acceso a OpenAI. Inicia sesión de nuevo."],
   ['reply', new Error('429 Too Many Requests: rate limit reached'), 'OpenAI', "Alcancé el límite del modelo. Elige otro."],
   ['reply', new Error('You exceeded your current quota (insufficient_quota)'), 'OpenAI', "Sin crédito. Añade saldo o cambia de modelo."],
+  // Claude Code y las cuentas de crédito: el aviso nombra el límite, no un «algo falló».
+  ['reply', new Error('Your account is out of credits. Add credits to continue.'), 'Anthropic', "Sin crédito. Añade saldo o cambia de modelo."],
+  ['reply', new Error('Your usage credits are exhausted for this period.'), 'Anthropic', "Sin crédito. Añade saldo o cambia de modelo."],
+  ['reply', new Error('Claude Code: weekly limit reached. Resets Monday.'), 'Anthropic', "Alcancé el límite del modelo. Elige otro."],
+  ['reply', new Error('You have reached your weekly limit for Claude Code.'), 'Anthropic', "Alcancé el límite del modelo. Elige otro."],
+  ['reply', new Error('You have reached your limit for this period.'), 'Anthropic', "Alcancé el límite del modelo. Elige otro."],
   ['reply', new Error('529 {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}'), 'Anthropic', "Anthropic tiene problemas. Reintenta más tarde."],
   ['reply', new Error('prompt is too long: 250000 tokens > 200000 maximum'), 'Anthropic', "La conversación es muy larga. Inicia otra."],
   ['reply', new Error('The model `gpt-9` does not exist or you do not have access to it.'), 'OpenAI', "Ese modelo no está disponible. Elige otro."],

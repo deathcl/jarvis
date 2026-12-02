@@ -40,8 +40,8 @@ const AREAS = {
     known: [
       ['E21', /Claude Code is updating/i, () => 'Claude Code se actualiza. Reintenta en un minuto.'],
       ['E22', /not logged in|NotLoggedIn|\b401\b|unauthori[sz]ed|invalid_grant|token refresh failed|authentication_error|(?:invalid|incorrect).{0,6}api.?key/i, (c) => `Falló el acceso a ${c.who}. Inicia sesión de nuevo.`, false, 'model'],
-      ['E23', /insufficient_quota|credit balance|billing|payment required|\b402\b/i, () => 'Sin crédito. Añade saldo o cambia de modelo.', false, 'model'],
-      ['E24', /usage.?limit|quota|rate.?limit|\b429\b|too many requests/i, () => "Alcancé el límite del modelo. Elige otro.", false, 'model'],
+      ['E23', /insufficient_quota|credit balance|billing|payment required|\b402\b|out of credits|usage credits/i, () => 'Sin crédito. Añade saldo o cambia de modelo.', false, 'model'],
+      ['E24', /usage.?limit|quota|rate.?limit|\b429\b|too many requests|weekly limit|reached your (?:usage|weekly|credit|message) limit|reached your limit for this/i, () => "Alcancé el límite del modelo. Elige otro.", false, 'model'],
       ['E25', /context.{0,20}(?:length|window)|prompt is too long|too many tokens|maximum context|exceeds the available context/i, () => 'La conversación es muy larga. Inicia otra.'],
       ['E26', /model_not_found|model.{0,60}(?:not found|does not exist|not available|not supported)|(?:issue with the|no access to the|access to this|could not find|can't find|invalid) (?:selected )?model|model (?:may|might) not exist/i, () => "Ese modelo no está disponible. Elige otro.", false, 'model'],
       // A model on this computer (Ollama, LM Studio) that didn't load or ran out of memory (#107). Before E28: Ollama's
