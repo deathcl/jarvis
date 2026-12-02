@@ -434,9 +434,29 @@
 
   // ---------------------------------------------------------------- Memory
   // Two tabs, What I remember and Commitments, each a page at a time; Get to know me at the end of the tab row.
+  // La memoria Hindsight: opcional, apagada por defecto, y el servicio se ejecuta en este mismo equipo.
+  function hindsightSettings() {
+    const h = state.hindsight ?? { on: false, phase: 'off' };
+    const messages = {
+      off: 'Enciéndela cuando el servicio Hindsight esté en marcha. Tus hechos guardados siguen disponibles aquí.',
+      checking: 'Conectando con Hindsight…',
+      ready: `Conectada${h.ms != null ? ` · última búsqueda ${h.ms} ms` : ''}. Buscando entre tus hechos guardados.`,
+      offline: 'Hindsight no responde. Uso la memoria local. Arranca el servicio y vuelve a comprobar.',
+      invalid: 'La dirección de Hindsight no vale. El servicio tiene que estar en este mismo equipo.',
+    };
+    return [
+      el('div', { className: 'group' },
+        toggle('Memoria Hindsight', 'Encuentra hechos guardados aunque los digas con otras palabras.', h.on, () => act('hindsight'), 'hindsight'),
+        el('div', { className: 'setting' },
+          el('p', { className: 'usage', role: 'status', textContent: messages[h.phase] ?? messages.off }),
+          h.on ? link('Comprobar otra vez', () => act('hindsight_check'), { k: 'hindsight_check', disabled: h.phase === 'checking' }) : null),
+        el('p', { className: 'usage', textContent: 'Los hechos guardados se comparten con tu proveedor de modelo. Si la apagas, lo que Hindsight ya tiene se queda donde está.' })),
+    ];
+  }
   function memory() {
     const on = ui.mtab === 'commits' ? 'commits' : 'facts';
     return [
+      ...hindsightSettings(),
       el('div', { className: 'mhead' },
         tabRow('Memoria', 'mem-panel', [['facts', 'Lo que recuerdo'], ['commits', 'Compromisos']], on, (id) => { ui.mtab = id; }),
         link('Conóceme', () => act('intro', true), { k: 'intro', disabled: state.intro })),

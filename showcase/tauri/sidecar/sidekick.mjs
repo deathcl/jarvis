@@ -29,8 +29,10 @@ import { createInterface } from 'node:readline';
 import {
   addFact, applySynced, syncSnapshot, DIR as STORE_DIR, repeatLabel, startOfDay, applyFold, approxTokens, archiveFolded, clearFacts, clearFinished, compactTrigger, fitContext, flushWrites, forgetFact, isSummary, listItems, listFacts, nextDue, pickFacts, planFold,
   touchFacts, forDisk, forProvider, loadLatestSession, newSession, openCommitments, pruneSessions, readJson, saveSession, takeDueReminders, updateCommitment, writeJson,
-} from './store.mjs';
+  onFactsChanged } from './store.mjs';
 import { foldInput, foldPrompt, memoryFacts, oneAtATime, oneShot, parseBrain, parseSkill, shouldLearn, skillInput, skillPrompt, soundsWrong, transcript } from './brain.mjs';
+import { selectTrialFacts } from './hindsight.mjs';
+import { createHindsightSettings, hindsightOn } from './hindsight-settings.mjs';
 import { briefNote } from './brief.mjs';
 import { CHECK_MS, DEFAULT_DISTRACTIONS, check as focusCheck, parseDistractions, startBlock } from './focus.mjs';
 import { saveCardImage } from './cardimage.mjs';
@@ -910,13 +912,14 @@ The <live-state> block at the top of the user's newest message is the current st
 
 // Made once per request. `context` (the latest user message) picks which facts are relevant. → { turn, memory }
 let lastFactIds = [];
+let recalledFacts = []; // Lo que Hindsight recuperó para esta petición; se revalida contra los hechos actuales.
 let frontNow = ''; // set just before each request (whereNow)
 const crewLine = () => { const t = crewText(crewNow(), (sp) => modelName(sp.model), config.delegate); return t ? `${t}\n` : ''; };
 // live: for a Live call, with its own Voice line, and the facts the last Classic request used are left alone.
 // Other apps in a call: one-shot actions stay here; a long task goes to an operator agent on Classic's model (agents.mjs).
 const LIVE_VOICE_LINE = () => `- Voice: this is a Live call: ${userName} just talks, with nothing to hold, and you hear when they stop${HOTKEYS_OK ? `; a tap of ${talkWords()} hangs up` : ''}${MAC && keys().highlight ? `; holding ${highlightWords()} and circling something shows it to you` : ''}.${HANDS_OK ? `\n- Other apps in this call: do one click, one scroll or opening a link yourself, then take_screenshot after each step to check it worked before the next (nothing changed: try a different step, never the same one again). Filling in a few fields from what you know about them is the exception: do it yourself, as the fill-in rule says, since an operator doesn't know the values. A task with many steps across apps or windows (filling a long form, copying things from one app into another, several clicks in a row) is too long for a call: call send_agent with type operator and a complete brief (every app, page, name and value), and only once it has started say one short line ("My operator's on it, I'll tell you when it's done"); if it fails, say plainly that it didn't start and why. Then keep talking with ${userName}. While an operator works, don't use act_in_app yourself; when its news comes, tell them briefly.` : ''}`;
 const livePrompt = (context = '', { live = false } = {}) => {
-  const facts = pickFacts(context, 40), total = listFacts().length;
+  const facts = selectTrialFacts(listFacts(), pickFacts(context, 40), recalledFacts), total = listFacts().length;
   // Which skills go beside the request: the ones its words fit, out of every saved one (there can be hundreds).
   const skillsPart = (context) => {
     const all = listSkills();
@@ -1357,6 +1360,10 @@ const logLine = (kind, data) => {
   fs.mkdir(LOG_DIR, { recursive: true, mode: 0o700 }).then(() => fs.appendFile(path.join(LOG_DIR, `${day}.log`), line, { mode: 0o600 })).catch(() => {});
 };
 
+const hindsight = createHindsightSettings({ dir: STORE_DIR, facts: listFacts, log: logLine, changed: () => setImmediate(panel) });
+hindsight.setEnabled(hindsightOn(config)).catch(() => logLine('hindsight_failed', { operation: 'setup' }));
+onFactsChanged((facts) => hindsight.sync(facts));
+
 // ---------- problems ----------
 // Every error someone sees is worded by errors.mjs: one short line. The raw error goes to the log (scrubbed) and is
 // kept as the last problem, which Copy details in the guide and the panel puts on the clipboard.
@@ -1524,6 +1531,8 @@ async function prompt(text, image = null, note = '', byVoice = false, news = nul
   menu();
   controller = new AbortController();
   agent.setSignal(controller.signal);
+  hindsight.sync(listFacts());
+  recalledFacts = !news && !intro ? await hindsight.recall(text) : [];
   // "Send an agent to…": the agents' corner hatches one instead of the thought cloud while the brief is written.
   const agentish = !intro && !news && wantsAgent(text);
   turnImage = image;
@@ -2483,6 +2492,7 @@ function panelState() {
     recent: activity.recent,
     usage: usageToday.requests ? { requests: usageToday.requests, tokens: usageToday.tokens } : null,
     facts: listFacts().slice().reverse().map((f) => ({ id: f.id, text: f.text })),
+    hindsight: hindsight.state(),
     jobs: listJobs().map(jobRow),
     connections: mcp.status(),
     skills: listSkills().map((k) => ({ slug: k.slug, name: k.name, description: k.description, readonly: !!k.readonly })), learnSkills: config.learnSkills !== false,
@@ -2833,6 +2843,14 @@ async function onMenu(id, via) {
   }
   else if (id === 'askconnect') await typeToAsk({ value: 'Conecta mi ' });
   else if (id === 'learnskills') { config.learnSkills = config.learnSkills === false; saveConfig(); if (!config.learnSkills) dropLearn(); menu(); }
+  else if (id === 'hindsight') {
+    config.hindsight = !hindsight.state().on;
+    recalledFacts = []; liveBlocks.clear();
+    saveConfig();
+    hindsight.setEnabled(config.hindsight).catch(() => panelNote('La memoria Hindsight no está disponible. La memoria local sigue funcionando.', true));
+    menu();
+  }
+  else if (id === 'hindsight_check') await hindsight.check();
   else if (id === 'morningbrief') { config.morningBrief = !config.morningBrief; saveConfig(); menu(); }
   else if (id === 'brieftodoist' && HANDS_OK) { config.briefTodoist = !config.briefTodoist; saveConfig(); menu(); }
   else if (id === 'focusstop') stopFocus(true);
@@ -3259,6 +3277,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   agents.stopAll();
   mcp.dispose();
   closeSpare();
+  hindsight.close();
   Promise.race([flushWrites(), new Promise((r) => setTimeout(r, 3000))]).finally(() => process.exit(0));
 });
 

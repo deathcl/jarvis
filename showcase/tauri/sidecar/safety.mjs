@@ -511,6 +511,17 @@ export function isPrivateAddress(ip) {
   return a === '::' || a === '::1' || /^f[cd]/.test(a) || /^fe[89ab]/.test(a) || /^ff/.test(a) || /^64:ff9b:/.test(a) || /^0*:/.test(a) && /^[0:]*(:1)?$/.test(a);
 }
 
+// Solo el servicio local de memoria, y solo como origen literal: sin usuario ni contraseña, sin ruta, sin query
+// ni fragmento. Un nombre de host resolvería por DNS (rebinding) y el cliente de memoria rechaza las redirecciones.
+export function checkMemoryEndpoint(url) {
+  try {
+    const u = new URL(String(url));
+    if (!['http:', 'https:'].includes(u.protocol) || !['127.0.0.1', '[::1]'].includes(u.hostname)
+      || u.username || u.password || u.pathname !== '/' || u.search || u.hash) return verdict(BLOCK, 'La memoria opcional exige un origen literal de loopback por HTTP.');
+    return verdict(SAFE);
+  } catch { return verdict(BLOCK, 'Esa dirección de memoria no es válida.'); }
+}
+
 /** web_fetch: public web pages only, so a web page can't steer Sidekick into the user's router or local apps.
  *  checkFetch also checks the addresses a name resolves to, before each request and redirect hop. */
 export function checkUrl(url) {

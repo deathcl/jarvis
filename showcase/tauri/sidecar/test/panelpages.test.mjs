@@ -20,11 +20,16 @@ assert.ok(navPages.includes('custom') && /function customPage\(\)/.test(js), 'la
 assert.match(html, /id="nav-custom"[^>]*>IA propia</);
 assert.match(js, /type: 'panel_custom'/);
 assert.ok(!/console\.log|TODO|FIXME/.test(js.slice(js.indexOf('function customPage()'), js.indexOf('function customPage()') + 6000)), 'sin restos');
-// IA propia: NVIDIA NIM de serie y cualquier endpoint compatible con OpenAI.
-assert.ok(navPages.includes('custom') && /function customPage\(\)/.test(js), 'la página IA propia');
-assert.match(html, /id="nav-custom"[^>]*>IA propia</);
-assert.match(js, /type: 'panel_custom'/);
-assert.ok(!/console\.log|TODO|FIXME/.test(js.slice(js.indexOf('function customPage()'), js.indexOf('function customPage()') + 6000)), 'sin restos');
+// Memoria Hindsight: apagada por defecto, con su estado y su comprobación, y sin jerga en inglés.
+assert.match(js, /function hindsightSettings\(\)/);
+assert.match(js, /act\('hindsight'\)/);
+assert.match(js, /act\('hindsight_check'\)/);
+const hInd = js.indexOf('function hindsightSettings()');
+const hBlock = js.slice(hInd, js.indexOf('function memory()', hInd));
+for (const k of ['off', 'checking', 'ready', 'offline', 'invalid']) {
+  assert.ok(hBlock.includes(k + ':'), `la fase ${k} tiene su mensaje`);
+}
+assert.ok(!/Hindsight (is|unavailable|memory)/.test(hBlock), 'los mensajes van en español');
 
 // About: no button, pane, render code or link left.
 assert.ok(!navPages.includes('about') && !/nav-about|pane-about/.test(html));
