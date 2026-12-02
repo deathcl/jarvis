@@ -1389,7 +1389,7 @@ fn overlays_stale(built: &[Screen], now: &[Screen], have: usize, roster: usize) 
 /// The overlays were built at launch and when the roster changed, and never again. Started while the only display
 /// slept, Jarvis listed no screens, built no overlay and never showed Jarvis (it still talked); a screen plugged
 /// in or taken away later wasn't followed either. So every 3 s, on the main thread, they're built again when one is
-/// missing or the screens changed.
+/// missing or the screens changed, and any overlay that lost its place on top (a screen that slept) gets it back.
 fn watch_screens(app: AppHandle) {
     thread::spawn(move || loop {
         thread::sleep(Duration::from_secs(3));
@@ -1413,6 +1413,15 @@ fn watch_screens(app: AppHandle) {
                 eprintln!("[overlays] building them again: {why} ({} screens, {have} overlays)", now.len());
                 if let Err(e) = build_overlays(&app2) {
                     eprintln!("[overlays] couldn't build them: {e}");
+                }
+            }
+            // A screen that slept comes back with every window's "always on top" dropped (Windows forgets it), so
+            // the overlay ended up under whatever was on screen and Jarvis looked gone. It's the same moment this
+            // loop already watches, so it's put back here, and only when it was lost.
+            #[cfg(target_os = "windows")]
+            for (label, window) in app2.webview_windows() {
+                if is_overlay(&label) && !window.is_always_on_top().unwrap_or(true) {
+                    let _ = window.set_always_on_top(true);
                 }
             }
         });
