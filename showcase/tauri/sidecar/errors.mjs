@@ -43,7 +43,7 @@ const AREAS = {
       ['E23', /insufficient_quota|credit balance|billing|payment required|\b402\b/i, () => 'Sin crédito. Añade saldo o cambia de modelo.', false, 'model'],
       ['E24', /usage.?limit|quota|rate.?limit|\b429\b|too many requests/i, () => "Alcancé el límite del modelo. Elige otro.", false, 'model'],
       ['E25', /context.{0,20}(?:length|window)|prompt is too long|too many tokens|maximum context|exceeds the available context/i, () => 'La conversación es muy larga. Inicia otra.'],
-      ['E26', /model_not_found|model.{0,40}(?:not found|does not exist|not available|not supported)/i, () => "Ese modelo no está disponible. Elige otro.", false, 'model'],
+      ['E26', /model_not_found|model.{0,60}(?:not found|does not exist|not available|not supported)|(?:issue with the|no access to the|access to this|could not find|can't find|invalid) (?:selected )?model|model (?:may|might) not exist/i, () => "Ese modelo no está disponible. Elige otro.", false, 'model'],
       // A model on this computer (Ollama, LM Studio) that didn't load or ran out of memory (#107). Before E28: Ollama's
       // "timed out waiting for llama runner to start" isn't the internet.
       ['E2A', /failed to load model|error loading model|model (?:is )?unloaded|no models? (?:are )?loaded|llama runner|requires more system memory|out of (?:video |device )?memory|insufficient memory/i, () => "El modelo no cargó. Revisa su aplicación o elige otro.", false, 'model'],

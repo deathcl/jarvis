@@ -155,4 +155,21 @@ assert.match(detailsText(undefined), /^Error de Jarvis \? \(\?\)/, 'nothing to r
   assert.deepEqual(side.split('\n').flatMap((l, i) => (/\b(const|let|var)\s+problem\b/.test(l) ? [i + 1] : [])), [], 'nothing in sidekick.mjs hides problem()');
 }
 
+// El modelo elegido no existe o no se tiene acceso: antes caía en el genérico E20 ("Ocurrió un error"), que no dice
+// nada ni deja arreglarlo. Son las frases que mandan Gemini y OpenAI al elegir un modelo retirado.
+for (const raw of [
+  'issue with the selected model (gemini-3.8-flash)',
+  'The model may not exist',
+  'You may not have access to this model',
+  'model_not_found',
+  'Error 400: invalid model "foo"',
+  'This model does not exist',
+]) {
+  const r = explain('reply', new Error(raw));
+  assert.equal(r.code, 'E26', raw + ' es un modelo no disponible');
+  assert.match(r.text, /modelo no está disponible/);
+}
+// Y el genérico sigue siendo el genérico: no todo es un modelo ausente.
+assert.equal(explain('reply', new Error('algo raro pasó')).code, 'E20', 'lo que no se reconoce sigue en E20');
+
 console.log('errors tests: passed');
