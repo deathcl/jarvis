@@ -376,3 +376,10 @@ html, body { height: 100%; background: transparent; }
 
 /* Arabic and Hebrew in a list (dir=auto on the text): the Arabic font first, for its own word spacing. */
 .item .text:dir(rtl) { font-family: "Jarvis Arabic RTL", var(--mono); }
+
+/* IA propia: los proveedores se apilan, así que esta página se desplaza en vez de paginar. */
+.pane.scroll { overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 4px; }
+.pane.scroll .group > .keyform + .keyform { margin-top: 6px; }
+.pane.scroll .cmodel { padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.pane.scroll .cmodel .setting > span:first-child { overflow-wrap: anywhere; }
+.pane.scroll .cmodel .links { justify-content: flex-end; gap: 4px 14px; }

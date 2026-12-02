@@ -62,6 +62,7 @@ import { showTrayIcon } from './wintray.mjs';
 import { createActivity } from './activity.mjs';
 import { canCircle, canSnap, cleanMics, highlightChord, talkChords, hasHands, hasHotkeys, canLive, hasVoice, hasWakeWord, linuxSession, micTrouble, needsVoiceModel, platformLine, samePair, seesPointer, writeChord, writeChords } from './platform.mjs';
 import { openAuth, accountKeys, fallbackModel, keyCards, keyKinds, seesImages, signInCards } from './providers.mjs';
+import * as Custom from './custom.mjs';
 import { OLLAMA, connectLocal, contextNote, downNote, forgetLocal, isSmallModel, newServer, noModelsNote, serverFor, serverList, syncLocal as syncServers, withWindow } from './local.mjs';
 import { activityLogs, buildReport, redact, reportDir, reportName, reveal, run, scrubConfig, tail } from './diagnostics.mjs';
 import { detailsText, explain } from './errors.mjs';
@@ -120,7 +121,9 @@ const OAUTH = {
 const PROVIDER_LABELS = { ...Object.fromEntries(AUTH_PROVIDERS.map((p) => [p.value, p.label])), local: 'Local models' };
 // What a sign-in is called (the product), where the provider's label is the company.
 const SIGNIN_NAMES = { anthropic: 'Claude', openai: 'ChatGPT' };
-const MENU_PROVIDERS = ['anthropic', 'openai', ...AUTH_PROVIDERS.map((p) => p.value), 'local'].filter((v, i, a) => a.indexOf(v) === i);
+const BUILTIN_PROVIDERS = ['anthropic', 'openai', ...AUTH_PROVIDERS.map((p) => p.value), 'local'].filter((v, i, a) => a.indexOf(v) === i);
+// Los de serie y, detrás, los propios: se rehace cada vez que cambia la lista de proveedores propios.
+let MENU_PROVIDERS = BUILTIN_PROVIDERS;
 const FAST = { anthropic: 'claude-haiku-5-5', openai: 'gpt-6-luna', gemini: 'gemini-3.8-flash' };
 
 // ---------- config ----------
@@ -239,6 +242,23 @@ let turnWords = ''; // what they said this turn, verbatim: attached to every han
 const saveConfig = () => writeJson(CONFIG_PATH, routed && defaultPick ? { ...config, provider: defaultPick.provider, model: defaultPick.model } : config, { backup: true });
 if (brainMigrated) saveConfig();
 
+// ---------- proveedores propios (custom.mjs) ----------
+// Cualquier endpoint compatible con OpenAI; NVIDIA NIM viene de serie. La lista (URLs e identificadores de modelo)
+// vive en la config; las claves, en el mismo almacén seguro que la de Fish Audio, con el id del proveedor por nombre.
+let customs = [];
+const customRegistered = new Set();
+const customKeys = new Map();
+function loadCustoms() {
+  customs = Custom.normalize(config.customProviders);
+  Custom.install(customs, customRegistered);
+  MENU_PROVIDERS = [...BUILTIN_PROVIDERS, ...customs.map((p) => p.id)];
+  for (const p of customs) PROVIDER_LABELS[p.id] = p.name;
+}
+function saveCustoms() {
+  config.customProviders = Custom.forConfig(customs);
+  saveConfig(); loadCustoms(); agent = null;
+}
+
 // ---------- spoken replies (Fish Audio, Gemini or VoiceStudio) ----------
 // The key is the user's own: in the Keychain (macOS), DPAPI-encrypted (Windows) or the desktop's keyring (Linux),
 // never in the config or logs.
@@ -266,6 +286,12 @@ async function voiceKey(id) {
   return shared ? [shared, 'shared'] : [null, false];
 }
 const secrets = createSecrets({ hands: process.env.JARVIS_HANDS || '', dataDir: DATA_DIR });
+// Las claves de los proveedores propios, leídas una vez del mismo almacén seguro que la de Fish Audio.
+const customKeysLoaded = Promise.all(Custom.normalize(config.customProviders).map((p) =>
+  secrets.get(p.id).then((k) => { if (k) customKeys.set(p.id, k); }).catch((e) => console.error('clave propia', p.id, e.message))));
+// Utilizable: tiene un modelo y una clave, o se guardó como que no necesita ninguna (un Ollama local).
+const customReady = (p) => p.models.length > 0 && (customKeys.has(p.id) || (!p.builtin && !!p.keyless));
+loadCustoms();
 let voiceProblemAt = 0;
 // Beats made on this computer (a Gemini voice's, or a Fish voice the app doesn't ship) are kept, so each voice
 // and model's are only made once.
@@ -470,6 +496,9 @@ async function refreshAuthNow() {
   }
   for (const k of servers().map((x) => `local:${x.id}`)) jobs.push(auth.hasCredentials(k).catch(() => false).then((ok) => { if (ok) storedKeys.add(k); else storedKeys.delete(k); }));
   await Promise.all(jobs);
+  // Un proveedor propio está listo en cuanto tiene clave, o si se guardó sin ella (los servidores locales no usan).
+  await customKeysLoaded;
+  for (const p of customs) signedIn.set(p.id, customReady(p));
 }
 // The local servers: Ollama, LM Studio and the ones the user added. Their models are found when they're connected:
 // those that can see and use tools. local.windows: the context Ollama really serves each model with, measured once
@@ -540,7 +569,7 @@ async function removeServer(id) {
   panelNote(`${s.label} está ${s.custom ? 'eliminado' : 'desconectado'}.`);
 }
 // Some models run on only one kind of key (Kimi K2.8 Preview on a Kimi Code plan key, MiMo UltraSpeed on API Credits).
-const canRun = (p, id) => !!signedIn.get(p) && seesImages(p, id) && getAuthStorageKeys(p, id).some((k) => k === p || storedKeys.has(k));
+const canRun = (p, id) => !!signedIn.get(p) && (Custom.isCustom(p) ? getModel(id)?.provider === p : seesImages(p, id) && getAuthStorageKeys(p, id).some((k) => k === p || storedKeys.has(k)));
 const runnable = (p) => getModelsForProvider(p).filter((m) => canRun(p, m.id));
 function ensureModel() {
   if (config.provider && getModel(config.model) && canRun(config.provider, config.model)) return true;
@@ -549,7 +578,7 @@ function ensureModel() {
   const p = ['anthropic', 'openai', 'gemini', ...MENU_PROVIDERS].find((x) => runnable(x).length);
   if (!p) return false;
   config.provider = p;
-  config.model = fallbackModel([config.lastModels?.[p], FAST[p], getDefaultModel(p).id], (id) => canRun(p, id), runnable(p));
+  config.model = fallbackModel([config.lastModels?.[p], FAST[p], Custom.isCustom(p) ? null : getDefaultModel(p).id], (id) => canRun(p, id), runnable(p));
   saveConfig();
   return true;
 }
@@ -666,7 +695,15 @@ function noteTool(name) {
   if (routed) armRestore();
 }
 // Which of the provider's stored credentials this model uses (gemini-api, kimi-code, the ChatGPT plan before an OpenAI key…).
-const credsFor = (provider = config.provider, model = config.model) => auth.resolveCredentials(provider, { storageKeys: getAuthStorageKeys(provider, model) });
+const credsFor = async (provider = config.provider, model = config.model) => {
+  if (Custom.isCustom(provider)) {
+    const p = customs.find((x) => x.id === provider);
+    if (!p) throw new Error('Ese proveedor propio ya no está. Elige otro modelo en la página Modelo.');
+    await customKeysLoaded;
+    return { accessToken: customKeys.get(provider) || 'none', baseUrl: p.baseUrl };
+  }
+  return auth.resolveCredentials(provider, { storageKeys: getAuthStorageKeys(provider, model) });
+};
 
 const userName = (() => {
   try {
@@ -2314,6 +2351,86 @@ function onSecondBrain(m) {
     return panelNote(`Creado ${path.basename(r.locations.root)}: ${r.made.length} nuevos${r.kept.length ? `, ${r.kept.length} conservados como estaban` : ''}. Trabajaré desde ahí a partir de ahora.`);
   }
 }
+// ---------- proveedores propios: lo que pide la página IA propia ----------
+// Lo que cada endpoint listó en /models (para elegir un modelo), mientras la app está abierta.
+const customListed = new Map(), customLoading = new Set();
+async function onCustom(m) {
+  const str = (v, n = 300) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+  const find = () => customs.find((p) => p.id === m.id);
+  const after = async (note) => { saveCustoms(); await refreshAuth(); ensureModel(); menu(); if (note) panelNote(note); };
+  switch (m.op) {
+    case 'add': { // { name, baseUrl, key?, model? }
+      const name = str(m.name, 40) || 'Propio';
+      const baseUrl = Custom.cleanBaseUrl(m.baseUrl);
+      const id = Custom.slugFor(name, customs.map((p) => p.id));
+      const key = str(m.key, 1000);
+      if (key) { await secrets.set(id, key); customKeys.set(id, key); }
+      const model = Custom.cleanModelId(m.model);
+      customs.push({ id, name, baseUrl, builtin: false, keyless: !key, models: model ? [{ id: model, vision: false, context: 128_000 }] : [] });
+      return after(`${name} añadido.${model ? '' : ' Pon un identificador de modelo para poder usarlo.'}`);
+    }
+    case 'remove': {
+      const p = find();
+      if (!p || p.builtin) return;
+      customs = customs.filter((x) => x !== p);
+      await secrets.delete(p.id).catch(() => {}); customKeys.delete(p.id); customListed.delete(p.id);
+      if (config.provider === p.id) { config.provider = null; config.model = null; }
+      return after(`${p.name} quitado.`);
+    }
+    case 'key': { // una clave vacía la quita (entonces el endpoint va sin clave)
+      const p = find();
+      if (!p) return;
+      const key = str(m.key, 1000);
+      if (key) { await secrets.set(p.id, key); customKeys.set(p.id, key); p.keyless = false; }
+      else { await secrets.delete(p.id).catch(() => {}); customKeys.delete(p.id); p.keyless = !p.builtin; }
+      customListed.delete(p.id);
+      return after(key ? `Clave de ${p.name} guardada.` : `Clave de ${p.name} quitada.`);
+    }
+    case 'url': {
+      const p = find();
+      if (!p || p.builtin) return;
+      p.baseUrl = Custom.cleanBaseUrl(m.baseUrl); customListed.delete(p.id);
+      return after(`URL de ${p.name} actualizada.`);
+    }
+    case 'add_model': { // { id, model, vision? }
+      const p = find();
+      const model = Custom.cleanModelId(m.model);
+      if (!p || !model) return;
+      if (!p.models.some((x) => x.id === model)) p.models.push({ id: model, vision: m.vision === true, context: 128_000 });
+      await after(`${model} añadido a ${p.name}.`);
+      // El primer modelo de un proveedor pasa a ser el que se usa si no hay otro.
+      if (!getModel(config.model) || !canRun(config.provider, config.model)) { config.provider = p.id; config.model = Custom.modelKey(p.id, model); agent = null; saveConfig(); menu(); }
+      return;
+    }
+    case 'remove_model': {
+      const p = find();
+      if (!p) return;
+      p.models = p.models.filter((x) => x.id !== m.model);
+      if (config.provider === p.id && config.model === Custom.modelKey(p.id, m.model)) { config.provider = null; config.model = null; }
+      return after(`${m.model} quitado.`);
+    }
+    case 'vision': { // este modelo ve las capturas: se le mandan en vez de una nota
+      const p = find(), x = p?.models.find((y) => y.id === m.model);
+      if (!x) return;
+      x.vision = !x.vision;
+      return after(`${x.id}: ${x.vision ? 'capturas activadas' : 'capturas desactivadas (solo texto)'}.`);
+    }
+    case 'list_models': {
+      const p = find();
+      if (!p || customLoading.has(p.id)) return;
+      customLoading.add(p.id); panel();
+      try {
+        const ids = await Custom.listModels(p.baseUrl, customKeys.get(p.id));
+        customListed.set(p.id, ids);
+        panelNote(ids.length ? `${p.name} tiene ${ids.length} modelos.` : `${p.name} no ha listado ningún modelo. Escribe un identificador a mano.`, !ids.length);
+      } catch (e) {
+        panelNote(`No he podido cargar los modelos de ${p.name}: ${String(e?.message ?? e).slice(0, 160)}`, true);
+      } finally { customLoading.delete(p.id); panel(); }
+      return;
+    }
+  }
+}
+
 function panelState() {
   const current = getModel(config.model);
   const doing = activity.doing();
@@ -2339,7 +2456,7 @@ function panelState() {
       const meta = AUTH_PROVIDERS.find((x) => x.value === p);
       const on = !!signedIn.get(p);
       return {
-        id: p, label: PROVIDER_LABELS[p] ?? p, on,
+        id: p, label: PROVIDER_LABELS[p] ?? p, on, custom: Custom.isCustom(p),
         method: p === 'local' ? 'local' : OAUTH[p] && (!meta || meta.methods.includes('oauth')) ? 'oauth' : meta?.methods?.includes('apikey') ? 'key' : null,
         key: !!meta?.methods?.includes('apikey'), // also takes an API key (Claude and ChatGPT next to their sign-in)
         // How it's connected, for the Change key and Remove links: signed in, and/or a key saved.
@@ -2356,6 +2473,13 @@ function panelState() {
         note: !on || !r ? '' : !r.ok ? downNote(x, r.reason) : r.models.length ? '' : noModelsNote(x, r.all, true) };
     }),
     loggingIn,
+    // La página IA propia: cada proveedor con su clave, sus modelos y dónde va su lista de modelos.
+    customs: customs.map((p) => ({
+      id: p.id, name: p.name, baseUrl: p.baseUrl, builtin: p.builtin, keyless: !!p.keyless, hasKey: customKeys.has(p.id), ready: customReady(p),
+      models: p.models.map((m) => ({ id: m.id, vision: m.vision })),
+      ...(p.builtin ? { link: Custom.NVIDIA.keyLink, suggested: Custom.NVIDIA.suggested.filter((id) => !p.models.some((m) => m.id === id)) } : {}),
+      listed: customListed.get(p.id) ?? null, loading: customLoading.has(p.id),
+    })),
     recent: activity.recent,
     usage: usageToday.requests ? { requests: usageToday.requests, tokens: usageToday.tokens } : null,
     facts: listFacts().slice().reverse().map((f) => ({ id: f.id, text: f.text })),
@@ -2569,7 +2693,11 @@ async function onMenu(id, via) {
     endIntro();
     if (session?.messages.length) { freshSession('new'); menu(); } // already empty (jarvis --new): only said
     say('Empezamos de cero. ¿Qué hacemos?', 'happy');
-  } else if (id.startsWith('forget:')) { await forgetFact(id.slice(7)); menu(); }
+  }
+  // La página IA propia: quitar la clave o el proveedor, ya confirmado en el panel.
+  else if (id.startsWith('custom_rmkey:')) { await onCustom({ op: 'key', id: id.slice(13), key: '' }); }
+  else if (id.startsWith('custom_rmp:')) { await onCustom({ op: 'remove', id: id.slice(11) }); }
+  else if (id.startsWith('forget:')) { await forgetFact(id.slice(7)); menu(); }
   else if (id === 'panel') send({ type: 'panel_show' });
   else if (id === 'quit') send({ type: 'quit' });
   // The panel asks first in its own words, so this one doesn't ask again.
@@ -3047,7 +3175,8 @@ createInterface({ input: process.stdin }).on('line', (line) => {
       .catch((e) => { const p = problem('key', e, { store: KEY_STORE }); panelNote(p.text, true, p); });
   } else if (m.type === 'panel_local_add' && typeof m.label === 'string' && typeof m.baseUrl === 'string') {
     addServer({ label: m.label.slice(0, 200), baseUrl: m.baseUrl.slice(0, 500), key: typeof m.key === 'string' ? m.key.trim().slice(0, 1000) : '', images: m.images === true }).catch((e) => console.error('add server', e));
-  } else if ((m.type === 'panel_fishkey' || m.type === 'panel_geminikey') && typeof m.key === 'string') voiceKeyLogin({ provider: m.type === 'panel_geminikey' ? 'gemini' : 'fish', given: m.key.slice(0, 1000), note: panelNote }).catch((e) => console.error('voice key', e));
+  } else if (m.type === 'panel_custom' && typeof m.op === 'string') onCustom(m).catch((e) => { console.error('custom', e); panelNote(String(e?.message ?? e).slice(0, 200), true); });
+  else if ((m.type === 'panel_fishkey' || m.type === 'panel_geminikey') && typeof m.key === 'string') voiceKeyLogin({ provider: m.type === 'panel_geminikey' ? 'gemini' : 'fish', given: m.key.slice(0, 1000), note: panelNote }).catch((e) => console.error('voice key', e));
   else if (m.type === 'answer') { pending.get(m.id)?.(m.text ?? null); pending.delete(m.id); }
   else if (m.type === 'ui_ready') {
     retired.then((notes) => { if (notes.length) { retired = Promise.resolve([]); say(`${notes.join(' ')} Hazlo en la página Modelo de ${PANEL}.`, 'concerned'); } });

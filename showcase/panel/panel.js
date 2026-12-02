@@ -587,7 +587,7 @@
     // The accounts, then each local server (Ollama, LM Studio, the ones added) and the Add a server row.
     const servers = state.localServers ?? [];
     if (ui.addSent != null && servers.length > ui.addSent) { ui.addSent = null; ui.add = { label: '', url: '', key: '', images: false }; if (ui.key === ADD) ui.key = null; }
-    const accounts = [...state.providers.filter((p) => p.id !== 'local' && (p.on || p.method)), ...servers.map((x) => ({ ...x, server: true })), { id: ADD, add: true }];
+    const accounts = [...state.providers.filter((p) => p.id !== 'local' && !p.custom && (p.on || p.method)), ...servers.map((x) => ({ ...x, server: true })), { id: ADD, add: true }];
     const { box, nav } = paged('accounts', accounts, (p) => (p.add ? addServerRow() : p.server ? serverRow(p) : el('li', { className: `acct${ui.key === p.id ? ' open' : ''}` },
       el('div', { className: 'setting' },
         // Connected: a lit dot by the name, its word in a tooltip (and for screen readers).
@@ -725,6 +725,81 @@
         el('div', { className: 'keyform' }, field(`${ADD}-key`, 'key', 'Clave de API (opcional)', { type: 'password', max: 1000 }), btn('Guardar', save, { k: `save:${ADD}` })),
         toggle('Sus modelos pueden ver imágenes', 'La mayoría de los servidores no lo indican, así que dímelo.', a.images, () => { a.images = !a.images; render(`img:${ADD}`); }, `img:${ADD}`)) : null);
   }
+// ---------------------------------------------------------------- IA propia
+  // NVIDIA NIM (de serie) y cualquier endpoint compatible con OpenAI: una URL base, una clave opcional y los
+  // identificadores de modelo. Lo tecleado se guarda en ui.cf entre dibujados; el sidecar manda una vez guardado.
+  const cf = () => (ui.cf ??= { name: '', url: '', key: '', model: '', add: {} });
+  const custom = (op, extra = {}) => send({ type: 'panel_custom', op, ...extra });
+  function customField(id, label, value, oninput, { type = 'text', placeholder = '', onenter } = {}) {
+    const input = el('input', { type, id, value: value ?? '', autocomplete: 'off', spellcheck: false, placeholder, 'aria-label': label, maxLength: 1000 });
+    input.addEventListener('input', () => oninput(input.value));
+    if (onenter) input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); onenter(); } });
+    return el('span', { className: 'px field' }, input);
+  }
+  function customProvider(p) {
+    const status = p.ready ? 'Listo' : !p.hasKey && !p.keyless ? 'Falta la clave de API' : 'Añade un modelo';
+    const keyRow = el('div', { className: 'setting' },
+      el('span', {}, 'Clave de API', el('small', { textContent: p.hasKey ? 'Guardada (cifrada en este equipo)' : p.keyless ? 'Ninguna (normal en servidores locales)' : 'Sin poner' })),
+      el('span', { className: 'links' },
+        p.link ? link('Conseguir una clave gratis', () => send({ type: 'open_link', url: p.link }), { k: `getkey:${p.id}` }) : null,
+        link(ui.key === p.id ? 'Cancelar' : p.hasKey ? 'Cambiar' : 'Añadir clave', () => { ui.key = ui.key === p.id ? null : p.id; render(ui.key ? `key-${p.id}` : `addkey:${p.id}`); }, { k: `addkey:${p.id}`, aria: `Clave de API de ${p.name}` }),
+        p.hasKey ? armed('Quitar', 'Confirmar', `rmkey:${p.id}`, `custom_rmkey:${p.id}`, `Quitar la clave de ${p.name}`) : null));
+    const urlRow = el('div', { className: 'setting' },
+      el('span', {}, 'URL base', el('small', { className: 'cmd', textContent: p.baseUrl })),
+      p.builtin ? null : link(ui.cf?.editUrl === p.id ? 'Cancelar' : 'Cambiar', () => { cf().editUrl = ui.cf?.editUrl === p.id ? null : p.id; cf().url2 = p.baseUrl; render(`url-${p.id}`); }, { k: `editurl:${p.id}` }));
+    const saveUrl = () => { custom('url', { id: p.id, baseUrl: ui.cf.url2 }); ui.cf.editUrl = null; };
+    const urlForm = ui.cf?.editUrl === p.id ? el('div', { className: 'keyform' },
+      customField(`url-${p.id}`, `URL base de ${p.name}`, ui.cf.url2, (v) => { ui.cf.url2 = v; }, { onenter: saveUrl }),
+      btn('Guardar', saveUrl, { k: `saveurl:${p.id}` })) : null;
+    const models = p.models.length ? el('ul', { className: 'list', 'aria-label': `Modelos de ${p.name}` }, p.models.map((m) => {
+      const using = state.model?.provider === p.id && state.model?.id === `${p.id}/${m.id}`;
+      return el('li', { className: 'cmodel' }, el('div', { className: 'setting' },
+        el('span', {}, m.id, el('small', { textContent: `${using ? 'En uso · ' : ''}${m.vision ? 'Ve las capturas' : 'Solo texto (las capturas se describen como ausentes)'}` })),
+        el('span', { className: 'links' },
+          using || !p.ready ? null : link('Usar', () => act(`model:${p.id}:${p.id}/${m.id}`), { k: `use:${p.id}:${m.id}` }),
+          link(m.vision ? 'Quitar visión' : 'Dar visión', () => custom('vision', { id: p.id, model: m.id }), { k: `vis:${p.id}:${m.id}`, aria: `${m.vision ? 'Quitar' : 'Dar'} visión a ${m.id}` }),
+          link('Quitar', () => custom('remove_model', { id: p.id, model: m.id }), { k: `rmm:${p.id}:${m.id}`, danger: true }))));
+    })) : el('p', { className: 'empty', textContent: 'Todavía no hay modelos. Escribe un identificador abajo o carga la lista.' });
+    const add = () => { const v = (ui.cf.add[p.id] ?? '').trim(); if (!v) return $( `addm-${p.id}` )?.focus(); custom('add_model', { id: p.id, model: v }); ui.cf.add[p.id] = ''; render(`addm-${p.id}`); };
+    const options = [...new Set([...(p.suggested ?? []), ...(p.listed ?? [])])].filter((id) => !p.models.some((m) => m.id === id));
+    const addRow = el('div', { className: 'keyform' },
+      customField(`addm-${p.id}`, `Identificador de modelo de ${p.name}`, ui.cf.add[p.id], (v) => { ui.cf.add[p.id] = v; }, { placeholder: p.builtin ? 'p. ej. meta/llama-3.3-70b-instruct' : 'identificador de modelo', onenter: add }),
+      btn('Añadir', add, { k: `addmb:${p.id}` }));
+    addRow.querySelector('input').setAttribute('list', `dl-${p.id}`);
+    const picker = options.length ? el('datalist', { id: `dl-${p.id}` }, options.map((id) => el('option', { value: id }))) : null;
+    return el('div', { className: 'group' },
+      el('div', { className: 'ghead' }, el('h2', {}, p.name, el('span', { className: 'n', textContent: status })),
+        el('p', { textContent: p.builtin ? 'Modelos gratis de build.nvidia.com. Elige los que admitan llamadas a herramientas.' : 'Un endpoint compatible con OpenAI.' })),
+      keyRow, keyForm(p.id, p.name, (key) => custom('key', { id: p.id, key })),
+      urlRow, urlForm,
+      models, addRow, picker,
+      el('div', { className: 'setting' },
+        el('span', {}, el('small', { textContent: p.listed ? `${p.listed.length} modelos listados. Empieza a escribir arriba para elegir uno.` : 'Carga la lista de modelos del endpoint para elegir de ella.' })),
+        el('span', { className: 'links' },
+          link(p.loading ? 'Cargando…' : p.listed ? 'Recargar modelos' : 'Cargar modelos', () => custom('list_models', { id: p.id }), { k: `list:${p.id}`, disabled: p.loading || (!p.hasKey && !p.keyless) }),
+          p.builtin ? null : armed('Quitar proveedor', 'Confirmar', `rmp:${p.id}`, `custom_rmp:${p.id}`, `Quitar ${p.name}`))));
+  }
+  function customPage() {
+    const f = cf();
+    const addProvider = () => {
+      if (!f.name.trim()) return $('cp-name')?.focus();
+      if (!f.url.trim()) return $('cp-url')?.focus();
+      custom('add', { name: f.name, baseUrl: f.url, key: f.key, model: f.model });
+      ui.cf = { ...f, name: '', url: '', key: '', model: '' };
+      render('cp-name');
+    };
+    return [
+      ...(state.customs ?? []).map(customProvider),
+      el('div', { className: 'group' },
+        el('div', { className: 'ghead' }, el('h2', { textContent: 'Añadir un proveedor' }), el('p', { textContent: 'Ollama, LM Studio, Groq, Together, OpenRouter… cualquiera compatible con OpenAI.' })),
+        el('div', { className: 'keyform' }, customField('cp-name', 'Nombre del proveedor', f.name, (v) => { f.name = v; }, { placeholder: 'Nombre, p. ej. Mi Ollama' })),
+        el('div', { className: 'keyform' }, customField('cp-url', 'URL base', f.url, (v) => { f.url = v; }, { placeholder: 'URL base, p. ej. http://localhost:11434/v1' })),
+        el('div', { className: 'keyform' }, customField('cp-key', 'Clave de API (opcional)', f.key, (v) => { f.key = v; }, { type: 'password', placeholder: 'Clave de API (déjala vacía si no hay)' })),
+        el('div', { className: 'keyform' }, customField('cp-model', 'Primer identificador de modelo (opcional)', f.model, (v) => { f.model = v; }, { placeholder: 'Modelo, p. ej. llama3.2', onenter: addProvider }),
+          btn('Añadir', addProvider, { k: 'cp-add', kind: 'primary' }))),
+    ];
+  }
+
   function appearancePage() {
     const tabs = [['look', 'Apariencia'], ['size', 'Tamaño']], t = pageTab('appearance', tabs);
     const head = el('div', { className: 'mhead' }, tabRow('Apariencia', 'look-panel', tabs, t, (id) => { ui.tabs.appearance = id; }));
@@ -1167,7 +1242,7 @@
   }
 
   // ---------------------------------------------------------------- render
-  const PANES = { home, memory, abilities: abilitiesPage, model: modelPage, appearance: appearancePage, speaking: speakingPage, listening: listeningPage, shortcuts: shortcutsPage, general: generalPage, secondbrain: secondBrainPage, whatsnew: whatsNewPage };
+  const PANES = { home, memory, abilities: abilitiesPage, model: modelPage, custom: customPage, appearance: appearancePage, speaking: speakingPage, listening: listeningPage, shortcuts: shortcutsPage, general: generalPage, secondbrain: secondBrainPage, whatsnew: whatsNewPage };
   // focusKey: what to focus after (a data-k, or an element id); otherwise whatever had focus keeps it.
   function render(focusKey, animate = false) {
     if (!state) return;

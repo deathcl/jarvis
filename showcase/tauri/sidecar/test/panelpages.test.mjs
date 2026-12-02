@@ -15,6 +15,16 @@ assert.deepEqual(PANES, navPages, 'a render function per page, in order');
 assert.ok(navPages.includes('secondbrain') && /function secondBrainPage\(\)/.test(js), 'the Second brain page');
 assert.match(html, /<html lang="es">/);
 assert.match(html, /id="nav-secondbrain"[^>]*>Segundo cerebro</);
+// IA propia: NVIDIA NIM de serie y cualquier endpoint compatible con OpenAI.
+assert.ok(navPages.includes('custom') && /function customPage\(\)/.test(js), 'la página IA propia');
+assert.match(html, /id="nav-custom"[^>]*>IA propia</);
+assert.match(js, /type: 'panel_custom'/);
+assert.ok(!/console\.log|TODO|FIXME/.test(js.slice(js.indexOf('function customPage()'), js.indexOf('function customPage()') + 6000)), 'sin restos');
+// IA propia: NVIDIA NIM de serie y cualquier endpoint compatible con OpenAI.
+assert.ok(navPages.includes('custom') && /function customPage\(\)/.test(js), 'la página IA propia');
+assert.match(html, /id="nav-custom"[^>]*>IA propia</);
+assert.match(js, /type: 'panel_custom'/);
+assert.ok(!/console\.log|TODO|FIXME/.test(js.slice(js.indexOf('function customPage()'), js.indexOf('function customPage()') + 6000)), 'sin restos');
 
 // About: no button, pane, render code or link left.
 assert.ok(!navPages.includes('about') && !/nav-about|pane-about/.test(html));
