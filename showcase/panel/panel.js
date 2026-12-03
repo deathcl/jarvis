@@ -748,7 +748,7 @@
 // ---------------------------------------------------------------- IA propia
   // NVIDIA NIM (de serie) y cualquier endpoint compatible con OpenAI: una URL base, una clave opcional y los
   // identificadores de modelo. Lo tecleado se guarda en ui.cf entre dibujados; el sidecar manda una vez guardado.
-  const cf = () => (ui.cf ??= { name: '', url: '', key: '', model: '', add: {} });
+  const cf = () => (ui.cf ??= { name: '', url: '', key: '', model: '', add: {}, pick: {} });
   const custom = (op, extra = {}) => send({ type: 'panel_custom', op, ...extra });
   function customField(id, label, value, oninput, { type = 'text', placeholder = '', onenter } = {}) {
     const input = el('input', { type, id, value: value ?? '', autocomplete: 'off', spellcheck: false, placeholder, 'aria-label': label, maxLength: 1000 });
@@ -771,15 +771,26 @@
     const urlForm = ui.cf?.editUrl === p.id ? el('div', { className: 'keyform' },
       customField(`url-${p.id}`, `URL base de ${p.name}`, ui.cf.url2, (v) => { ui.cf.url2 = v; }, { onenter: saveUrl }),
       btn('Guardar', saveUrl, { k: `saveurl:${p.id}` })) : null;
-    const models = p.models.length ? el('ul', { className: 'list', 'aria-label': `Modelos de ${p.name}` }, p.models.map((m) => {
-      const using = state.model?.provider === p.id && state.model?.id === `${p.id}/${m.id}`;
-      return el('li', { className: 'cmodel' }, el('div', { className: 'setting' },
-        el('span', {}, m.id, el('small', { textContent: `${using ? 'En uso · ' : ''}${m.vision ? 'Ve las capturas' : 'Solo texto (las capturas se describen como ausentes)'}` })),
+    // Lo elegido en el desplegable de este proveedor: el último que se miró, o el que está en uso.
+    const picked = () => (cf().pick[p.id] ?? (state.model?.provider === p.id ? state.model.id.slice(p.id.length + 1) : null));
+    // Los modelos de este proveedor van en su propio desplegable: un endpoint puede listar cientos y pintar una fila
+    // por cada uno dejaba la página con un scroll larguísimo. Lo elegido es lo que mandan los enlaces de debajo.
+    const model = p.models.length ? p.models.find((m) => m.id === picked()) ?? p.models[0] : null;
+    const using = !!model && state.model?.provider === p.id && state.model?.id === `${p.id}/${model.id}`;
+    const models = model ? [
+      el('div', { className: 'setting' },
+        el('span', {}, 'Modelo', el('small', { className: 'wrap', textContent: `${using ? 'En uso · ' : ''}${model.vision ? 'Ve las capturas' : 'Solo texto (las capturas se describen como ausentes)'}` })),
+        el('span', { className: 'px field select' }, el('select', {
+          'aria-label': `Modelo de ${p.name}`, 'data-k': `pick:${p.id}`,
+          on: { change: (e) => { cf().pick[p.id] = e.target.value; render(`pick:${p.id}`); } },
+        }, p.models.map((m) => el('option', { value: m.id, textContent: m.id, selected: m.id === model.id }))))),
+      el('div', { className: 'setting' },
+        el('span', {}, el('small', { textContent: `${p.models.length} ${p.models.length === 1 ? 'modelo' : 'modelos'}` })),
         el('span', { className: 'links' },
-          using || !p.ready ? null : link('Usar', () => act(`model:${p.id}:${p.id}/${m.id}`), { k: `use:${p.id}:${m.id}` }),
-          link(m.vision ? 'Quitar visión' : 'Dar visión', () => custom('vision', { id: p.id, model: m.id }), { k: `vis:${p.id}:${m.id}`, aria: `${m.vision ? 'Quitar' : 'Dar'} visión a ${m.id}` }),
-          link('Quitar', () => custom('remove_model', { id: p.id, model: m.id }), { k: `rmm:${p.id}:${m.id}`, danger: true }))));
-    })) : el('p', { className: 'empty', textContent: 'Todavía no hay modelos. Escribe un identificador abajo o carga la lista.' });
+          using || !p.ready ? null : link('Usar', () => act(`model:${p.id}:${p.id}/${model.id}`), { k: `use:${p.id}`, aria: `Usar ${model.id}` }),
+          link(model.vision ? 'Quitar visión' : 'Dar visión', () => custom('vision', { id: p.id, model: model.id }), { k: `vis:${p.id}`, aria: `${model.vision ? 'Quitar' : 'Dar'} visión a ${model.id}` }),
+          link('Quitar', () => custom('remove_model', { id: p.id, model: model.id }), { k: `rmm:${p.id}`, danger: true }))),
+    ] : el('p', { className: 'empty', textContent: 'Todavía no hay modelos. Escribe un identificador abajo o carga la lista.' });
     const add = () => { const v = (ui.cf.add[p.id] ?? '').trim(); if (!v) return $( `addm-${p.id}` )?.focus(); custom('add_model', { id: p.id, model: v }); ui.cf.add[p.id] = ''; render(`addm-${p.id}`); };
     const options = [...new Set([...(p.suggested ?? []), ...(p.listed ?? [])])].filter((id) => !p.models.some((m) => m.id === id));
     const addRow = el('div', { className: 'keyform' },
@@ -794,7 +805,7 @@
       urlRow, urlForm,
       models, addRow, picker,
       el('div', { className: 'setting' },
-        el('span', {}, el('small', { textContent: p.listed ? `${p.listed.length} modelos listados. Empieza a escribir arriba para elegir uno.` : 'Carga la lista de modelos del endpoint para elegir de ella.' })),
+        el('span', {}, el('small', { textContent: p.listed ? `${p.listed.length} modelos listados, en el desplegable de arriba. Para añadir otro, escribe su identificador.` : 'Carga la lista de modelos del endpoint para elegir de ella.' })),
         el('span', { className: 'links' },
           link(p.loading ? 'Cargando…' : p.listed ? 'Recargar modelos' : 'Cargar modelos', () => custom('list_models', { id: p.id }), { k: `list:${p.id}`, disabled: p.loading || (!p.hasKey && !p.keyless) }),
           p.builtin ? null : armed('Quitar proveedor', 'Confirmar', `rmp:${p.id}`, `custom_rmp:${p.id}`, `Quitar ${p.name}`))));

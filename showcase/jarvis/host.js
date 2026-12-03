@@ -523,6 +523,8 @@
     // The pill (live-button.js): whether Live is the voice mode at all, and the call's own state.
     if (m.available != null) Jarvis.liveButton?.show(m.available);
     if (m.fish != null) fishCallTransport = { fish: m.fish, agentId: m.fishAgentId ?? null };
+    // El sidecar pide abrir la llamada (atajo o palabra clave) porque el transporte es Fish: la sesión vive aquí.
+    if (m.openFish) { toggleFishCall(); return; }
     // El sidecar dice que la llamada está cerrada y aquí hay una sesión abierta: se cierra (S6: nunca queda
     // huérfana cobrando). Un cierre aquí no se devuelve al sidecar, que ya lo sabe.
     if (m.state === 'closed' && fishSession) { const f = fishSession; fishSession = null; f?.end?.().catch(() => {}); }

@@ -2655,13 +2655,20 @@ let liveShown = null; // what the overlay was last told (null: nothing yet)
 // webview). Se le manda el id del agente, resuelto una vez por sesión del sidecar; si aún no está, se manda el
 // transporte sin id y se repite cuando llega: la píldora abre igual, solo espera un instante al pulsar.
 let fishAgentIdCache = null, fishAgentAsking = false;
+// Si la llamada la lleva la pagina (Fish) o el sidecar (Gemini), y si ya hay una abierta.
+const fishTransport = () => liveTalk() && tts().id === 'fish' && hasVoiceKey('fish');
+let fishCallOpenInPage = false;
+const fishCallVisible = () => fishCallOpenInPage;
 function liveAvail(force = false) {
   const on = liveTalk();
   const fish = on && tts().id === 'fish' && hasVoiceKey('fish');
-  const told = `${on}:${fish ? fishAgentIdCache ?? '' : ''}`;
+  // `fish` va SIEMPRE en la clave: si solo entrara cuando hay id, pasar de fish=false a fish=true sin id no
+  // cambiaria la clave, no se reemitiria, y la página se quedaria abriendo Gemini aunque la voz sea la de Fish.
+  const told = `${on}:${fish}:${fishAgentIdCache ?? ''}`;
   if (!force && told === liveShown) return;
   liveShown = told;
   ui({ kind: 'live', available: on, fish, ...(fish && fishAgentIdCache ? { fishAgentId: fishAgentIdCache } : {}) });
+  logLine('live_transport', { on, fish, hasId: !!fishAgentIdCache, tts: tts().id });
   if (fish && !fishAgentIdCache && !fishAgentAsking) {
     fishAgentAsking = true;
     voiceKey('fish')
@@ -3353,8 +3360,10 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   else if (m.type === 'highlight') { if (voiceModeOf(config) !== 'live') onHighlight(m.area); else if (typeof m.area?.file === 'string') fs.unlink(m.area.file).catch(() => {}); }
   // Live mode: a tap of the talk chord opens or hangs up the call, the call's mic frames, and the Mac going to sleep.
   // "Hey Jarvis" in Live: opens a call like a tap when none is open; during one it's ignored (never a hang-up).
-  else if (m.type === 'live_wake') { if (voiceModeOf(config) === 'live' && liveCall.wakeOk()) { interruptQuietly('live'); speech.stop(); liveCall.toggle().catch((e) => console.error('live', e)); } }
-  else if (m.type === 'live_toggle') { if (voiceModeOf(config) === 'live') { if (!liveCall.open) { interruptQuietly('live'); speech.stop(); } liveCall.toggle().catch((e) => console.error('live', e)); } }
+  else if (m.type === 'live_wake') { if (voiceModeOf(config) === 'live') { if (fishTransport() && !fishCallVisible()) { interruptQuietly('live'); speech.stop(); ui({ kind: 'live', openFish: true }); } else if (!fishTransport() && liveCall.wakeOk()) { interruptQuietly('live'); speech.stop(); liveCall.toggle().catch((e) => console.error('live', e)); } } }
+  // Con la voz de Fish la sesion la abre la pagina (el SDK necesita su microfono): el sidecar se lo pide a la
+  // pagina en vez de abrir Gemini, que es lo que hacia abrir una llamada con otra voz.
+  else if (m.type === 'live_toggle') { if (voiceModeOf(config) === 'live') { if (fishTransport()) { interruptQuietly('live'); speech.stop(); ui({ kind: 'live', openFish: true }); } else { if (!liveCall.open) { interruptQuietly('live'); speech.stop(); } liveCall.toggle().catch((e) => console.error('live', e)); } } }
   // The overlay's Esc in a call. No call to hang up (the sidecar respawned mid-call): still say closed, so Esc is let go.
   // Holding the highlight keys in Live: the call opens straight away, so she listens while the circle is drawn.
   else if (m.type === 'live_open') { if (voiceModeOf(config) === 'live') openForHighlight(liveCall, { quiet: () => { interruptQuietly('live'); speech.stop(); } }).catch((e) => console.error('live', e)); }
