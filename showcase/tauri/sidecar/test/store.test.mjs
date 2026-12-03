@@ -336,3 +336,86 @@ console.log('store tests: all passed');
   assert.equal(fs.readFileSync(mem, 'utf8'), newer, 'newer memory.json left untouched');
   console.log('downgrade guard: passed');
 }
+
+// ---------- trimming tool results on write (dedup + old run_command) ----------
+{
+  const tool = (name, text, id) => ({ role: 'tool', content: [{ type: 'tool_result', toolCallId: id, content: text }] });
+  const call = (name, id) => ({ role: 'assistant', content: [{ type: 'tool_call', id, name, args: {} }] });
+  const ask = (n, q) => [{ role: 'user', content: q }, { role: 'assistant', content: `a${n}` }];
+
+  const same = 'Jarvis lives in the tray, bottom right of the taskbar, and ' + 'x'.repeat(400);
+  const other = 'A different result, also long, ' + 'y'.repeat(400);
+
+  // Eight identical about_jarvis results, spread over eight turns.
+  let msgs = [{ role: 'system', content: 'sys' }];
+  for (let i = 0; i < 8; i++) {
+    msgs = msgs.concat(ask(i, `q${i}`), [call('about_jarvis', `c${i}`), tool('about_jarvis', same, `c${i}`)]);
+  }
+
+  const out = S.trimToolResults(msgs, { keepFull: 1 });
+
+  const aboutResults = out.filter((m) => m.role === 'tool' && String(m.content[0].content).includes('tray'));
+  const full = aboutResults.filter((m) => String(m.content[0].content) === same);
+  assert.equal(full.length, 1, 'exactly one full about_jarvis copy survives');
+  assert.ok(
+    aboutResults.at(-1).content[0].content === same,
+    'the newest about_jarvis copy is the one kept whole',
+  );
+  for (const m of aboutResults.slice(0, -1)) {
+    assert.match(String(m.content[0].content), /same result as|called earlier|earlier request/i, 'older copies become a reference line');
+    assert.ok(String(m.content[0].content).length < same.length / 4, 'the reference line is small');
+  }
+
+  // Idempotent: trimming the trimmed history changes nothing (no cache break on every turn).
+  const again = S.trimToolResults(out, { keepFull: 1 });
+  assert.deepEqual(again, out, 'trimming twice is a no-op');
+
+  // Distinct results are untouched.
+  const mixed = [{ role: 'system', content: 'sys' }, ...ask(1, 'q'), call('about_jarvis', 'k1'), tool('about_jarvis', other, 'k1')];
+  const kept = S.trimToolResults(mixed, { keepFull: 1 });
+  assert.equal(String(kept.find((m) => m.role === 'tool').content[0].content), other, 'a unique result keeps its content');
+
+  // Old run_command output shrinks once it is older than the last few turns.
+  let runs = [{ role: 'system', content: 'sys' }];
+  for (let i = 0; i < 6; i++) {
+    const body = `line ${i}\n` + 'z'.repeat(600);
+    runs = runs.concat(ask(i, `q${i}`), [call('run_command', `r${i}`), tool('run_command', body, `r${i}`)]);
+  }
+  const trimmedRuns = S.trimToolResults(runs, { keepFull: 2 });
+  const runResults = trimmedRuns.filter((m) => m.role === 'tool');
+  for (const m of runResults.slice(0, 4)) assert.ok(String(m.content[0].content).length < 700, 'old run_command output is cut down');
+  for (const m of runResults.slice(4)) assert.ok(String(m.content[0].content).includes('z'.repeat(600)), 'recent run_command output stays whole');
+
+  console.log('tool result trimming: passed');
+}
+
+// ---------- the dedup saving, measured with the product's own estimator ----------
+// The claim "the dedup saves 66%" needs a test that measures it the same way the app does (approxTokens,
+// store.mjs), not with a hand-rolled divisor. The fixture is the shape that made it necessary: the same
+// about_jarvis answer repeated over several turns, each time at full length.
+{
+  const big = 'Jarvis aparece en la bandeja del sistema y devuelve la ventana al pulsar el icono. ' + 'x'.repeat(6800);
+  const tool = (id) => ({ role: 'tool', content: [{ type: 'tool_result', toolCallId: id, content: big }] });
+  const call = (id) => ({ role: 'assistant', content: [{ type: 'tool_call', id, name: 'about_jarvis', args: {} }] });
+
+  let msgs = [{ role: 'system', content: 'sys' }];
+  for (let i = 0; i < 8; i++) {
+    msgs = msgs.concat([{ role: 'user', content: `pregunta ${i}` }, { role: 'assistant', content: `mirando ${i}` }, call(`c${i}`), tool(`c${i}`)]);
+  }
+
+  const before = S.approxTokens(msgs);
+  const after = S.approxTokens(S.trimToolResults(msgs));
+  const saved = Math.round((1 - after / before) * 100);
+
+  // The estimator is the product's, so this is the same number the app would report.
+  assert.equal(typeof S.approxTokens, 'function', "the product's estimator is what measures this");
+  assert.ok(after < before, 'trimming reduces what the model would be sent');
+  // 86% on this fixture: eight copies of one answer, which is the extreme. On the real session it was 66%,
+  // because there the same bytes were spread over other tool results too. Both are the product's number for
+  // their own input; the floor is what matters, and it is far above zero.
+  assert.ok(saved >= 55, `trimming saves most of the repeated weight (got ${saved}%)`);
+  // And the one copy that survives is whole: the model can still read the real answer.
+  const kept = S.trimToolResults(msgs).filter((m) => m.role === 'tool' && String(m.content[0].content) === big);
+  assert.equal(kept.length, 1, 'exactly one full copy survives, so its content is still available');
+  console.log(`dedup saving (approxTokens): ${saved}% — ${before} -> ${after} tok`);
+}

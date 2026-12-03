@@ -123,6 +123,81 @@ export function forProvider(messages, from, to) {
   return messages.map((m) => (m.role === 'assistant' && Array.isArray(m.content) ? { ...m, content: m.content.filter((p) => p.type !== 'thinking') } : m));
 }
 
+// ---------- trimming tool results, once, when they are written ----------
+// A voice session repeats itself: asking about_jarvis eight times stores the same 7 KB eight times, and one
+// run_command dump can be 11 KB. Left alone that is most of the conversation. Both are trimmed here, on the
+// way to disk (sidekick.mjs syncSession), never on the way to the model: a message changes at most once,
+// so the prompt cache keeps hitting instead of being reset on every turn. Anything already trimmed is left
+// alone, which makes a second pass a no-op.
+export const DEDUP_NOTE = (name) => `[Same result as an earlier call to ${name}; the newest copy of it appears later in this conversation.]`;
+export const TRIM_NOTE = '[This output was long and comes from an earlier request; it is cut to its first line to save space. Your answer then was based on all of it.]';
+
+// Tools whose old output is bulky and stale by definition. Window reads are handled per call by fitContext.
+export const TRIM_TOOLS = new Set(['run_command', 'about_jarvis']);
+
+const resultText = (r) => (typeof r.content === 'string' ? r.content : Array.isArray(r.content) ? r.content.map((p) => p?.text ?? '').join('') : '');
+const alreadyTrimmed = (s) => s.startsWith('[Same result as') || s.includes(TRIM_NOTE);
+
+/**
+ * Shrink repeated and stale tool results. `keepFull` identical copies stay whole (the newest ones, so the
+ * model can still read the real content in the turn that needs it); older duplicates become a one-line
+ * reference. Output of TRIM_TOOLS keeps its full text for the newest `keepRecent` results of that tool and
+ * collapses to its first line after that. Idempotent: trimming a trimmed history changes nothing.
+ */
+export function trimToolResults(messages, { keepFull = 1, keepRecent = 2, minBytes = 200 } = {}) {
+  const names = new Map();
+  for (const m of messages) {
+    if (m.role === 'assistant' && Array.isArray(m.content)) for (const p of m.content) if (p?.type === 'tool_call') names.set(p.id, p.name);
+  }
+  const nameOf = (m) => names.get(m.content?.[0]?.toolCallId) ?? 'a tool';
+
+  // Identical results: remember every full copy, then keep only the newest ones.
+  const byHash = new Map();
+  messages.forEach((m, i) => {
+    if (m.role !== 'tool') return;
+    for (const r of m.content) {
+      const t = resultText(r);
+      if (!t || t.length < minBytes || alreadyTrimmed(t)) continue;
+      const h = createHash('sha1').update(t).digest('hex');
+      if (!byHash.has(h)) byHash.set(h, []);
+      byHash.get(h).push(i);
+    }
+  });
+  const asNote = new Map();
+  for (const idxs of byHash.values()) {
+    if (idxs.length <= keepFull) continue;
+    for (const i of idxs.slice(0, idxs.length - keepFull)) asNote.set(i, nameOf(messages[i]));
+  }
+
+  // Old bulky output of a noisy tool: the newest `keepRecent` results of that tool stay whole.
+  const seen = new Map();
+  const trimIdx = new Set();
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (m.role !== 'tool' || asNote.has(i)) continue;
+    const name = nameOf(m);
+    if (!TRIM_TOOLS.has(name)) continue;
+    const n = (seen.get(name) ?? 0) + 1;
+    seen.set(name, n);
+    if (n <= keepRecent) continue;
+    const t = resultText(m.content[0]);
+    if (t.length > minBytes && !alreadyTrimmed(t)) trimIdx.add(i);
+  }
+
+  if (!asNote.size && !trimIdx.size) return messages;
+
+  return messages.map((m, i) => {
+    if (asNote.has(i)) return { ...m, content: m.content.map((r) => ({ ...r, content: DEDUP_NOTE(asNote.get(i)) })) };
+    if (trimIdx.has(i)) {
+      return {
+        ...m,
+        content: m.content.map((r) => ({ ...r, content: `${resultText(r).split('\n')[0]}\n${TRIM_NOTE}` })),
+      };
+    }
+    return m;
+  });
+}
+
 // ---------- context budget ----------
 
 const textLen = (c) => (typeof c === 'string' ? c.length : Array.isArray(c) ? c.reduce((n, p) => n + (p?.type === 'image' ? 6000 : (p?.text ?? p?.content ?? '').length + JSON.stringify(p?.args ?? '').length), 0) : 0);
