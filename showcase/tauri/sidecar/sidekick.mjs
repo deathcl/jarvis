@@ -59,6 +59,8 @@ import { becauseOf, createLimits, firstFree, isQuota, limitFrom, untilWords } fr
 import { SLOTS, isSetting, resolveEffort } from './effort.mjs';
 import { pickNotch } from './notch.mjs';
 import { cleanVoiceId, DEFAULT_VOICE, FISH_CHOICES, FREE_MODEL, pickFishModel } from './fish.mjs';
+import { agentId as fishAgentId } from './fishsync.mjs';
+import { makeEscalateHandler } from './fishbridge.mjs';
 import { breakdown, createTurnMetrics } from './turnmetrics.mjs';
 import { GEMINI_CHOICES, GEMINI_DEFAULT_VOICE, GEMINI_LOOK_VOICES, GEMINI_MODEL, GEMINI_VOICES } from './gemini.mjs';
 import { createSecrets, retryLoad, runInput } from './secrets.mjs';
@@ -1561,6 +1563,33 @@ const liveCall = createLiveCall({
   // A hung-up call gets the memory pass a Classic conversation gets when it ends (logged as memory, why live_<how>).
   onEnd: (messages, why) => memoryPass({ id: 'live', messages }, `live_${why}`),
 });
+// What an escalation runs: the full local agent, the same turn a spoken question starts in Classic. It goes through
+// enqueue (one run at a time) and its answer is what that turn leaves in lastReply, the way the setup chat reads one.
+// byVoice stays off: the answer is Fish's to speak, and the mic is Fish's too.
+const fishRun = async ({ tarea, contexto }) => {
+  const pedido = [String(tarea ?? '').trim(), String(contexto ?? '').trim() && `(Contexto: ${contexto})`].filter(Boolean).join('\n');
+  // El turno deja su respuesta en lastReply, que es de toda la app: se vacía antes para que un turno que no llega a
+  // correr (el agente no está listo, el prompt falla) no conteste con la respuesta del turno anterior.
+  lastReply = '';
+  await enqueue(pedido);
+  const dicho = plain(lastReply);
+  // Sin texto no hay nada que Fish pueda decir, y callarse deja a la persona esperando: se contesta con el mismo
+  // error con el que el puente ya contesta cuando el agente local falla (fishbridge.mjs), y el agente lo dice con sus
+  // palabras.
+  return dicho ? { respuesta: dicho } : { error: 'sin_respuesta', detalle: 'El agente local no dejó respuesta para esa tarea.' };
+};
+// El otro lado del puente (spec S9): la sesión del SDK de Fish vive en el webview, así que el escalado llega por stdin
+// (`sidecar_send`) y la respuesta vuelve por donde el shell ya entrega a la página (`ui` → __jarvisHost), con el mismo
+// `id` para que el otro lado sepa a qué petición contesta. Lo que corre es el handler de fishbridge.mjs tal cual: su
+// plazo, su recorte y su error como resultado, sin reescribirlo aquí.
+const fishEscalate = makeEscalateHandler({ run: fishRun, log: logLine });
+function onFishEscalate(m) {
+  const id = typeof m.id === 'string' || typeof m.id === 'number' ? String(m.id) : '';
+  if (!id) return; // sin id no hay a quién contestar: el otro lado lo resuelve por su plazo
+  fishEscalate({ tarea: m.tarea, contexto: m.contexto }, { callId: id })
+    .then((result) => ui({ kind: 'fish_escalate_result', id, result }))
+    .catch((e) => console.error('fish escalate', e)); // el handler no lanza: si esto pasa, es un fallo de verdad
+}
 // news: the agent ids this system turn passes on.
 const snoozeListenOn = () => VOICE_OK && !!config.voice && !!config.snoozeListen && voiceReady() && !intro;
 async function prompt(text, image = null, note = '', byVoice = false, news = null, listenAfter = false) {
@@ -3302,6 +3331,9 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   else if (m.type === 'live_look') { if (voiceModeOf(config) === 'live') lookAtArea(liveCall, m.area, { prepare: fitImage, read: (f) => fs.readFile(f), remove: (f) => { fs.unlink(f).catch(() => {}); }, quiet: () => { interruptQuietly('live'); speech.stop(); } }).catch((e) => say(problem('screen', e).text, 'concerned')); else if (typeof m.area?.file === 'string') fs.unlink(m.area.file).catch(() => {}); }
   else if (m.type === 'live_hangup') { if (!liveCall.hangUp(m.via === 'esc' ? 'esc' : 'tap')) ui({ kind: 'live', state: 'closed' }); }
   else if (m.type === 'live_pcm' && typeof m.data === 'string') liveCall.pcm(m.data);
+  // Fish's call (opened in the overlay, which has the mic) asks the local agent for a task: the answer goes back by the
+  // same id, as a `ui` message (see onFishEscalate above).
+  else if (m.type === 'fish_escalate') onFishEscalate(m);
   else if (m.type === 'system_sleep') liveCall.hangUp('sleep');
   else if (m.type === 'write_tap') onWriteTap();
   else if (m.type === 'auto_listen') {
