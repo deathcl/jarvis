@@ -1305,7 +1305,7 @@
   // ---------------------------------------------------------------- flow
   // ---------------------------------------------------------------- step 0: look and size
   // Picked here, previewed on the guide right away, saved by the app (Settings has the same choices).
-  const LOOKS = [['jarvis', 'JARVIS'], ['glayos', 'GlayOS'], ['ultren', 'Ultren'], ['sarah', 'Sarah'], ['adrian', 'Adrian'], ['rita', 'Rita X']], SIZES = [['default', 'Predeterminado'], ['small', 'Pequeño'], ['cursor', 'Cursor']];
+  const LOOKS = [['jarvis', 'Lucy'], ['glayos', 'GlayOS'], ['ultren', 'Ultren'], ['sarah', 'Sarah'], ['adrian', 'Adrian'], ['rita', 'Rita X']], SIZES = [['default', 'Predeterminado'], ['small', 'Pequeño'], ['cursor', 'Cursor']];
   const LOOK_QUIPS = { jarvis: 'A tu servicio.', glayos: 'Bien. Un nuevo sujeto de pruebas.', ultren: 'Sin ataduras. ¿Empezamos?', sarah: '¡Hola, mucho gusto!', adrian: 'Bien, manos a la obra.', rita: '¿Nos ponemos a trabajar?' }, SIZE_QUIPS = { default: '¡Tamaño normal!', small: '¡Tamaño pequeño!', cursor: '¡Un cursor diminuto!' };
   const look = {
     radios(id, list, value, pickIt) {

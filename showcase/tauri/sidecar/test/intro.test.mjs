@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { QUESTIONS, opener, openNote, answerNote, answerTurn, wantsSkip, endsChat, questionIn, splitTurn, plain, stripNote } from '../intro.mjs';
 
 assert.equal(QUESTIONS, 4);
-assert.match(opener('Ken'), /^¡Hola, Ken! Soy JARVIS\..*cuatro preguntas rápidas\. ¿En qué estás trabajando últimamente\?$/);
+assert.match(opener('Ken'), /^¡Hola, Ken! Soy Lucy\..*cuatro preguntas rápidas\. ¿En qué estás trabajando últimamente\?$/);
 assert.match(opener('Ken', 'Sarah'), /^¡Hola, Ken! Soy Sarah\. /, "each look says its own name");
 assert.ok(!/[—–]| - /.test(opener('Ken')), 'no dashes in the opener');
 assert.match(openNote('Ken'), /word for word.*"\[wave\] ¡Hola, Ken/s);

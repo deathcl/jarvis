@@ -7,8 +7,8 @@ import { EMOTES } from './reply.mjs';
 export const QUESTIONS = 4;
 const NOTE = '[Getting to know you: a note from the app, not typed by the user]';
 
-// me: its own name, its look's (JARVIS, Sarah…).
-export const opener = (name, me = 'JARVIS') => `¡Hola, ${name}! Soy ${me}. Estoy aquí para ayudarte a hacer las cosas y avanzar hacia tus objetivos. Me gustaría conocerte, así que tengo cuatro preguntas rápidas. ¿En qué estás trabajando últimamente?`;
+// me: its own name, its look's (Lucy, Sarah…).
+export const opener = (name, me = 'Lucy') => `¡Hola, ${name}! Soy ${me}. Estoy aquí para ayudarte a hacer las cosas y avanzar hacia tus objetivos. Me gustaría conocerte, así que tengo cuatro preguntas rápidas. ¿En qué estás trabajando últimamente?`;
 
 const RULES = (name) => `This is a short, relaxed get-to-know-you chat; ${name} just set you up. Be a curious friend who happens to be a little pixel creature on their screen, not an interviewer or a coach. You want the general shape of their days: what they do, what they're working on or learning, the apps and projects they live in (by name), and ONE real goal in their words (a launch, a number, a deadline, a thing they want to exist; doing their job well is a full answer, never push for a bigger dream). Never assume they run a business. Never ask about their personal life, what's blocking them, how they'll get there, or their name. No tools this chat. Keep it in bubbles: no "- " lines, no dashes of any kind.
 SKIPPING: if they want to skip, stop or get out of this chat (any words, any language), let them: ONE short friendly line with no question in it, and nothing else. Don't argue or ask why.
@@ -80,7 +80,7 @@ const GOAL = /\b(goal|want(?:s|ed)? to|aim|aiming|launch|build|grow|finish|reach
 /** The fact that reads most like their goal, or null. */
 export const goalFrom = (facts = []) => facts.map((f) => String(f.text ?? f)).find((t) => GOAL.test(t)) ?? null;
 /** The tour's beats: three tickets and, with a goal, its medal. mac: whether the how-to ticket can use words on screen. */
-export function tourBeats(name, me = 'JARVIS', goal = null, { mac = true } = {}) {
+export function tourBeats(name, me = 'Lucy', goal = null, { mac = true } = {}) {
   const ask = (value) => ({ do: 'ask', value });
   const beats = [
     { say: `[warm] ${name}, esto es lo que puedo hacer. Toca una opción para probarla.`, marks: [{ kind: 'ticket', n: 1, title: 'Mostrarte cómo', text: 'Pregunta cómo hacer algo en una aplicación y dibujaré cada paso en tu pantalla.', label: 'Pruébalo', action: ask(mac ? '¿Cómo hago una captura de pantalla en esta Mac?' : '¿Cómo cambio mi fondo de pantalla?') }] },
@@ -97,7 +97,7 @@ export function tourBeats(name, me = 'JARVIS', goal = null, { mac = true } = {})
 // Hardcoded content (no model call), plain draw beats like the tour above. The last beat only wraps up.
 export const SHOWCASE = ['web', 'graph', 'timeline', 'molecule', 'model', 'list'];
 const savings = (rate) => Array.from({ length: 16 }, (_, i) => [i * 2, Math.round(1000 * (1 + rate) ** (i * 2))]);
-export function showcaseBeats(name, me = 'JARVIS') {
+export function showcaseBeats(name, me = 'Lucy') {
   const beats = [
     { say: `[warm] ${name}, veamos algunas cosas que puedo hacer. Primero, buscar en internet.`, marks: [{ kind: 'card', title: 'búsqueda en internet', heading: '¿Cuánto mide el Everest?', text: '8.849 metros. China y Nepal acordaron esa altura en 2020.', sources: [{ name: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Mount_Everest' }, { name: 'BBC', url: 'https://www.bbc.com/news/world-asia-55218208' }] }] },
     { say: 'Puedo convertir números en gráficas, como el crecimiento de tus ahorros.', marks: [{ kind: 'graph', title: '$1.000 durante 30 años', x_range: [0, 30], plots: [{ points: savings(0.07), tone: 'accent', label: 'al 7%' }, { points: savings(0), tone: 'amber', label: 'bajo el colchón' }] }] },
