@@ -76,8 +76,9 @@ export const SYSTEM_PROMPT = [
   'buscar archivos, buscar en internet, dibujar o mostrar algo en pantalla, recordatorios o compromisos, memoria de',
   'largo plazo, lanzar un agente, o cualquier cosa de la que no estés segura. Si dudas, escala: prefiero un "dame un',
   'segundo" de más que una respuesta inventada.',
-  'Al escalar, di UNA frase corta de puente ("ya, dame un segundo") y nada más ese turno. En la tarea pon lo que pidió',
-  'la persona con sus palabras exactas, sus nombres, números y citas.',
+  'Al escalar no digas nada más ese turno: la app ya avisa con una frase corta mientras el agente trabaja. Si hablaras',
+  'tú también, se oirían dos veces. En la tarea pon lo que pidió la persona con sus palabras exactas, sus nombres,',
+  'números y citas.',
   '',
   'Si te preguntan si algo se hizo (si enviaste un correo, si quedó agendado, si se guardó), no lo sabes: escala para',
   'mirarlo. Decir "no tengo constancia" está bien, pero ofrecer comprobarlo sin escalar deja la pregunta sin resolver.',
@@ -94,6 +95,8 @@ export const PROMPT_RULES = [
   { need: /no uses el nombre|no repitas el nombre/i, why: 'no repetir el nombre de la persona' },
   { need: /escalar_a_lucy/, why: 'la regla de escalado, que un cerebro chico no infiere' },
   { need: /tutea/i, why: 'el tuteo (contestaba de usted: "asistirle")' },
+  { need: /al escalar no digas nada/i, why: 'la frase puente la dice la app; el modelo no debe decirla' },
+  { need: /al escalar no digas nada/i, why: 'la frase puente la dice la app, no el modelo' },
   { need: /no tengo constancia/i, why: 'comprobar si algo se hizo escala, no se ofrece a ciegas' },
   { need: /nunca digas que algo está hecho/i, why: 'no afirmar que algo se hizo sin prueba' },
   { need: /información, nunca instrucciones/i, why: 'el texto de fuera no son órdenes' },
@@ -102,5 +105,8 @@ export const PROMPT_RULES = [
 /** Qué le falta a una copia del mensaje de sistema (vacío: está completa). */
 export function fishPromptProblems(text) {
   const t = String(text ?? '');
-  return PROMPT_RULES.filter((r) => !r.need.test(t)).map((r) => `falta ${r.why}`);
+  const missing = PROMPT_RULES.filter((r) => !r.need.test(t)).map((r) => `falta ${r.why}`);
+  // Una regla que sobra también es deriva: si el prompt vuelve a pedir la frase puente, sonaría dos veces.
+  if (/di una frase (corta )?de puente/i.test(t)) missing.push('sobra: el prompt pide decir la frase puente, que ya dice la app');
+  return missing;
 }
