@@ -701,6 +701,10 @@ fn tray_image() -> tauri::image::Image<'static> {
 // Wide enough for the sidebar beside a page as roomy as the old one-column panel.
 const PANEL_W: f64 = 560.0;
 const PANEL_H: f64 = 560.0;
+const PANEL_MIN_W: f64 = 430.0;
+const PANEL_MIN_H: f64 = 380.0;
+// Set once the user resizes the panel: from then on its size is theirs, and placing it never resets it.
+static PANEL_RESIZED: AtomicBool = AtomicBool::new(false);
 
 /// Plays the panel's close animation, then hides it (unless it was opened again meanwhile). why: what closed it,
 /// for the log (blur, icon, esc, panel).
@@ -757,7 +761,10 @@ fn show_panel(app: &AppHandle, rect: Option<tauri::Rect>, toggle: bool) {
             let b = WebviewWindowBuilder::new(app, PANEL_LABEL, WebviewUrl::App("panel/index.html".into()))
                 .title("Jarvis")
                 .inner_size(PANEL_W, PANEL_H)
-                .resizable(false)
+                // Resizable: some setting labels are wider than the fixed width allowed, and there was no way to
+                // read them. The floor keeps the two-column layout from overlapping.
+                .resizable(true)
+                .min_inner_size(PANEL_MIN_W, PANEL_MIN_H)
                 .maximizable(false)
                 .minimizable(false)
                 .decorations(false)
@@ -775,13 +782,21 @@ fn show_panel(app: &AppHandle, rect: Option<tauri::Rect>, toggle: bool) {
                 Ok(w) => {
                     #[cfg(target_os = "macos")]
                     over_fullscreen(&w);
+                    // It no longer closes when it loses focus: clicking anywhere outside it, or looking at another
+                    // app while reading a setting, used to take the panel away mid-task. It closes when asked:
+                    // Esc, the tray icon, or picking something that acts.
                     let app2 = app.clone();
                     w.on_window_event(move |e| {
-                        if let tauri::WindowEvent::Focused(false) = e {
-                            *PANEL_BLURRED.lock().unwrap() = Some(Instant::now());
-                            hide_panel(&app2, "blur");
+                        if let tauri::WindowEvent::Resized(_) = e {
+                            if let Ok(size) = app2.get_webview_window(PANEL_LABEL).map(|p| p.inner_size()).unwrap_or(Ok(tauri::PhysicalSize::new(0, 0))) {
+                                let logical = size.to_logical::<f64>(1.0);
+                                if (logical.width - PANEL_W).abs() > 2.0 || (logical.height - PANEL_H).abs() > 2.0 {
+                                    PANEL_RESIZED.store(true, Ordering::SeqCst);
+                                }
+                            }
                         }
                     });
+                    *PANEL_BLURRED.lock().unwrap() = Some(Instant::now());
                     w
                 }
                 Err(e) => {
@@ -823,9 +838,19 @@ fn place_panel(app: &AppHandle, w: &WebviewWindow, rect: Option<tauri::Rect>) ->
     let (ax, ay, aw, ah) = (wa.position.x as f64, wa.position.y as f64, wa.size.width as f64, wa.size.height as f64);
     let gap = 6.0 * s;
     let margin = 8.0 * s;
-    let h = (PANEL_H * s).min(ah - 2.0 * margin);
-    let pw = PANEL_W * s;
-    set_panel_size(w, pw, h, s);
+    // The user's size wins once they have dragged it; before that it is the default each time.
+    let (pw, h) = match PANEL_RESIZED.load(Ordering::SeqCst) {
+        true => match w.inner_size() {
+            Ok(sz) => (sz.width as f64, (sz.height as f64).min(ah - 2.0 * margin)),
+            Err(_) => (PANEL_W * s, (PANEL_H * s).min(ah - 2.0 * margin)),
+        },
+        false => {
+            let pw = PANEL_W * s;
+            let h = (PANEL_H * s).min(ah - 2.0 * margin);
+            set_panel_size(w, pw, h, s);
+            (pw, h)
+        }
+    };
     let (cx, y, above) = match icon {
         Some((x, y, iw, ih)) if y + ih / 2.0 < ay + ah / 2.0 => (x + iw / 2.0, (y + ih).max(ay) + gap, false),
         Some((x, y, iw, _)) => (x + iw / 2.0, y.min(ay + ah) - h - gap, true),

@@ -12,7 +12,7 @@ assert.equal(DEFAULT_VOICE_MODE, 'classic');
 assert.equal(voiceModeOf({}), 'classic');
 assert.equal(voiceModeOf({ voiceMode: 'banana' }), 'classic');
 assert.equal(voiceModeOf({ voiceMode: 'live' }), 'live');
-assert.equal(DEFAULT_LIVE_MODEL, 'gemini-3.8-live');
+assert.equal(DEFAULT_LIVE_MODEL, 'gemini-4-live');
 
 // Picking a mode sets it; a bad pick changes nothing and says so.
 const c = {};

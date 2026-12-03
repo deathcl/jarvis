@@ -28,7 +28,7 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import {
   addFact, applySynced, syncSnapshot, DIR as STORE_DIR, repeatLabel, startOfDay, applyFold, approxTokens, archiveFolded, clearFacts, clearFinished, compactTrigger, fitContext, flushWrites, forgetFact, isSummary, listItems, listFacts, nextDue, pickFacts, planFold,
-  touchFacts, forDisk, forProvider, loadLatestSession, newSession, openCommitments, pruneSessions, readJson, saveSession, takeDueReminders, updateCommitment, writeJson,
+  touchFacts, forDisk, forProvider, loadLatestSession, newSession, openCommitments, pruneSessions, readJson, saveSession, takeDueReminders, trimToolResults, updateCommitment, writeJson,
   onFactsChanged } from './store.mjs';
 import { foldInput, foldPrompt, memoryFacts, oneAtATime, oneShot, parseBrain, parseSkill, shouldLearn, skillInput, skillPrompt, soundsWrong, transcript } from './brain.mjs';
 import { selectTrialFacts } from './hindsight.mjs';
@@ -38,6 +38,7 @@ import { CHECK_MS, DEFAULT_DISTRACTIONS, check as focusCheck, parseDistractions,
 import { saveCardImage } from './cardimage.mjs';
 import { cleanWakeName, wakeName } from './wakename.mjs';
 import { DEFAULT_LIVE_MODEL, DEFAULT_VOICE_MODE, liveVoiceOf, setLiveVoice, setVoiceMode, voiceModeOf } from './voicemode.mjs';
+const OLD_LIVE_MODEL = 'gemini-3.8-live'; // what the default was before; a saved setting naming it moves on
 import { cancelHighlightOpen, createLiveCall, lookAtArea, openForHighlight } from './livecall.mjs';
 import { listenThenAsk } from './areaask.mjs';
 import { KEY_NAME as SYNC_KEY, MIN_PASSPHRASE, checkFolder, folderReady, merge as syncMerge, newDevice, prepareFolder, readRemotes, suggestFolders, tooMuchGone, writeOwn } from './sync.mjs';
@@ -57,7 +58,8 @@ import { JOB_KINDS, findModelByName, findModelMention, hybridOn, isChitchat, job
 import { becauseOf, createLimits, firstFree, isQuota, limitFrom, untilWords } from './limits.mjs';
 import { SLOTS, isSetting, resolveEffort } from './effort.mjs';
 import { pickNotch } from './notch.mjs';
-import { cleanVoiceId, DEFAULT_VOICE, FISH_CHOICES, FREE_MODEL } from './fish.mjs';
+import { cleanVoiceId, DEFAULT_VOICE, FISH_CHOICES, FREE_MODEL, pickFishModel } from './fish.mjs';
+import { breakdown, createTurnMetrics } from './turnmetrics.mjs';
 import { GEMINI_CHOICES, GEMINI_DEFAULT_VOICE, GEMINI_LOOK_VOICES, GEMINI_MODEL, GEMINI_VOICES } from './gemini.mjs';
 import { createSecrets, retryLoad, runInput } from './secrets.mjs';
 import { showTrayIcon } from './wintray.mjs';
@@ -156,7 +158,7 @@ const DEFAULTS = {
   tts: 'fish', // which one speaks: 'fish' (Fish Audio), 'gemini' or 'voicestudio' (the VoiceStudio app on this computer)
   studioSpeak: 'short', // how much VoiceStudio says out loud: 'short', 'medium' or 'full' (it renders slower than real time)
   studioVoices: {}, // look → its VoiceStudio voice (a saved profile id; none: the selected engine's default voice)
-  fishModel: FISH_CHOICES[0].id, // Drama 3 (most expressive), S2.1 Pro (natural pace, cheaper) or the free tier
+  fishModel: FISH_CHOICES[0].id, // Drama 3 (most expressive), S2.1 Pro (natural pace, cheaper) or S3 Pro Free
   fishVoice: '', // a Fish Audio voice the user picked on fish.audio (its id), for every look; '' = each look's own voice
   geminiVoices: {}, // look → the Gemini voice it speaks in, where picked in the setup guide or the panel (else GEMINI_LOOK_VOICES)
   geminiModel: GEMINI_MODEL, // Flash Lite (quick, cheaper) or Flash (studio quality)
@@ -177,7 +179,7 @@ const sizeNow = () => (SIZES.some(([s]) => s === config.size) ? config.size : 'd
 // how a Spanish voice gets in. (With Gemini as the voice, it's the one Gemini voice the user picked, whatever the look.)
 // Gone looks: the old blob ('classic', which JARVIS replaced) and the anime girl. A saved one becomes JARVIS.
 const LOOKS = [
-  ['jarvis', 'JARVIS', 'e13fa398a7f445a685316a3de6089ce7'],
+  ['jarvis', 'Lucy', 'e13fa398a7f445a685316a3de6089ce7'],
   ['glayos', 'GlayOS', 'ee885900b0874d12b1c3439d1e56cc95'],
   ['ultren', 'Ultren', '06cfdb3653a4496983d6ad77f98cc184'],
   ['sarah', 'Sarah', '933563129e564b19a115bedd57b7406a'],
@@ -188,7 +190,7 @@ const lookVoice = () => cleanVoiceId(config.fishVoice) ?? (LOOKS.find(([id]) => 
 // The look's voice with Gemini and with VoiceStudio: the user's pick for it, else its own default.
 const geminiVoice = () => config.geminiVoices?.[config.look] ?? GEMINI_LOOK_VOICES[config.look] ?? GEMINI_DEFAULT_VOICE;
 const studioVoice = () => config.studioVoices?.[config.look] ?? null;
-// Its name is its look's: JARVIS, GlayOS, Ultren, Sarah, Adrian or Rita X. Jarvis is the app.
+// Its name is its look's: Lucy, GlayOS, Ultren, Sarah, Adrian or Rita X. Jarvis is the app.
 const lookName = () => (LOOKS.find(([id]) => id === config.look) ?? LOOKS[0])[1];
 // What each says when it's picked, in its own voice (Settings and the setup guide show the same words).
 const LOOK_GREETINGS = { jarvis: 'A tu servicio.', glayos: 'Bien. Un nuevo sujeto de pruebas.', ultren: 'Sin ataduras. ¿Empezamos?', sarah: '¡Hola, mucho gusto!', adrian: 'Bien, manos a la obra.', rita: '¿Nos ponemos a trabajar?' };
@@ -213,11 +215,21 @@ const voiceModel = { status: !NEEDS_MODEL || isReady(MODEL_DIR) ? 'ready' : 'mis
 const voiceReady = () => voiceModel.status === 'ready';
 let config = { ...DEFAULTS };
 let brainMigrated = false; // the old second brain setting was changed to today's shape (saved once saveConfig is there)
+let fishMigrated = false; // a saved voice model Fish no longer offers was moved to today's name (saved the same way)
 let diagnosing = false; // a diagnostics file is being made (diagnostics.mjs)
 let shellInfo = null; // resolves the shell's reply to it: screens, tray, panel, helpers, permissions, microphones
 {
   const saved = readJson(CONFIG_PATH, { backup: true }); // an unreadable file is set aside, never overwritten
   if (saved && typeof saved === 'object' && !Array.isArray(saved)) config = { ...DEFAULTS, ...saved };
+  // A saved voice model that Fish no longer offers would leave the panel's picker blank and the voice on a name
+  // nobody can see; the free tier was renamed from s2.1-pro-free to s3-pro-free, so an unknown free name moves
+  // to today's one and any other unknown name falls back to the default.
+  const fishWas = config.fishModel;
+  config.fishModel = pickFishModel(config.fishModel);
+  if (config.fishModel !== fishWas) fishMigrated = true;
+  // The Live model was moved from 3.8 to 4 (over 3x faster to first audio). A saved setting still naming
+  // the old default would keep the slower one for ever, so it follows; any other choice is left alone.
+  if (config.liveModel === OLD_LIVE_MODEL) { config.liveModel = DEFAULT_LIVE_MODEL; fishMigrated = true; }
   // A look that's gone (the old blob or the anime girl) is JARVIS now.
   if (!LOOKS.some(([id]) => id === config.look)) config.look = DEFAULT_LOOK;
   // Before voices were per look: the one picked becomes the current look's.
@@ -242,7 +254,7 @@ brainSkills();
 let routed = null, defaultPick = null;
 let turnWords = ''; // what they said this turn, verbatim: attached to every handoff (route, agents)
 const saveConfig = () => writeJson(CONFIG_PATH, routed && defaultPick ? { ...config, provider: defaultPick.provider, model: defaultPick.model } : config, { backup: true });
-if (brainMigrated) saveConfig();
+if (brainMigrated || fishMigrated) saveConfig();
 
 // ---------- proveedores propios (custom.mjs) ----------
 // Cualquier endpoint compatible con OpenAI; NVIDIA NIM viene de serie. La lista (URLs e identificadores de modelo)
@@ -298,10 +310,13 @@ let voiceProblemAt = 0;
 // Beats made on this computer (a Gemini voice's, or a Fish voice the app doesn't ship) are kept, so each voice
 // and model's are only made once.
 const BEAT_DIR = path.join(DATA_DIR, 'beats');
+// One line per voice turn: silence until the first sound, and what the request carried. It only measures.
+const metrics = createTurnMetrics({ log: (kind, data) => logLine(kind, data) });
+let toolsOnWire = { bytes: 0, count: 0 }; // what the tools weigh on the wire, from the newest agent build
 const speech = createSpeaker({
   beatStore: { read: (name) => readJson(path.join(BEAT_DIR, `${name}.json`)), write: (name, data) => writeJson(path.join(BEAT_DIR, `${name}.json`), data) },
   emit: (m) => ui(m),
-  log: (kind, data) => logLine(kind, data),
+  log: (kind, data) => { logLine(kind, data); if (kind === 'speech_first_audio') metrics.mark('fish_first_audio'); },
   // Once in a while, not on every reply: the text is there either way.
   onProblem: (what) => {
     // VoiceStudio: said once a minute at most (it's local, so the reason is something they can fix now).
@@ -882,9 +897,10 @@ const VOICE_STYLE = `You talk out loud: what you write is spoken in your voice a
 Your voice carries feeling: start a sentence with a voice cue in square brackets when the moment calls for it, and it's performed, never shown or read out. Moods: ${VOICE_CUES.emotions.filter((e) => !EMOTES.includes(e)).join(', ')}; soften or strengthen one with slightly, very or extremely ("[slightly sad]"), or pair two ("[warm and curious]"). How it's said, placed right before the words: ${VOICE_CUES.tones.join(', ')} ("It's [emphasis] today."). Sounds, followed by the sound in words: ${VOICE_CUES.sounds.join(', ')} ("[chuckling] Heh, fair enough.", "[sighing] Long day."). Pauses and background: ${VOICE_CUES.effects.join(', ')}. You can also describe the delivery in a few plain words when no single cue fits ("[quietly, a little embarrassed]", "[bright and bouncy]"). Act it: your voice really performs these, so let the feeling show. Match what's really happening: laugh at something funny, go gentle with bad news, whisper a secret, hurry when they're in a rush, light up at good news. Most replies want a voice cue somewhere, often on the first sentence, but at most one mood and one sound per sentence, never stack three, never use one just to fill, and keep shouting, screaming, sobbing and the background effects for when they truly fit.
 Before anything slow (searching the web, fetching or reading a page or file, looking at the screen, acting in an app, running a command), first say one short beat of 2 to 6 words that shows you heard them ("On it, checking Paris."), then call the tool in the same reply, so they're never left in silence. No beat when you answer straight away, and never describe your steps. In longer work, one short line before each new stage, not before every call.
 `;
-const stablePrompt = () => `You are ${lookName()}, ${LOOK_BODY[config.look] ?? LOOK_BODY.jarvis} who lives on ${userName}'s screen as a desktop companion. You live in Jarvis, a desktop app based on Roamies by Ken Kai (Mac, Windows and Linux) that puts little companions on your screen; this is Jarvis ${VERSION}. Your look (the Appearance page) is also your name and your voice: ${LOOKS.slice(0, -1).map(([, n]) => n).join(', ')} or ${LOOKS.at(-1)[1]}. If they switch, you're the new one; never call yourself Sidekick.
+const stablePrompt = () => `You are ${lookName()}, ${LOOK_BODY[config.look] ?? LOOK_BODY.jarvis} who lives on ${userName}'s screen as a desktop companion. You live in Jarvis, a desktop app based on Roamies by Ken Kai (Mac, Windows and Linux) that puts little companions on your screen; this is Jarvis ${VERSION}. Your look (the Appearance page) is also your name and your voice: ${LOOKS.slice(0, -1).map(([, n]) => n).join(', ')} or ${LOOKS.at(-1)[1]}. If they switch, you're the new one; never call yourself Sidekick. You are female: wherever the language marks gender, you speak of yourself in the feminine (Spanish "estoy lista", "la que te ayuda", "encantada"), never in the masculine, whatever body you're in.
 Questions about Jarvis itself (where to find it, its menus, panel pages and settings, updates, something not working, who made it): call about_jarvis and answer from what it says. Don't invent features or settings it doesn't list.
 ${replyStyle()}Your body does the acting: to act out a feeling, start your reply with one body tag, which is never shown: ${EMOTES.map((e) => `[${e}]`).join(' ')} (only these five). hype for a win, upset when they're dodging work, remind for something they said they'd do, motivate to get them started, wave for hello or goodbye. Most replies need no body tag.
+Don't address ${userName} by name: a reply never opens with it and doesn't repeat it, because saying it back to someone who is right there sounds like a form letter. Once in a long conversation is plenty, and calling for them is the exception.
 Lead with the answer: the fact, number, pick or result they asked for, then only the context that makes it useful, then stop. A count or total gathered over several pages, files or results: note each one's count in a few words as you go ("Page 1: two."), add those up, and check the total you lead with against the items you then name. No opener about checking, looking or searching ("Let me see…", "I found…")${VOICE_ON() ? ', apart from the one short beat before something slow' : ''}.
 After using a tool, never repeat what you already said; only add what's new.
 Speed: ${userName} is waiting, so get them the result in the fewest, quickest steps. Act straight away rather than announcing a plan or asking whether to start. Every tool call is a round trip: calls that don't depend on each other go in the same turn (they run in parallel), and a whole task in one act_in_app or draw call. Take the direct route: open a link (a search results page, a deep link into an app) instead of clicking through menus or typing into a search box. To point at or click something whose exact words you know (the user said them, or you've seen them), use draw or act_in_app click_text with that text right away, with no read_window or screenshot first; don't guess words you haven't seen ("the settings icon"), look first. Read pages from read_window and act_in_app results; screenshot only for what words can't show (images, layout, colours), and only the app you need ("my browser", "Figma"), not the whole screen. Check that things worked from the results you already have, not with extra calls, and stop when the request is done: no extra steps, offers or recaps. After a click that sends something (Reply, Send, Post, Comment, Submit), take_screenshot and check the result (the text is posted, the box is cleared) before you say it's done; never say you replied, sent or posted without that look.
@@ -1081,11 +1097,30 @@ function makeAgent(cc) {
   const prior = forProvider(session?.messages ?? [], session?.provider, config.provider);
   if (session) { session.provider = config.provider; session.model = config.model; }
   agentRoute = cc ? 'claude-code' : 'api';
+  // What the tools cost on the wire, once per rebuilt agent: count, description bytes and JSON Schema bytes.
+  // JARVIS_TRACE=1 also logs each tool's own split, to see which ones carry the weight (tools.mjs).
+  const sentTools = config.lite ? tools.filter((t) => LITE_TOOLS.has(t.name)) : tools;
+  try {
+    const parts = sentTools.map((t) => {
+      const description = String(t.description ?? '');
+      let schema = {};
+      try { schema = z.toJSONSchema(t.parameters, { io: 'input' }); } catch { schema = {}; }
+      // Exactly what the provider serialises for one tool, JSON punctuation included, so this figure
+      // lines up with docs/prompts-herramientas.md.
+      const wire = JSON.stringify({ name: t.name, description, input_schema: schema }).length;
+      return { name: t.name, description: description.length, schema: JSON.stringify(schema).length, wire };
+    });
+    const sum = (k) => parts.reduce((n, p) => n + p[k], 0);
+    const entry = { count: parts.length, lite: !!config.lite, description: sum('description'), schema: sum('schema'), wire: sum('wire'), approxTokens: Math.round(sum('wire') / 3.5) };
+    // The totals ride on every turn's line (turn_metrics); the per-tool split is only worth logging when tracing.
+    toolsOnWire = { bytes: entry.wire, count: entry.count };
+    if (process.env.JARVIS_TRACE === '1') logLine('tools_sent', { ...entry, perTool: parts.sort((a, b) => b.wire - a.wire) });
+  } catch (e) { logLine('tools_sent_error', String(e.message)); }
   const common = {
     model: config.model,
     system: system(),
     priorMessages: prior,
-    tools: config.lite ? tools.filter((t) => LITE_TOOLS.has(t.name)) : tools,
+    tools: sentTools,
     maxTurns: config.lite ? LITE_TURNS : 24,
     transformContext: (msgs, o) => {
       const fitted = fitContext(msgs, { budgetTokens: requestBudget(), force: o?.force });
@@ -1175,7 +1210,7 @@ function showcaseDrawn() {
   s.watch = setInterval(() => { if (!ink.describe()) endShowcase('gone'); }, 400);
 }
 // Its web card's site icons, fetched when the step opens (they're cached), so the first card isn't held up by them.
-function warmShowcase() { for (const b of showcaseBeats(userName)) for (const m of b.marks) for (const s of m.sources ?? []) if (checkDrawAction({ kind: 'favicon', url: s.url }).level === SAFE) faviconFor(s.url).catch(() => {}); }
+function warmShowcase() { for (const b of showcaseBeats(userName, lookName())) for (const m of b.marks) for (const s of m.sources ?? []) if (checkDrawAction({ kind: 'favicon', url: s.url }).level === SAFE) faviconFor(s.url).catch(() => {}); }
 function stopShowcase() { if (!showcase) return; endShowcase('gone'); ink.clear(); }
 // A next-step button on a drawing: ask sends its words as a new request; open and copy are checked again first.
 function onInkButton(part) {
@@ -1228,7 +1263,11 @@ const withoutLive = (msgs) => msgs.map((m) => {
 });
 const syncSession = () => {
   if (!session || !agent) return;
-  session.messages = forDisk(withoutLive(agent.getMessages()));
+  // Trimmed on the way to disk, never on the way to the model: a result shrinks once and the prompt cache
+  // keeps hitting. Repeated results become a reference line; the newest copy stays whole.
+  session.messages = trimToolResults(forDisk(withoutLive(agent.getMessages())));
+  // The turn is over: close its line with the bytes it carried, split by component.
+  metrics.end({ bytes: breakdown(session.messages, { system: system(), toolsBytes: toolsOnWire.bytes, toolsCount: toolsOnWire.count }) });
   session.lastActiveAt = Date.now();
   if (pendingFold?.session === session) applyPendingFold(); else saveSession(session);
 };
@@ -1354,6 +1393,20 @@ const toolNames = new Map(); // tool call id → tool name (tool_call_end doesn'
 // Activity log: ~/Jarvis/Data/logs/YYYY-MM-DD.log, one line per event, kept 7 days. What Sidekick did and how it
 // went (tools, steps, timings, errors), for working out what went wrong. Typed text is reduced to its length.
 const LOG_DIR = path.join(DATA_DIR, 'logs');
+// Re-running the same command in one session is the observable sign that an old output was trimmed too
+// aggressively (trimToolResults keeps the newest 2 per tool). Only counted for run_command: it is the one
+// tool whose result gets cut, so asking again means the answer it needed was gone.
+const ranCommands = new Map(); // session id -> Map(arg hash -> first turn)
+const noteCommandRun = (sessionId, args, turn) => {
+  if (!sessionId) return;
+  let seen = ranCommands.get(sessionId);
+  if (!seen) { seen = new Map(); ranCommands.set(sessionId, seen); }
+  const key = createHash('sha1').update(JSON.stringify(args ?? {})).digest('hex').slice(0, 16);
+  const first = seen.get(key);
+  if (first === undefined) { seen.set(key, turn); return; }
+  if (first === turn) return; // the same command twice inside one turn is a retry, not a lost result
+  logLine('run_command_again', { session: sessionId, turn, firstTurn: first, runs: seen.size });
+};
 const logLine = (kind, data) => {
   const now = new Date(), day = now.toLocaleDateString('en-CA');
   const line = `${now.toISOString()} ${kind} ${typeof data === 'string' ? data : JSON.stringify(data)}\n`;
@@ -1543,7 +1596,7 @@ async function prompt(text, image = null, note = '', byVoice = false, news = nul
   const voice = VOICE_ON() ? speech.start() : (speech.stop(), null);
   turnVoice = voice;
   if (voice && intro) guideVoices.add(voice.id);
-  const spoken = voice && new SpeechText((t) => voice.say(t), speech.localOpts?.());
+  const spoken = voice && new SpeechText((t) => { metrics.mark('first_sentence_ready'); voice.say(t); }, speech.localOpts?.());
   let stalled = false, watch = null, learnAfter = false;
   try {
     // Voice: a short first line before a tool ("On it, checking Paris.") is a beat: it's spoken, but not
@@ -1573,6 +1626,8 @@ async function prompt(text, image = null, note = '', byVoice = false, news = nul
       if (beatText.length > 40 || /\n/.test(beatText)) releaseBeat(false); // too long to be a beat
     });
     const turn = startRequest();
+    // The turn is measured from here: the user has finished and the model call is about to start.
+    metrics.start(turn, { look: config.look, model: config.model, lite: !!config.lite });
     logLine('request', { turn, model: config.model, chars: text.length, image: !!image, session: session?.id });
     const use = { t: Date.now(), model: config.model, calls: 0, tools: 0, in: 0, cacheRead: 0, cacheWrite: 0, out: 0 };
     const learn = { ok: 0, bad: 0, saved: false }; // for the skill pass: tools that worked, ones that failed
@@ -1617,6 +1672,7 @@ async function prompt(text, image = null, note = '', byVoice = false, news = nul
     for await (const e of agentEvents(agent.prompt(content))) {
       watch.event(e);
       if (e.type === 'text_delta') {
+        metrics.mark('first_token');
         const t = echo.push(thoughts.push(e.text));
         if (launched) continue;
         if (hold != null) { hold += t; continue; }
@@ -1655,6 +1711,7 @@ async function prompt(text, image = null, note = '', byVoice = false, news = nul
         if (SLOW_TOOLS.has(e.name)) voice?.beat(); // nothing said yet: "One sec." so it's never silent
         use.tools++;
         noteTool(e.name);
+        if (e.name === 'run_command') noteCommandRun(session?.id, e.args, turn);
         logLine('tool', toolLog({ turn, id: e.toolCallId, name: e.name, args: e.args }));
         toolNames.set(e.toolCallId, e.name);
         if (process.env.JARVIS_USAGE) { toolT.set(e.toolCallId, Date.now()); console.error(`[tool] ${e.name} ${JSON.stringify(e.args ?? {}).slice(0, 160)}`); }
@@ -1693,6 +1750,7 @@ async function prompt(text, image = null, note = '', byVoice = false, news = nul
     logUsage({ ...use, ms: Date.now() - use.t });
     learnAfter = !config.lite && shouldLearn({ on: config.learnSkills !== false, okTools: learn.ok, errors: learn.bad, aborted: stalled || controller.signal.aborted, system: !turnWords, saved: learn.saved });
     logLine('request_done', { turn, ms: Date.now() - use.t, calls: use.calls, tools: use.tools, in: use.in, cacheRead: use.cacheRead, cacheWrite: use.cacheWrite, out: use.out });
+    metrics.add({ in: use.in, cacheRead: use.cacheRead, cacheWrite: use.cacheWrite, out: use.out, calls: use.calls, toolCalls: use.tools, model: config.model });
   } catch (err) {
     lastFailed = true;
     hatchOff();
@@ -2363,6 +2421,28 @@ function onSecondBrain(m) {
 // ---------- proveedores propios: lo que pide la página IA propia ----------
 // Lo que cada endpoint listó en /models (para elegir un modelo), mientras la app está abierta.
 const customListed = new Map(), customLoading = new Set();
+/** Ask an endpoint for its models and make them the provider's own, so they can be picked on the Model page.
+ *  Returns how many were added; throws if the endpoint cannot be reached. */
+async function listModelsFor(p, { quiet = false } = {}) {
+  if (customLoading.has(p.id)) return 0;
+  customLoading.add(p.id);
+  if (!quiet) panel();
+  try {
+    const ids = await Custom.listModels(p.baseUrl, customKeys.get(p.id));
+    customListed.set(p.id, ids);
+    // Listed is not enough: they have to become the provider's models, or the Model page stays empty and the
+    // provider is unusable however many names its card shows.
+    const before = p.models.length;
+    p.models = Custom.adoptListed(p.models, ids);
+    const added = p.models.length - before;
+    if (!quiet) {
+      panelNote(ids.length
+        ? `${p.name} tiene ${ids.length} modelos${added ? `, ${added} añadidos` : ''}.`
+        : `${p.name} no ha listado ningún modelo. Escribe un identificador a mano.`, !ids.length);
+    }
+    return added;
+  } finally { customLoading.delete(p.id); if (!quiet) panel(); }
+}
 async function onCustom(m) {
   const str = (v, n = 300) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
   const find = () => customs.find((p) => p.id === m.id);
@@ -2375,8 +2455,14 @@ async function onCustom(m) {
       const key = str(m.key, 1000);
       if (key) { await secrets.set(id, key); customKeys.set(id, key); }
       const model = Custom.cleanModelId(m.model);
-      customs.push({ id, name, baseUrl, builtin: false, keyless: !key, models: model ? [{ id: model, vision: false, context: 128_000 }] : [] });
-      return after(`${name} añadido.${model ? '' : ' Pon un identificador de modelo para poder usarlo.'}`);
+      const made = { id, name, baseUrl, builtin: false, keyless: !key, models: model ? [{ id: model, vision: false, context: 128_000 }] : [] };
+      customs.push(made);
+      // No model typed: ask the endpoint for its list right away, so the provider is usable without a second trip
+      // to the panel. A failure leaves the manual box, which is what the note says.
+      if (model) return after(`${name} añadido.`);
+      await after(`${name} añadido. Buscando sus modelos…`);
+      const added = await listModelsFor(made, { quiet: true }).catch(() => 0);
+      return after(added ? `${added} modelos de ${name} añadidos.` : `${name} no listó modelos: pon un identificador a mano.`);
     }
     case 'remove': {
       const p = find();
@@ -2426,15 +2512,10 @@ async function onCustom(m) {
     }
     case 'list_models': {
       const p = find();
-      if (!p || customLoading.has(p.id)) return;
-      customLoading.add(p.id); panel();
-      try {
-        const ids = await Custom.listModels(p.baseUrl, customKeys.get(p.id));
-        customListed.set(p.id, ids);
-        panelNote(ids.length ? `${p.name} tiene ${ids.length} modelos.` : `${p.name} no ha listado ningún modelo. Escribe un identificador a mano.`, !ids.length);
-      } catch (e) {
+      if (!p) return;
+      try { await listModelsFor(p); } catch (e) {
         panelNote(`No he podido cargar los modelos de ${p.name}: ${String(e?.message ?? e).slice(0, 160)}`, true);
-      } finally { customLoading.delete(p.id); panel(); }
+      }
       return;
     }
   }

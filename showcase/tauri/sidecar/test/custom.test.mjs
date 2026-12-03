@@ -116,3 +116,27 @@ assert.equal(chats[0].json.model, 'meta/llama-3.3-70b-instruct', 'the endpoint g
 assert.ok(chats[0].json.tools?.some((t) => t.function?.name === 'remember'), 'tools are offered');
 assert.ok(!JSON.stringify(chats[1].json).includes('SCREENSHOT'), "a text-only model isn't sent the screenshot");
 console.log('custom provider tests: passed');
+
+{ // A provider's listed models must become selectable, or the Model page comes out empty after connecting one.
+  const C = await import('../custom.mjs');
+  assert.equal(typeof C.adoptListed, 'function', 'adoptListed exists');
+
+  const first = C.adoptListed([], ['meta/llama-3.3-70b-instruct', 'nvidia/nemotron-4']);
+  assert.equal(first.length, 2, 'every listed id is adopted');
+  assert.deepEqual(first.map((m) => m.id), ['meta/llama-3.3-70b-instruct', 'nvidia/nemotron-4']);
+  assert.ok(first.every((m) => m.vision === false && m.context > 0), 'each gets the defaults');
+
+  // A model the user already set up keeps its own settings.
+  const kept = C.adoptListed([{ id: 'a', vision: true, context: 200_000 }], ['a', 'b']);
+  assert.equal(kept.length, 2, 'the new one is added');
+  assert.deepEqual(kept[0], { id: 'a', vision: true, context: 200_000 }, 'the existing one is untouched');
+
+  // Listing twice adds nothing twice.
+  const twice = C.adoptListed(C.adoptListed([], ['x']), ['x']);
+  assert.equal(twice.length, 1, 'listing again is not a duplicate');
+
+  // Nothing listed, nothing adopted: the provider stays as it was.
+  assert.deepEqual(C.adoptListed([], []), [], 'an empty list changes nothing');
+  assert.deepEqual(C.adoptListed([], ['', '  ']), [], 'blank identifiers are dropped');
+  console.log('adopting listed models: passed');
+}

@@ -72,6 +72,20 @@ function models(list) {
 }
 
 /** Lo que se guarda en sidekick.json: sin claves, y NVIDIA solo por sus modelos. */
+/** A provider's listed identifiers become selectable models.
+ * Listing them was only ever for show, so a provider added without a model stayed unusable: its card listed fifty
+ * names and the Model page offered nothing. Anything already set up keeps its own vision and context. */
+export function adoptListed(models, ids, { limit = 200, context = 128_000 } = {}) {
+  const have = new Set(models.map((m) => m.id));
+  const added = [];
+  for (const raw of ids ?? []) {
+    const id = cleanModelId(raw);
+    if (!id || have.has(id) || added.length >= limit) continue;
+    have.add(id);
+    added.push({ id, vision: false, context });
+  }
+  return [...models, ...added];
+}
 export const forConfig = (list) => list.map(({ id, name, baseUrl, keyless, models: ms }) => ({ id, name, baseUrl, ...(keyless ? { keyless: true } : {}), models: ms }));
 
 /** Cambia cada imagen (en mensajes y resultados de herramienta) por una nota corta, para modelos que no ven. */
