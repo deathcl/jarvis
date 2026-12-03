@@ -6,6 +6,9 @@
   const invoke = window.__TAURI__?.core?.invoke;
   if (!invoke) return;
   const send = (msg) => invoke('sidecar_send', { msg }).catch(() => {});
+  // El otro extremo del puente de Fish (fish-call.js): la sesión del SDK vive aquí, el agente local en el sidecar.
+  // Sin esto, una respuesta de escalado llegaría y se ignoraría, y la llamada se quedaría esperando su plazo.
+  const fishCall = window.Jarvis?.fishCall?.create({ send }) ?? null;
   const typing = (on) => invoke('set_typing', { on }).catch(() => {});
   // Drawings (ink.js) talk to the sidecar (started, waits done, buttons, closed cards) and arm the shell's click watch.
   if (Jarvis.ink) { Jarvis.ink.send = send; Jarvis.ink.invoke = (cmd, args) => invoke(cmd, args).catch(() => {}); }
@@ -587,6 +590,7 @@
     else if (m.kind === 'agent') onAgent(m.e);
     else if (m.kind === 'voice') onVoice(m);
     else if (m.kind === 'live') onLive(m);
+    else if (fishCall && fishCall.handle(m)) return; // respuesta de un escalado de Fish: ya está resuelta
     else if (m.kind === 'list') Jarvis.ink?.reminders(m);
     else if (m.kind === 'front_window') Jarvis.sidebar?.front(m);
   };
