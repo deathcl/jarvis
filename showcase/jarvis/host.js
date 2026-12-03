@@ -16,7 +16,25 @@
   if (Jarvis.agentHome) Jarvis.agentHome.send = send;
   // The call pill (live-button.js): a tap asks the sidecar to open the call or hang up the one it has (live_toggle),
   // and its colour is the state the sidecar reports back (onLive, below), never a guess from the tap.
-  if (Jarvis.liveButton) Jarvis.liveButton.onTap = () => send({ type: 'live_toggle' });
+  // Con la voz de Fish, la sesión la abre esta página (el SDK necesita su micrófono); con Gemini la abre el sidecar.
+  // Qué transporte toca lo dice el sidecar en `available`; el id del agente llega con él.
+  let fishCallTransport = null, fishSession = null, fishOpening = null;
+  async function toggleFishCall() {
+    if (fishSession || fishOpening) { const f = fishSession; fishSession = null; fishOpening = null; await f?.end?.(); return; }
+    const open = window.Jarvis?.fishVoice?.open;
+    if (!open || !fishCallTransport?.agentId) { send({ type: 'live_toggle' }); return; } // sin id aún: que lo intente el sidecar
+    fishOpening = true;
+    try {
+      fishSession = await open({
+        agentId: fishCallTransport.agentId,
+        escalate: (tarea, contexto) => fishCall.escalate(tarea, contexto),
+        say: () => window.Jarvis?.speech?.beat?.() ?? false,
+        emit: (m) => window.__jarvisHost(m),
+      });
+    } catch (e) { console.error('fish call', e); window.__jarvisHost({ kind: 'live', state: 'closed' }); }
+    finally { fishOpening = null; }
+  }
+  if (Jarvis.liveButton) Jarvis.liveButton.onTap = () => (fishCallTransport?.fish ? toggleFishCall() : send({ type: 'live_toggle' }));
   window.__jarvisClick = (x, y) => Jarvis.ink?.click(x, y);
 
   window.__jarvisSafe = (s) => Jarvis.setSafe?.(s);
@@ -504,6 +522,10 @@
     const a = getAgent();
     // The pill (live-button.js): whether Live is the voice mode at all, and the call's own state.
     if (m.available != null) Jarvis.liveButton?.show(m.available);
+    if (m.fish != null) fishCallTransport = { fish: m.fish, agentId: m.fishAgentId ?? null };
+    // El sidecar dice que la llamada está cerrada y aquí hay una sesión abierta: se cierra (S6: nunca queda
+    // huérfana cobrando). Un cierre aquí no se devuelve al sidecar, que ya lo sabe.
+    if (m.state === 'closed' && fishSession) { const f = fishSession; fishSession = null; f?.end?.().catch(() => {}); }
     if (m.state) { liveOn = m.state !== 'closed'; Jarvis.liveButton?.setState(m.state); }
     if (m.turn) { liveFresh = false; if (!notchOn()) { listen?.close(); listen = null; } return; }
     if (m.state === 'closed') { liveFresh = false; listen?.close(); listen = null; if (notchOn() && !responding) N().close(); return; }

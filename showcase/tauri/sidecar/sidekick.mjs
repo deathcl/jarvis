@@ -2651,11 +2651,25 @@ const liveTalk = () => canLive(process.platform) && voiceModeOf(config) === 'liv
 // Classic there is no call to open or hang up, so the page shows nothing. Sent with the overlay's greeting and again
 // on every change of the mode.
 let liveShown = null; // what the overlay was last told (null: nothing yet)
+// El otro transporte: con la voz de Fish y su clave, la sesión la abre la página (el SDK necesita el micrófono del
+// webview). Se le manda el id del agente, resuelto una vez por sesión del sidecar; si aún no está, se manda el
+// transporte sin id y se repite cuando llega: la píldora abre igual, solo espera un instante al pulsar.
+let fishAgentIdCache = null, fishAgentAsking = false;
 function liveAvail(force = false) {
   const on = liveTalk();
-  if (!force && on === liveShown) return;
-  liveShown = on;
-  ui({ kind: 'live', available: on });
+  const fish = on && tts().id === 'fish' && hasVoiceKey('fish');
+  const told = `${on}:${fish ? fishAgentIdCache ?? '' : ''}`;
+  if (!force && told === liveShown) return;
+  liveShown = told;
+  ui({ kind: 'live', available: on, fish, ...(fish && fishAgentIdCache ? { fishAgentId: fishAgentIdCache } : {}) });
+  if (fish && !fishAgentIdCache && !fishAgentAsking) {
+    fishAgentAsking = true;
+    voiceKey('fish')
+      .then(([key]) => (key ? fishAgentId(key) : null))
+      .then((a) => { if (a?.id) { fishAgentIdCache = a.id; liveAvail(true); } })
+      .catch((e) => logLine('fish_agent_lookup_failed', { message: String(e?.message ?? e).slice(0, 160) }))
+      .finally(() => { fishAgentAsking = false; });
+  }
 }
 // What still hears through the on-device model: Classic hears everything with it (voice on is what starts the helper
 // at all), and in Live only the wake word does.

@@ -7,6 +7,16 @@ cd "$(dirname "$0")"
 rm -rf dist && mkdir -p dist
 cp ../desktop.html dist/
 cp -R ../jarvis ../onboarding ../panel dist/
+# The page is plain <script src> files, but the Fish call needs a real npm module (@fishaudio/agent-client): the SDK
+# captures the microphone with WebRTC, so it can only run in the webview. One bundle, with the same esbuild lookup
+# bundle.sh uses. A failure here stops the build rather than shipping a page whose call button does nothing.
+ES="${ESBUILD:-}"
+if [ -z "$ES" ]; then ES="$(command -v esbuild || true)"; fi
+if [ -z "$ES" ] && [ -x sidecar/node_modules/.bin/esbuild ]; then ES=sidecar/node_modules/.bin/esbuild; fi
+[ -x "$ES" ] || { echo "esbuild not found; set ESBUILD=/path/to/esbuild" >&2; exit 1; }
+( cd sidecar && "../$ES" fishweb.js --bundle --platform=browser --format=iife --target=es2020 \
+  --outfile=../dist/jarvis/fish-voice.bundle.js --log-level=warning ) \
+  || { echo "fish-voice bundle failed" >&2; exit 1; }
 ../tauri/sidecar/bundle.sh
 # Ship a Node.js runtime with the app, for the target being built (--target <triple>, else this machine).
 TARGET=""; prev=""; for a in "$@"; do [ "$prev" = "--target" ] && TARGET="$a"; prev="$a"; done
