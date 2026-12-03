@@ -186,11 +186,11 @@
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
   const tokens = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
   // Why pick each voice model: a line under the choice, and more in its tooltip with the cost.
-  const WHY = { 'drama-3': 'Más emoción. Más lento y más caro.', 's2.1-pro': 'Ritmo natural. Menos emoción y más económico.', 's2.1-pro-free': 'Sin costo. El único que se usa.' };
+  const WHY = { 'drama-3': 'Más emoción. Más lento y más caro.', 's2.1-pro': 'Ritmo natural. Menos emoción y más económico.', 's3-pro-free': 'Sin costo. El único que se usa.' };
   const WHY_LONG = {
     'drama-3': 'El más expresivo: susurros, risas y emoción real. Habla más despacio, con pausas entre frases.',
     's2.1-pro': 'Un ritmo natural y más rápido, con emociones más sutiles.',
-    's2.1-pro-free': 'El nivel gratuito de Fish Audio: mismo ritmo que S2.1 Pro, sin costo y con más espera. Elegido, es el único modelo que se usa.',
+    's3-pro-free': 'El nivel gratuito de Fish Audio: el mismo modelo S3 Pro sin costo, con más espera y sin garantías de latencia. Elegido, es el único modelo que se usa.',
   };
   // A spoken reply is about 200 characters (1 to 3 short sentences), so 100 replies are about 20,000. The offer's
   // last day is shown in Pacific time, as Fish states it (it ends Dec 1, 00:00 PT).
@@ -1479,7 +1479,7 @@
         { name: 'notion', remote: true, where: 'https://mcp.notion.com/mcp', enabled: true, state: 'needs-login', toolCount: 0, error: 'Requiere iniciar sesión.' },
         { name: 'everything', remote: false, where: 'npx -y @modelcontextprotocol/server-everything', enabled: true, state: 'error', toolCount: 0, error: 'spawn npx ENOENT' },
         { name: 'files', remote: false, where: 'npx -y @modelcontextprotocol/server-filesystem ~/Desktop', enabled: false, state: 'off', toolCount: 0, error: null }],
-      name: 'JARVIS', look: 'jarvis', looks: [['jarvis', 'JARVIS'], ['glayos', 'GlayOS'], ['ultren', 'Ultren'], ['sarah', 'Sarah'], ['adrian', 'Adrian'], ['rita', 'Rita X']],
+      name: 'Lucy', look: 'jarvis', looks: [['jarvis', 'Lucy'], ['glayos', 'GlayOS'], ['ultren', 'Ultren'], ['sarah', 'Sarah'], ['adrian', 'Adrian'], ['rita', 'Rita X']],
       size: 'default', sizes: [['default', 'Default'], ['small', 'Small'], ['cursor', 'Cursor']],
       replies: 'voice', fishKey: true, fishModel: 'drama-3', fishFree: false, fishVoice: '',
       // ?tts=gemini: Gemini as the voice, its key saved.

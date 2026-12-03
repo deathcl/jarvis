@@ -68,7 +68,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 { // No credit → the free model.
   const { sp } = setup({ ok: true, credit: 0 });
   sp.setKey('k'); await tick();
-  assert.equal(sp.model, 's2.1-pro-free');
+  assert.equal(sp.model, 's3-pro-free');
 }
 { // Fails before any audio → retried once on the free model with everything said so far, and ended again.
   const { sp, out, problems } = setup({ ok: true, credit: 0 });
@@ -76,7 +76,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   const r = sp.start(); // started before the account check finished: still on production
   r.say('One.'); r.say('Two.'); r.end();
   await made[0].onError(Object.assign(new Error('No se pudo conectar con Fish Audio'), { heard: false }));
-  assert.equal(made.length, 2); assert.equal(made[1].model, 's2.1-pro-free');
+  assert.equal(made.length, 2); assert.equal(made[1].model, 's3-pro-free');
   assert.deepEqual(made[1].said, ['One.', 'Two.']); assert.ok(made[1].ended);
   made[1].onAudio(new Uint8Array([0, 0])); made[1].onEnd();
   assert.deepEqual(out.at(-1), { kind: 'speech', id: r.id, end: true, chars: 9 }); assert.deepEqual(problems, []);
@@ -157,7 +157,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   sp.start().say('Hi.');
   const v = [made.at(-1)];
   for (let i = 0; i < 3; i++) { await v[i].onError(Object.assign(new Error('No se pudo conectar con Fish Audio'), { heard: false })); if (i < 2) v.push(made.at(-1)); }
-  assert.deepEqual(v.map((x) => x.model), ['drama-3', 's2.1-pro', 's2.1-pro-free']);
+  assert.deepEqual(v.map((x) => x.model), ['drama-3', 's2.1-pro', 's3-pro-free']);
   assert.equal(made.at(-1), v[2], 'no fourth try');
   assert.deepEqual(problems, ['No se pudo conectar con Fish Audio']);
 }
@@ -170,7 +170,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   const v = [made.at(-1)];
   assert.equal(v[0].model, 's2.1-pro');
   for (let i = 0; i < 2; i++) { await v[i].onError(Object.assign(new Error('No se pudo conectar con Fish Audio'), { heard: false })); if (i < 1) v.push(made.at(-1)); }
-  assert.deepEqual(v.map((x) => x.model), ['s2.1-pro', 's2.1-pro-free']);
+  assert.deepEqual(v.map((x) => x.model), ['s2.1-pro', 's3-pro-free']);
   assert.equal(made.at(-1), v[1], 'no third try, and never Drama 3');
   assert.deepEqual(problems, ['No se pudo conectar con Fish Audio']);
 }
@@ -185,11 +185,11 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   assert.equal(v[0].model, 's2.1-pro');
   await v[0].onError(Object.assign(new Error('No se pudo conectar con Fish Audio'), { heard: false }));
   v.push(made.at(-1));
-  assert.equal(v[1].model, 's2.1-pro-free', 'the fallback speaks');
+  assert.equal(v[1].model, 's3-pro-free', 'the fallback speaks');
   v[1].onAudio(new Uint8Array([0, 0])); v[1].onEnd();
   sp.setKey('k'); await tick(); // the account check runs again, as it does after a failure and at startup
   sp.start().say('Otra vez.');
-  assert.equal(made.at(-1).model, 's2.1-pro-free', 'the model that spoke opens the next reply, not the unreachable pick');
+  assert.equal(made.at(-1).model, 's3-pro-free', 'the model that spoke opens the next reply, not the unreachable pick');
   assert.deepEqual(problems, [], 'no problem is reported for a model that was never tried again');
 }
 
@@ -198,11 +198,11 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   sp.setKey('k'); await tick();
   sp.setModel('s2.1-pro');
   assert.equal(sp.pick, 's2.1-pro');
-  assert.equal(sp.model, 's2.1-pro-free', 'no credit stays free');
+  assert.equal(sp.model, 's3-pro-free', 'no credit stays free');
   sp.setModel('nope');
   assert.equal(sp.pick, 's2.1-pro', 'unknown names are not picks');
-  sp.setModel('s2.1-pro-free');
-  assert.equal(sp.pick, 's2.1-pro-free', 'the free tier is a pick of its own');
+  sp.setModel('s3-pro-free');
+  assert.equal(sp.pick, 's3-pro-free', 'the free tier is a pick of its own');
   sp.setModel('s2.1-pro');
   const { sp: sp2 } = setup();
   sp2.setKey('k'); await tick();
@@ -601,15 +601,15 @@ console.log('bundled beats: passed');
   // credit, and a failure there is reported instead of walked up to a paid model.
   // Reported 2026-11-30: the free tier could not be picked, so every account kept using a paid model.
   const { sp, problems } = setup(); // credit on the account
-  sp.setModel('s2.1-pro-free');
+  sp.setModel('s3-pro-free');
   sp.setKey('k'); await tick(); await tick();
-  assert.equal(sp.pick, 's2.1-pro-free');
-  assert.equal(sp.model, 's2.1-pro-free', 'credit does not move it off the free model');
-  assert.ok(!made.some((v) => v.model !== 's2.1-pro-free'), 'no beat was made in a paid model');
+  assert.equal(sp.pick, 's3-pro-free');
+  assert.equal(sp.model, 's3-pro-free', 'credit does not move it off the free model');
+  assert.ok(!made.some((v) => v.model !== 's3-pro-free'), 'no beat was made in a paid model');
   made.length = 0;
   const r = sp.start();
   assert.equal(made.length, 1);
-  assert.equal(made[0].model, 's2.1-pro-free', 'the reply opens its socket on the free model');
+  assert.equal(made[0].model, 's3-pro-free', 'the reply opens its socket on the free model');
   r.say('Hola.'); r.end();
   await made[0].onError(Object.assign(new Error('No se pudo conectar con Fish Audio'), { heard: false }));
   assert.equal(made.length, 1, 'nothing else is tried');

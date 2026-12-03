@@ -7,8 +7,9 @@ import { encode, decode } from './msgpack.mjs';
 export const FISH_API = 'https://api.fish.audio';
 export const FISH_LIVE = 'wss://api.fish.audio/v1/tts/live';
 // Drama 3 acts out the voice cues far more than S2.1 Pro (measured on all four voices); S2.1 Pro is the paid
-// fallback and the free tier the last one, for an account with no credit.
-export const FISH_MODELS = ['drama-3', 's2.1-pro', 's2.1-pro-free'];
+// fallback and the free tier the last one, for an account with no credit. Fish retired s2.1-pro-free in favour
+// of s3-pro-free (same model at $0, and the old name is routed there); the new name is sent as is.
+export const FISH_MODELS = ['drama-3', 's2.1-pro', 's3-pro-free'];
 export const FREE_MODEL = FISH_MODELS[FISH_MODELS.length - 1];
 // The three the user picks between (Settings > Voice in the panel), most expressive first. perM: USD per million
 // UTF-8 bytes of text sent, from docs.fish.audio Pricing & Rate Limits (Nov 2026); promo: Drama 3's launch price.
@@ -16,8 +17,15 @@ export const FREE_MODEL = FISH_MODELS[FISH_MODELS.length - 1];
 export const FISH_CHOICES = [
   { id: 'drama-3', name: 'Drama 3', perM: 50, promo: { perM: 10, until: '2026-12-01T08:00:00Z' } },
   { id: 's2.1-pro', name: 'S2.1 Pro', perM: 15 },
-  { id: FREE_MODEL, name: 'S2.1 Pro Free', perM: 0 },
+  { id: FREE_MODEL, name: 'S3 Pro Free', perM: 0 },
 ];
+/** A saved model name that is no longer offered falls back instead of leaving the panel's picker blank.
+ * Only the free tier was ever renamed (s2.1-pro-free -> s3-pro-free), so a stale free name moves to today's
+ * one and anything else unknown goes back to the default. */
+export function pickFishModel(saved) {
+  if (FISH_CHOICES.some((c) => c.id === saved)) return saved;
+  return String(saved ?? '').endsWith('-free') ? FREE_MODEL : FISH_CHOICES[0].id;
+}
 // Jarvis's own voice (the default look); JARVIS's is in sidekick.mjs LOOKS.
 export const DEFAULT_VOICE = '2680da81de8348a68e1f4dbaa79272f1';
 export const RATE = 44100;

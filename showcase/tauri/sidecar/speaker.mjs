@@ -64,7 +64,8 @@ const KEEP_WARM_MS = 4 * 60_000, KEEP_WARM_IDLE_MS = 30 * 60_000, STUDIO_QUIET_M
 const STUDIO_PING = 'Hm.';
 
 // The beats shipped with the app (beats/make.mjs), next to this file or the bundle: (voice, model) → Map of phrase →
-// { rate, pcm } (base64), or null for a voice or model not recorded. The free tier uses the S2.1 Pro takes.
+// { rate, pcm } (base64), or null for a voice or model not recorded. The free tier reuses the S2.1 Pro takes:
+// they were recorded on that model and are still instant, which is what a bridging phrase is for.
 export function bundledBeats(dir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'beats')) {
   let index = null;
   try { index = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8')); } catch { return () => null; }

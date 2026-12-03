@@ -116,7 +116,7 @@ assert.deepEqual(await fishAccount('k', { fetchImpl: async () => { throw new Err
 console.log('fish voice tests: passed');
 { // The choices the panel offers: real paid models, priciest first (falling back only goes cheaper), prices set.
   const { FISH_CHOICES, FISH_MODELS, FREE_MODEL } = await import('../fish.mjs');
-  assert.deepEqual(FISH_CHOICES.map((c) => c.id), ['drama-3', 's2.1-pro', 's2.1-pro-free']);
+  assert.deepEqual(FISH_CHOICES.map((c) => c.id), ['drama-3', 's2.1-pro', 's3-pro-free']);
   for (const c of FISH_CHOICES) {
     assert.ok(FISH_MODELS.includes(c.id), c.id);
     assert.ok(c.name, c.id);
@@ -142,4 +142,15 @@ console.log('fish voice tests: passed');
   assert.equal(got.ended, 1);
   assert.equal(v.rebind({ onAudio() {} }), false);
   console.log('fish rebind tests: passed');
+}
+
+{ // A saved model name that Fish no longer offers must not leave the picker blank.
+  const { pickFishModel, FREE_MODEL, FISH_CHOICES } = await import('../fish.mjs');
+  for (const c of FISH_CHOICES) assert.equal(pickFishModel(c.id), c.id, `${c.id} is kept as saved`);
+  assert.equal(pickFishModel('s2.1-pro-free'), FREE_MODEL, "the retired free name moves to today's free model");
+  assert.equal(pickFishModel('something-free'), FREE_MODEL, 'any unknown free name lands on the free model');
+  assert.equal(pickFishModel('gone-model'), FISH_CHOICES[0].id, 'an unknown paid name falls back to the default');
+  assert.equal(pickFishModel(undefined), FISH_CHOICES[0].id, 'nothing saved takes the default');
+  assert.equal(FREE_MODEL, 's3-pro-free', 'Fish retired s2.1-pro-free in favour of s3-pro-free');
+  console.log('fish model migration: passed');
 }
