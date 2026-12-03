@@ -1546,6 +1546,13 @@ const desk = newsDesk({
   signedIn: () => signedIn.size > 0 && [...signedIn.values()].some(Boolean),
 });
 const stir = desk.stir;
+// Every change of the call's state goes in the daily log once, with the state it came from: the log then says when a
+// call opened and when it closed (by itself, too), to audit minutes billed against it (S7).
+let liveState = 'closed'; // what the overlay's call pill (live-button.js) is showing
+const liveUi = (m) => {
+  if (m.kind === 'live' && m.state && m.state !== liveState) { logLine('live_state', { from: liveState, to: m.state }); liveState = m.state; }
+  ui(m);
+};
 // Live mode (livecall.mjs): a tap of the talk chord opens a Gemini Live call with this same prompt and these same
 // tools; Classic never makes one. The key is the Gemini voice key (or the Model page's Gemini key).
 const liveSystem = () => { const l = livePrompt('', { live: true }); return `${system()}\n\n${l.turn}\n${l.memory}`; };
@@ -1554,7 +1561,7 @@ const liveCall = createLiveCall({
     const [key] = await voiceKey('gemini').catch(() => [null]);
     return createLiveBrain({ emit, key, model: config.liveModel || DEFAULT_LIVE_MODEL, voice: liveVoiceOf(config, geminiVoice()), tools, system: liveSystem, speechLang: speechLangId });
   },
-  ui, send, ask, anim: (name) => anim(name),
+  ui: liveUi, send, ask, anim: (name) => anim(name),
   toClassic: () => switchVoiceMode('classic'),
   hangUpHint: () => (HOTKEYS_OK ? `pulsa ${talkWords()} o Esc para colgar` : ''),
   newTurn: startRequest,
@@ -2640,6 +2647,16 @@ let langInfo = null; // what the voice helper settled on for it: { id, engine, o
 // Live mode runs the helper even with Classic talking off: a call needs its chord and its mic, not the speech model
 // (in Live the helper has no takes; its wake word opens a call, live_wake).
 const liveTalk = () => canLive(process.platform) && voiceModeOf(config) === 'live';
+// Whether the overlay shows its call pill at all (host.js → live-button.js): only where Live is the voice mode. In
+// Classic there is no call to open or hang up, so the page shows nothing. Sent with the overlay's greeting and again
+// on every change of the mode.
+let liveShown = null; // what the overlay was last told (null: nothing yet)
+function liveAvail(force = false) {
+  const on = liveTalk();
+  if (!force && on === liveShown) return;
+  liveShown = on;
+  ui({ kind: 'live', available: on });
+}
 // What still hears through the on-device model: Classic hears everything with it (voice on is what starts the helper
 // at all), and in Live only the wake word does.
 const localModelWanted = () => (voiceModeOf(config) === 'classic' ? !!config.voice : !!config.wakeWord);
@@ -2647,6 +2664,7 @@ const voiceConfig = () => {
   send({ type: 'voice_config', enabled: VOICE_OK && (liveTalk() || (config.voice && voiceReady())), mute: config.muteWhileTalking !== false, sound: !!config.sound, wake: WAKE_OK && !!config.wakeWord, wakeName: config.wakeName || '', lang: MAC ? speechLangId() : 'auto', live: voiceModeOf(config) === 'live', ...(NEEDS_MODEL ? { model: MODEL_DIR } : {}) });
   // The native listening pill beside the cursor stays hidden while the notch capsule is where I appear.
   send({ type: 'pill', on: notchMode() === 'off' });
+  liveAvail();
 };
 
 // Progress goes to the setup guide often and to the tray menu now and then.
@@ -3310,6 +3328,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
     retired.then((notes) => { if (notes.length) { retired = Promise.resolve([]); say(`${notes.join(' ')} Hazlo en la página Modelo de ${PANEL}.`, 'concerned'); } });
     ui({ kind: 'sound', on: config.sound });
     notchUi();
+    liveAvail(true);
     ui({ kind: 'size', size: sizeNow() });
     ui({ kind: 'look', look: config.look ?? DEFAULT_LOOK });
     if (config.onboarded) ui({ kind: 'greet' });

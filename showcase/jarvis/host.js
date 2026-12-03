@@ -11,6 +11,9 @@
   if (Jarvis.ink) { Jarvis.ink.send = send; Jarvis.ink.invoke = (cmd, args) => invoke(cmd, args).catch(() => {}); }
   // The agents' corner (agent-home.js): Stop, Allow, file tiles and Open folder go to the sidecar.
   if (Jarvis.agentHome) Jarvis.agentHome.send = send;
+  // The call pill (live-button.js): a tap asks the sidecar to open the call or hang up the one it has (live_toggle),
+  // and its colour is the state the sidecar reports back (onLive, below), never a guess from the tap.
+  if (Jarvis.liveButton) Jarvis.liveButton.onTap = () => send({ type: 'live_toggle' });
   window.__jarvisClick = (x, y) => Jarvis.ink?.click(x, y);
 
   window.__jarvisSafe = (s) => Jarvis.setSafe?.(s);
@@ -30,18 +33,21 @@
   // Linux ("x11" or "wayland", set by the shell): clicks are let through by region instead (below).
   const LINUX = !!window.JARVIS_LINUX;
   const setHot = (h) => { if (!LINUX && h !== hot) { hot = h; invoke('set_hot', { hot: h }).catch(() => { hot = null; }); } };
+  // The call pill is a page element, not something the canvas draws, so its rectangle is the page's to add: without
+  // it the overlay stays click-through there and the tap would go to the app below.
+  const overPill = (x, y) => !!Jarvis.liveButton?.hit(x, y);
   window.__jarvisPtr = (x, y, t) => {
     if (!window.Jarvis?.ptr) return;
     cursor = [x, y];
     Jarvis.ink?.ptr(x, y);
     Jarvis.askBar?.ptr(x, y);
-    const h = Jarvis.ptr(x, y, t);
+    const h = Jarvis.ptr(x, y, t) || overPill(x, y);
     setHot(h && !handsBusy && !Jarvis.game);
   };
   // The shell only sends the cursor when it moves, but what's under a resting cursor can change (an Allow button
   // grows into place there while a reply is spoken): look again a few times a second, or a click on it goes to the
   // app below until the mouse moves. Linux sends its click areas on a timer of its own (below).
-  if (!LINUX) setInterval(() => { if (cursor && window.Jarvis?.ptr) setHot(Jarvis.ptr(cursor[0], cursor[1]) && !handsBusy && !Jarvis.game); }, 120);
+  if (!LINUX) setInterval(() => { if (cursor && window.Jarvis?.ptr) setHot((Jarvis.ptr(cursor[0], cursor[1]) || overPill(cursor[0], cursor[1])) && !handsBusy && !Jarvis.game); }, 120);
   // macOS: a fullscreen game is in front (fullscreen.rs). It holds the cursor, so every click is its own and the
   // Sidekick stops following the cursor (agent.js).
   window.__jarvisGame = (on) => { if (!window.Jarvis) return; Jarvis.game = !!on; if (on) setHot(false); };
@@ -61,6 +67,8 @@
       const bar = Jarvis.askBarRect?.();
       if (bar) grown(bar);
       for (const r of Jarvis.homeRects?.() ?? []) grown(r);
+      const pill = Jarvis.liveButton?.rect?.();
+      if (pill) grown(pill);
       const capsule = Jarvis.notchTakes?.() ? Jarvis.notchRect?.() : null;
       if (capsule) grown(capsule);
       // Sampled a little past the canvas: hit areas can reach beyond what's drawn.
@@ -491,7 +499,9 @@
   let liveHint = 'En vivo · Escuchando…', liveFresh = false, liveOn = false; // fresh: the bubble still says Connecting
   function onLive(m) {
     const a = getAgent();
-    if (m.state) liveOn = m.state !== 'closed';
+    // The pill (live-button.js): whether Live is the voice mode at all, and the call's own state.
+    if (m.available != null) Jarvis.liveButton?.show(m.available);
+    if (m.state) { liveOn = m.state !== 'closed'; Jarvis.liveButton?.setState(m.state); }
     if (m.turn) { liveFresh = false; if (!notchOn()) { listen?.close(); listen = null; } return; }
     if (m.state === 'closed') { liveFresh = false; listen?.close(); listen = null; if (notchOn() && !responding) N().close(); return; }
     if (m.hint) liveHint = m.hint;
