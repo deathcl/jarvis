@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { normalizeSpanish } from './normalize-es.mjs';
 
 export const SUPERTONIC_RATE = 44100;
 export const SUPERTONIC_STEPS = 6;
@@ -69,6 +70,8 @@ export class SupertonicVoice {
 
   say(text) {
     if (this.state === 'done' || this.ending) return;
+    // Sin normalizar aquí: SpeechText trocea antes de llegar, y "2,5" llegaría como "2" y "5". Se normaliza al
+    // sintetizar, cuando el trozo ya está completo.
     const t = String(text ?? '').replace(/\[[^\]]*\]/g, ' ');
     if (!t.trim() && !t.includes('\n')) return;
     if (this.state === 'new') this.open();
@@ -110,7 +113,7 @@ export class SupertonicVoice {
       }
       if (!cut && all) cut = this.pending.length;
       if (!cut) break;
-      this.enqueue(this.pending.slice(0, cut));
+      this.enqueue(normalizeSpanish(this.pending.slice(0, cut)));
       this.pending = this.pending.slice(cut).trimStart();
     }
   }

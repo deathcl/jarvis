@@ -57,6 +57,16 @@ for (const file of [new URL('../supertonicvoice.mjs', import.meta.url), new URL(
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
+// Numbers are normalized before the voice divides text into synthesis chunks.
+{
+  const texts = [];
+  const v = new SupertonicVoice({ synthesize: async (text) => { texts.push(text); return { pcm: Buffer.from([1, 0]) }; } }).open();
+  v.say('El proceso usa 512 MB de RAM y tarda 2,5 segundos.'); v.end();
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(texts, ['El proceso usa quinientos doce megas de erre a eme y tarda dos coma cinco segundos.']);
+  assert.ok(texts.every((text) => !/\d/.test(text)));
+}
+
 // The real SpeechText route preserves a complete sentence containing a comma.
 {
   const texts = [], emitted = [];
@@ -215,6 +225,11 @@ for (const file of [new URL('../supertonicvoice.mjs', import.meta.url), new URL(
       });
       return { duration: audio.reduce((sum, c) => sum + c.bytes / 2 / c.rate * 1000, 0), firstMs: audio[0].firstMs, chunks: audio.length };
     };
+    const sample = 'El proceso usa 512 MB de RAM y tarda 2,5 segundos';
+    const model = new SupertonicVoice({ modelDir });
+    const raw = await model.render(sample);
+    const normalized = await measure([sample]);
+    console.log(`supertonic comparación: crudo=${(raw.pcm.length / 2 / raw.rate).toFixed(3)} s; normalizado=${(normalized.duration / 1000).toFixed(3)} s`);
     const whole = await measure(['Hola, soy Lucy. Estoy lista para ayudarte.']);
     const startRoute = performance.now(), route = [];
     await new Promise((resolve, reject) => {
