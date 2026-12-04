@@ -2023,7 +2023,17 @@ function speakLine(text, mood = 'happy') {
 async function setTts(id) {
   if (!TTS[id] || id === tts().id) return;
   await voiceKeysLoaded;
+  if (id === 'supertonic' && voiceModeOf(config) === 'live') {
+    config.voiceModeBeforeLocal = 'live';
+    if (fishCallOpenInPage) fishAskPage(false);
+    liveCall.hangUp('switch');
+    setVoiceMode(config, 'classic');
+  } else if ((id === 'fish' || id === 'gemini') && config.voiceModeBeforeLocal === 'live') {
+    setVoiceMode(config, 'live');
+    delete config.voiceModeBeforeLocal;
+  }
   config.tts = id; saveConfig();
+  voiceConfig(); ensureVoiceModel();
   agentStale = true; // with no key for it yet, replies are written for bubbles until there is one
   await useTts(id);
   menu(); if (onboarding) obState();
@@ -2690,7 +2700,7 @@ const fishAskPage = (want) => {
 };
 const fishCallVisible = () => fishCallOpenInPage;
 function liveAvail(force = false) {
-  const on = liveTalk();
+  const on = liveTalk() && tts().id !== 'supertonic';
   const fish = on && tts().id === 'fish' && hasVoiceKey('fish');
   // `fish` va SIEMPRE en la clave: si solo entrara cuando hay id, pasar de fish=false a fish=true sin id no
   // cambiaria la clave, no se reemitiria, y la página se quedaria abriendo Gemini aunque la voz sea la de Fish.

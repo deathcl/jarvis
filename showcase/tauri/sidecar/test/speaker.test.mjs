@@ -2,6 +2,89 @@ import assert from 'node:assert/strict';
 import { createSpeaker, BEATS, bundledBeats, PROVIDERS, trimSilence, voiceProblemText } from '../speaker.mjs';
 import { FISH_MODELS } from '../fish.mjs';
 import { readFileSync } from 'node:fs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+// Drive the real sidecar through its menu protocol, with all data isolated from the user's home.
+{
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jarvis-tts-switch-'));
+  const settings = path.join(root, 'data', 'Jarvis', 'Data', 'settings.json');
+  fs.mkdirSync(path.dirname(settings), { recursive: true });
+  fs.writeFileSync(settings, JSON.stringify({ onboarded: true, setupVersion: 2, seenVersion: '0.0.0', voice: false, voiceMode: 'live', tts: 'fish', replies: 'text' }));
+  const env = { ...process.env, HOME: root, USERPROFILE: root, JARVIS_DATA_DIR: path.join(root, 'data') };
+  for (const k of Object.keys(env)) if (/_API_KEY$|^JARVIS_HANDS$|^JARVIS_AGENT$|^JARVIS_EXE$/.test(k)) delete env[k];
+  const child = spawn(process.execPath, [fileURLToPath(new URL('../sidekick.mjs', import.meta.url))], { env, stdio: ['pipe', 'pipe', 'pipe'] });
+  const out = [], waiters = [];
+  let buffer = '', stderr = '';
+  child.stderr.on('data', (d) => { stderr += d; });
+  child.stdout.on('data', (d) => {
+    buffer += d;
+    let i;
+    while ((i = buffer.indexOf('\n')) >= 0) {
+      const line = buffer.slice(0, i); buffer = buffer.slice(i + 1);
+      let m; try { m = JSON.parse(line); } catch { continue; }
+      out.push(m);
+      for (const w of [...waiters]) if (w.pred(m)) { waiters.splice(waiters.indexOf(w), 1); clearTimeout(w.timer); w.resolve(m); }
+    }
+  });
+  const next = (pred, from = 0) => {
+    const found = out.slice(from).find(pred);
+    if (found) return Promise.resolve(found);
+    return new Promise((resolve, reject) => {
+      const w = { pred, resolve, timer: setTimeout(() => reject(new Error(`sidecar timeout: ${stderr.slice(-1500)}`)), 15000) };
+      waiters.push(w);
+    });
+  };
+  const send = (m) => child.stdin.write(`${JSON.stringify(m)}\n`);
+  const config = () => JSON.parse(fs.readFileSync(settings, 'utf8'));
+  const saved = async (pred) => {
+    for (let i = 0; i < 200; i++) { const c = config(); if (pred(c)) return c; await new Promise((resolve) => setTimeout(resolve, 20)); }
+    assert.fail('settings were not saved');
+  };
+  const pick = async (id) => {
+    const from = out.length;
+    send({ type: 'menu', id: `tts:${id}` });
+    await next((m) => m.type === 'panel' && m.msg?.kind === 'state' && m.msg.state.tts === id, from);
+    await saved((c) => c.tts === id);
+    return out.slice(from);
+  };
+  try {
+    await next((m) => m.type === 'menu');
+    send({ type: 'panel_open' });
+    await next((m) => m.type === 'panel' && m.msg?.kind === 'state');
+    send({ type: 'ui_ready' });
+    await next((m) => m.type === 'ui' && m.msg?.kind === 'live');
+    let events = await pick('supertonic');
+    assert.equal(config().voiceMode, 'classic', 'local switches Live off');
+    assert.equal(config().voiceModeBeforeLocal, 'live', 'the previous mode is saved');
+    assert.ok(events.some((m) => m.type === 'voice_config' && m.live === false), 'helper changes mode immediately');
+    assert.ok(events.some((m) => m.type === 'ui' && m.msg?.kind === 'live' && m.msg.available === false), 'call button disappears');
+    events = await pick('gemini');
+    assert.equal(config().voiceMode, 'live', 'Gemini restores Live');
+    assert.equal(config().voiceModeBeforeLocal, undefined, 'restoring consumes the saved mode');
+    assert.ok(events.some((m) => m.type === 'voice_config' && m.live === true), 'helper restores Live immediately');
+    assert.ok(events.some((m) => m.type === 'ui' && m.msg?.kind === 'live' && m.msg.available === true), 'call button reappears');
+    await pick('supertonic');
+    await pick('fish');
+    assert.equal(config().voiceMode, 'live', 'Fish restores Live too');
+    const from = out.length;
+    send({ type: 'menu', id: 'voicemode_classic' });
+    await next((m) => m.type === 'panel' && m.msg?.kind === 'state' && m.msg.state.voiceMode === 'classic', from);
+    await saved((c) => c.voiceMode === 'classic');
+    await pick('supertonic');
+    assert.equal(config().voiceModeBeforeLocal, undefined, 'Classic is not saved as a previous mode');
+    await pick('gemini');
+    assert.equal(config().voiceMode, 'classic', 'no previous Live mode is invented');
+    console.log('sidecar local voice mode switch: passed');
+  } finally {
+    child.stdin.end(); child.kill();
+    await new Promise((resolve) => child.exitCode != null || child.signalCode != null ? resolve() : child.once('exit', resolve));
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
 
 // A FishVoice stand-in the test drives by hand.
 const made = [];
