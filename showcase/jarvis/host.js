@@ -18,23 +18,59 @@
   // and its colour is the state the sidecar reports back (onLive, below), never a guess from the tap.
   // Con la voz de Fish, la sesión la abre esta página (el SDK necesita su micrófono); con Gemini la abre el sidecar.
   // Qué transporte toca lo dice el sidecar en `available`; el id del agente llega con él.
-  let fishCallTransport = null, fishSession = null, fishOpening = null;
-  async function toggleFishCall() {
-    if (fishSession || fishOpening) { const f = fishSession; fishSession = null; fishOpening = null; await f?.end?.(); return; }
-    const open = window.Jarvis?.fishVoice?.open;
-    if (!open || !fishCallTransport?.agentId) { send({ type: 'live_toggle' }); return; } // sin id aún: que lo intente el sidecar
+  let fishCallTransport = null, fishSession = null, fishOpening = null, fishAsked = false;
+  // Si el bundle del SDK no cargó, `fishVoice` no existe. Sin esta guarda, pedir live_toggle al sidecar hace que el
+  // sidecar conteste `openFish`, que vuelve aquí, que pide otro live_toggle: un bucle que nunca abre nada y deja el
+  // botón muerto sin decir por qué. Se pide una vez, se dice en el log y se deja de insistir.
+  function fishVoiceProblem() {
+    const v = window.Jarvis?.fishVoice;
+    if (!v) return 'bundle-no-cargado';
+    if (typeof v.open !== 'function') return 'bundle-sin-open';
+    if (!v.canOpen) return 'sin-micrófono-o-webrtc';
+    return null;
+  }
+  const fishClose = async () => { const f = fishSession; fishSession = null; fishOpening = null; await f?.end?.(); };
+  /** `want`: true abrir, false cerrar, undefined alternar. El sidecar manda; la página obedece. */
+  async function toggleFishCall(want) {
+    const isOpen = !!(fishSession || fishOpening);
+    if (want === true && isOpen) return;   // ya está abierta: no se abre otra
+    if (want === false && !isOpen) return; // ya está cerrada: no hay nada que cerrar
+    if (isOpen) return fishClose();
+    // Feedback inmediato: abrir tarda ~1,5 s y sin señal parece que el botón no responde.
+    Jarvis.liveButton?.setState('connecting');
+    send({ type: 'live_connecting' });
+    const opener = window.Jarvis?.fishVoice?.open;
+    const why = fishVoiceProblem();
+    const ask = () => {
+      if (fishAsked) return; // el sidecar ya lo sabe y ya lo intentó: no se repite
+      fishAsked = true;
+      send({ type: 'live_toggle' });
+      setTimeout(() => { fishAsked = false; }, 3000);
+    };
+    if (!opener || !fishCallTransport?.agentId) { send({ type: 'fish_diag', why: why ?? 'sin-id' }); ask(); return; }
+    send({ type: 'fish_diag', why: 'ok' });
     fishOpening = true;
     try {
-      fishSession = await open({
+      fishSession = await opener({
         agentId: fishCallTransport.agentId,
         escalate: (tarea, contexto) => fishCall.escalate(tarea, contexto),
         say: () => window.Jarvis?.speech?.beat?.() ?? false,
         emit: (m) => window.__jarvisHost(m),
+        context: fishCallTransport?.context ?? '',
+        // Al log del sidecar, no a la consola del webview: es lo único que se puede leer después.
+        log: (kind, data) => send({ type: 'client_log', kind: String(kind).slice(0, 40), data: data ?? null }),
       });
-    } catch (e) { console.error('fish call', e); window.__jarvisHost({ kind: 'live', state: 'closed' }); }
+      send({ type: 'client_log', kind: 'fish_call_opened', data: null });
+    } catch (e) {
+      send({ type: 'client_log', kind: 'fish_call_open_failed', data: { message: String(e?.message ?? e).slice(0, 300), code: e?.code ?? null, name: e?.name ?? null } });
+      window.__jarvisHost({ kind: 'live', state: 'closed' });
+    }
     finally { fishOpening = null; }
   }
-  if (Jarvis.liveButton) Jarvis.liveButton.onTap = () => (fishCallTransport?.fish ? toggleFishCall() : send({ type: 'live_toggle' }));
+  // Una sola fuente de verdad: el botón SIEMPRE pregunta al sidecar, que decide el transporte y contesta `openFish`
+  // si la sesión la tiene que abrir la página. Antes decidía la página con su copia, y cuando esa copia difería de
+  // la del sidecar se abrían dos sesiones (Gemini y Fish) que se oían entre sí.
+  if (Jarvis.liveButton) Jarvis.liveButton.onTap = () => send({ type: 'live_toggle' });
   window.__jarvisClick = (x, y) => Jarvis.ink?.click(x, y);
 
   window.__jarvisSafe = (s) => Jarvis.setSafe?.(s);
@@ -522,9 +558,10 @@
     const a = getAgent();
     // The pill (live-button.js): whether Live is the voice mode at all, and the call's own state.
     if (m.available != null) Jarvis.liveButton?.show(m.available);
-    if (m.fish != null) fishCallTransport = { fish: m.fish, agentId: m.fishAgentId ?? null };
-    // El sidecar pide abrir la llamada (atajo o palabra clave) porque el transporte es Fish: la sesión vive aquí.
-    if (m.openFish) { toggleFishCall(); return; }
+    if (m.fish != null) fishCallTransport = { fish: m.fish, agentId: m.fishAgentId ?? null, context: fishCallTransport?.context ?? '' };
+    if (m.fishContext != null) fishCallTransport = { ...(fishCallTransport ?? {}), context: String(m.fishContext) };
+    // El sidecar pide abrir o cerrar la llamada porque el transporte es Fish: la sesión vive aquí.
+    if (m.openFish != null) { toggleFishCall(m.openFish === true); return; }
     // El sidecar dice que la llamada está cerrada y aquí hay una sesión abierta: se cierra (S6: nunca queda
     // huérfana cobrando). Un cierre aquí no se devuelve al sidecar, que ya lo sabe.
     if (m.state === 'closed' && fishSession) { const f = fishSession; fishSession = null; f?.end?.().catch(() => {}); }

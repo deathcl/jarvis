@@ -24,6 +24,12 @@
   letter-spacing: .06em; text-transform: uppercase; -webkit-user-select: none; user-select: none;
   font: 600 10px/1 "Martian Mono", ui-monospace, Menlo, monospace; }
 .lvb.on { display: flex; }
+/* Cerrada y sin el cursor encima: solo el punto, sin texto ni caja. Abierta: la etiqueta siempre, porque es el aviso
+   de que la llamada cuesta. Con el cursor encima, se abre para dejar claro que se puede pulsar. */
+.lvb.idle { padding: 6px; background: transparent; border-color: transparent; }
+.lvb.idle .lvb-txt { display: none; }
+.lvb.idle:hover { padding: 7px 11px; background: rgba(9, 30, 32, .97); border-color: currentColor; }
+.lvb.idle:hover .lvb-txt { display: inline; }
 .lvb:hover { background: rgba(9, 30, 32, .97); }
 .lvb:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .lvb-dot { width: 7px; height: 7px; background: currentColor; box-shadow: 0 0 7px currentColor; flex: none; }
@@ -65,6 +71,8 @@
     el.setAttribute('aria-label', l.hint);
     el.setAttribute('title', l.hint);
     txt.textContent = l.label;
+    // Opción C: cerrada, solo el LED; abierta, la etiqueta (es el aviso de que la llamada cuesta).
+    el.classList.toggle('idle', !isOpen(state));
     if (shown) el.classList.add('on');
     else el.classList.remove('on');
   };

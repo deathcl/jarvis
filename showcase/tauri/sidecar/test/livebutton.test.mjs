@@ -19,7 +19,8 @@ function boot({ linux = null } = {}) {
       tag, style: {}, textContent: '', children: [], attrs: {}, listeners: {},
       rect: { left: 1000, top: 500, width: 84, height: 26 },
       // className y classList son lo mismo, como en el navegador (quien busca la píldora la busca por su clase).
-      classList: { s: new Set(), add(c) { this.s.add(c); }, remove(c) { this.s.delete(c); }, contains(c) { return this.s.has(c); } },
+      classList: { s: new Set(), add(c) { this.s.add(c); }, remove(c) { this.s.delete(c); }, contains(c) { return this.s.has(c); },
+        toggle(c, on) { const want = on === undefined ? !this.s.has(c) : !!on; if (want) this.s.add(c); else this.s.delete(c); return want; } },
       get className() { return [...e.classList.s].join(' '); },
       set className(v) { e.classList.s = new Set(String(v).split(/\s+/).filter(Boolean)); },
       setAttribute(k, v) { e.attrs[k] = String(v); }, getAttribute(k) { return e.attrs[k] ?? null; },
