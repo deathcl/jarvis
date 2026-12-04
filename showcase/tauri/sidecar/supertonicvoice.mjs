@@ -10,9 +10,10 @@ export const SUPERTONIC_RATE = 44100;
 // sus pruebas, y es el valor que recomienda la demo oficial. Cuesta ~300 ms más por frase, y la voz sigue muy por
 // debajo del tiempo real (RTF 0,20 frente a 0,14).
 export const SUPERTONIC_STEPS = 8;
-// Cuánta variación se permite en el ruido inicial. El ejemplo de Supertone no la controla (Math.random puro), y esa
-// lotería es lo que hacía aparecer sílabas comidas de vez en cuando. Más baja = más estable y algo más plana.
-export const SUPERTONIC_TEMPERATURE = 0.5;
+// Cuánta variación se permite en el ruido inicial. Se probó 0, 0,3 y 0,5 buscando estabilidad y fue al revés:
+// con 0,3 la voz se vuelve robótica y con asma a mitad de frase, y sin temperatura pierde el acento. 0,7 es el
+// único que suena natural. La estabilidad la da la SEMILLA, no bajar esto.
+export const SUPERTONIC_TEMPERATURE = 0.7;
 // Ritmo: el modelo acorta la duración en el predictor, no estira el audio, así que el tono no cambia. 1.2 es un
 // 25 % más rápido que el natural; por encima de ~1.35 empieza a sonar atropellado.
 export const SUPERTONIC_SPEED = 1.25;
