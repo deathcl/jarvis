@@ -64,6 +64,7 @@ export class SupertonicVoice {
     this.ending = false;
     this.running = false;
     this.heard = false;
+    this.started = false;
   }
 
   open() { if (this.state === 'new') this.state = 'open'; return this; }
@@ -102,7 +103,8 @@ export class SupertonicVoice {
     while (this.pending) {
       const boundaries = [...this.pending.matchAll(/[.!?…]+["'”’\])]*(?=\s|$)/g)]
         .map((m) => m.index + m[0].length);
-      let cut = boundaries.filter((n) => n <= 1000).find((n) => n >= 100);
+      const eligible = boundaries.filter((n) => n <= 1000);
+      let cut = this.started ? eligible.find((n) => n >= 100) : eligible[0];
       if (!cut && this.pending.length > 1000) {
         cut = boundaries.filter((n) => n <= 1000).at(-1);
         if (!cut) {
@@ -120,7 +122,7 @@ export class SupertonicVoice {
 
   enqueue(text) {
     const t = text.replace(/\s+/g, ' ').trim();
-    if (t) this.queue.push(t);
+    if (t) { this.started = true; this.queue.push(t); }
   }
 
   async pump() {

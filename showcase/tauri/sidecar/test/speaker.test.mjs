@@ -25,15 +25,18 @@ import { fileURLToPath } from 'node:url';
   const reply = sp.start();
   // Dos frases cortas se agrupan en UNA síntesis (la voz agrupa hasta ~100 caracteres); el cambio de voz a mitad
   // se aplica a la síntesis siguiente, no a la que ya está en marcha.
-  reply.say('First.'); reply.say('Second.');
-  assert.deepEqual(rendered, [], 'todavía no sintetiza: espera a agrupar o a end()');
+  // La PRIMERA frase sale en cuanto está completa, sin esperar a agrupar: es lo que quita el segundo de silencio
+  // entre ver el texto y oírlo. Las siguientes sí agrupan.
+  reply.say('First.');
+  assert.deepEqual(rendered, [['First.', 'F3', 1.25]], 'la primera frase no espera a nadie');
   sp.setSupertonicVoice('M2'); sp.setSupertonicSpeed(1.4);
-  reply.end();
-  // La voz y el ritmo se leen al sintetizar, no al acumular: si se cambian mientras el texto aún espera, la
-  // síntesis que sale usa los nuevos. Es lo que el usuario espera de un control en caliente.
-  assert.deepEqual(rendered, [['First. Second.', 'M2', 1.4]], 'una sola síntesis, con la voz vigente al sintetizar');
   release(); await new Promise((r) => setImmediate(r));
-  assert.equal(emitted.filter((m) => m.id === reply.id && m.pcm).length, 1);
+  reply.say('Second.');
+  reply.end();
+  // El cambio de voz se aplica a la síntesis siguiente, no a la que ya está en marcha.
+  assert.deepEqual(rendered, [['First.', 'F3', 1.25], ['Second.', 'M2', 1.4]], 'la segunda usa la voz nueva');
+  release(); await new Promise((r) => setImmediate(r));
+  assert.equal(emitted.filter((m) => m.id === reply.id && m.pcm).length, 2);
   assert.ok(emitted.some((m) => m.id === reply.id && m.end));
 }
 

@@ -13,6 +13,43 @@ for (const file of [new URL('../supertonicvoice.mjs', import.meta.url), new URL(
   assert.equal(fs.readFileSync(file, 'utf8').includes('\r'), false, `${file.pathname} must use LF`);
 }
 
+// Real-model measurements use the same settings as the app, when assets are available.
+{
+  const modelDir = voiceModule.defaultModelDir();
+  if (fs.existsSync(path.join(modelDir, 'onnx', 'vocoder.onnx'))) {
+    const model = new SupertonicVoice({ modelDir });
+    const withComma = await model.render('Hola, María, ya tengo el informe preparado.');
+    const withoutComma = await model.render('Hola María ya tengo el informe preparado.');
+    const duration = (audio) => (audio.pcm.length / 2 / audio.rate * 1000).toFixed(2);
+    console.log(`supertonic comma duration: with=${duration(withComma)} ms; without=${duration(withoutComma)} ms`);
+    const start = performance.now();
+    let firstAudio;
+    await new Promise((resolve, reject) => {
+      const v = new SupertonicVoice({ modelDir, onAudio: () => { if (firstAudio === undefined) firstAudio = performance.now() - start; }, onEnd: resolve, onError: reject }).open();
+      v.say('Claro.');
+      setTimeout(() => { v.say('Ya lo tengo preparado.'); v.end(); }, 600);
+    });
+    console.log(`supertonic first audio after short sentence (warm, next text at 600 ms): ${firstAudio.toFixed(2)} ms`);
+  } else console.log('supertonic comma and first-audio measurements: skipped (model assets not present)');
+}
+
+// The first short sentence starts immediately; subsequent sentences still group even after playback starts.
+{
+  const texts = [];
+  const v = new SupertonicVoice({ synthesize: async (text) => { texts.push(text); return { pcm: Buffer.from([1, 0]) }; } }).open();
+  v.say('Claro.');
+  assert.deepEqual(texts, ['Claro.']);
+  await new Promise((r) => setImmediate(r));
+  v.say('Otra frase, con coma.');
+  v.say('Una frase adicional.');
+  assert.deepEqual(texts, ['Claro.']);
+  const rest = 'Esta última frase contiene suficientes palabras para superar el umbral de agrupación.';
+  v.say(rest);
+  assert.deepEqual(texts, ['Claro.', `Otra frase, con coma. Una frase adicional. ${rest}`]);
+  v.end();
+  await new Promise((r) => setImmediate(r));
+}
+
 // Resolve from nested development bundles, preferring an override and a verified installation.
 {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jarvis-supertonic-resolution-'));
@@ -76,7 +113,8 @@ for (const file of [new URL('../supertonicvoice.mjs', import.meta.url), new URL(
   speech.flush(); v.end();
   await new Promise((r) => setImmediate(r));
   assert.deepEqual(emitted, ['Ya está el diagrama en pantalla, con las flechas marcadas.', 'Si quieres te lo explico.']);
-  assert.deepEqual(texts, [emitted.join(' ')]);
+  assert.deepEqual(texts, emitted);
+  assert.equal(texts.join(' '), emitted.join(' '));
 }
 
 // An early SpeechText clause and a comma after 150 characters never cut a sentence.
@@ -96,17 +134,17 @@ for (const file of [new URL('../supertonicvoice.mjs', import.meta.url), new URL(
   assert.deepEqual(other, [long]);
 }
 
-// Short sentences wait and are synthesized together; end flushes pending text.
+// The first short sentence streams immediately; end flushes subsequent pending text.
 {
   const texts = [], audio = [];
   let ended = 0;
   const v = new SupertonicVoice({ speed: 1.1, synthesize: async (text, voice) => { texts.push([text, voice.speed]); return { pcm: Buffer.from([1, 0]), rate: 8 }; }, onAudio: (pcm) => audio.push(pcm), onEnd: () => ended++ }).open();
-  v.say('Sí.'); v.say('Vale.'); assert.deepEqual(texts, []);
+  v.say('Sí.'); v.say('Vale.'); assert.deepEqual(texts, [['Sí.', 1.1]]);
   v.end(); await new Promise((r) => setImmediate(r));
-  assert.deepEqual(texts, [['Sí. Vale.', 1.1]]); assert.equal(audio.length, 1); assert.equal(ended, 1);
+  assert.deepEqual(texts, [['Sí.', 1.1], ['Vale.', 1.1]]); assert.equal(audio.length, 2); assert.equal(ended, 1);
   const discarded = new SupertonicVoice({ synthesize: async (text) => { texts.push([text]); return { pcm: Buffer.from([1, 0]) }; } }).open();
   discarded.say('sin terminar'); discarded.abort(); discarded.end();
-  await new Promise((r) => setImmediate(r)); assert.equal(texts.length, 1);
+  await new Promise((r) => setImmediate(r)); assert.equal(texts.length, 2);
 }
 
 // Long input is bounded and consecutive chunks are separated by half a second of PCM silence.
@@ -239,7 +277,7 @@ for (const file of [new URL('../supertonicvoice.mjs', import.meta.url), new URL(
       speech.flush(); v.end();
     });
     const duration = route.reduce((sum, c) => sum + c.bytes / 2 / c.rate * 1000, 0);
-    assert.equal(whole.chunks, 1); assert.equal(route.length, 1); assert.equal(duration, whole.duration);
+    assert.equal(whole.chunks, 2); assert.equal(route.length, 2); assert.equal(duration, whole.duration);
     console.log(`supertonic real audio: whole=${whole.duration.toFixed(2)} ms, SpeechText=${duration.toFixed(2)} ms; first audio warm: whole=${whole.firstMs.toFixed(0)} ms, SpeechText=${route[0].firstMs.toFixed(0)} ms`);
   } else console.log('supertonic real-model check: skipped (assets not present)');
 }
