@@ -145,7 +145,7 @@ for (const file of [new URL('../supertonicvoice.mjs', import.meta.url), new URL(
   await new Promise((r) => setImmediate(r)); assert.equal(texts.length, 2);
 }
 
-// Long input is bounded and consecutive chunks are separated by half a second of PCM silence.
+// Long input is bounded and consecutive chunks are separated by a short PCM silence (0,15 s: half a second felt like a gap).
 {
   const texts = [], audio = [];
   const input = 'palabra '.repeat(300).trim() + '.';
@@ -154,7 +154,8 @@ for (const file of [new URL('../supertonicvoice.mjs', import.meta.url), new URL(
   await new Promise((r) => setImmediate(r));
   assert.ok(texts.length > 1); assert.ok(texts.every((t) => t.length <= 1000));
   assert.equal(texts.join(' '), input);
-  assert.deepEqual(audio.flatMap((a) => a.pcm), texts.flatMap((_, i) => i ? [...Array(8).fill(0), 1, 0] : [1, 0]));
+  // 0,15 s a 8 Hz = 1,2 muestras -> 1 muestra = 2 bytes de silencio a esta tasa de prueba.
+  assert.deepEqual(audio.flatMap((a) => a.pcm), texts.flatMap((_, i) => i ? [...Array(2).fill(0), 1, 0] : [1, 0]));
   assert.ok(audio.every((a) => a.rate === 8));
   const unbroken = 'a'.repeat(2001), pieces = [];
   const w = new SupertonicVoice({ synthesize: async (text) => { pieces.push(text); return { pcm: Buffer.from([1, 0]) }; } }).open();

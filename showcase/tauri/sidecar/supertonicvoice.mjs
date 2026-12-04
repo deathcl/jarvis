@@ -141,7 +141,9 @@ export class SupertonicVoice {
         const pcm = Buffer.from(result.pcm.buffer, result.pcm.byteOffset ?? 0, result.pcm.byteLength ?? result.pcm.length);
         if (pcm.length % 2 || !pcm.length) throw new Error('Supertonic returned invalid PCM16 audio');
         const rate = result.rate || SUPERTONIC_RATE;
-        const audio = this.heard ? Buffer.concat([Buffer.alloc(Math.floor(rate * 0.5) * 2), pcm]) : pcm;
+        // Pausa entre frases: con 0,5 s se sentía un hueco largo entre punto y punto. 0,15 basta para separarlas sin
+        // que parezca que se fue.
+        const audio = this.heard ? Buffer.concat([Buffer.alloc(Math.floor(rate * 0.15) * 2), pcm]) : pcm;
         this.heard = true;
         this.onAudio?.(audio, rate);
       }
