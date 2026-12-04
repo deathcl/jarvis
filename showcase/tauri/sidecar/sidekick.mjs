@@ -1026,6 +1026,17 @@ const BUDGET_CAP = 120_000;
 // Tokens per request: kept tight for a quick reply out loud. The ChatGPT plan has its own windows (accountId).
 let credsAccountId;
 const requestBudget = () => Math.min(config.lite ? LITE_BUDGET : BUDGET_CAP, getContextWindow(config.model, { provider: config.provider, ...(agentRoute === 'api' && credsAccountId ? { accountId: credsAccountId } : {}) }) * 0.5);
+// Cuándo se pliega el historial. El presupuesto dice cuánto CABE; esto dice cuándo deja de ser ágil. Con voz importa
+// el tiempo hasta la primera palabra, y el modelo procesa el prefijo entero aunque venga del caché: medido, 46k
+// tokens son 1,6 s y 64k son 6,3 s. En Classic (trabajo con la app, código) se mantiene el presupuesto entero, donde
+// el historial literal vale más que unos cientos de milisegundos.
+const VOICE_COMPACT_AT = 30_000;
+const compactBudget = () => {
+  const full = requestBudget();
+  if (!VOICE_ON()) return full;
+  const voice = Number(process.env.JARVIS_COMPACT_AT) || VOICE_COMPACT_AT;
+  return Math.min(full, voice);
+};
 // Claude Code's session for this conversation, so a rebuilt agent continues it instead of starting over.
 let ccResume = null;
 const claudeCode = claudeCodeInstaller({
@@ -1280,7 +1291,7 @@ let compacting = null, pendingFold = null;
 function maybeCompact() {
   if (compacting || intro || busy || queued || !session?.messages.length || !config.model) return;
   const tokens = lastInput?.session === session.id ? lastInput.tokens : 0;
-  const trigger = compactTrigger(requestBudget());
+  const trigger = compactTrigger(compactBudget());
   if (tokens < trigger) return;
   const plan = planFold(session.messages, { trigger });
   logLine('compact_check', { session: session.id, tokens, measured: !!lastInput?.measured, trigger, ...(plan.ok ? { fold: plan.end - plan.start, foldTokens: plan.tokens } : { skip: plan.reason }) });
