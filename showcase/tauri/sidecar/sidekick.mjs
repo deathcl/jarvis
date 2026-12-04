@@ -64,6 +64,7 @@ import { cleanVoiceId, DEFAULT_VOICE, FISH_CHOICES, FREE_MODEL, pickFishModel } 
 import { agentId as fishAgentId } from './fishsync.mjs';
 import { makeEscalateHandler } from './fishbridge.mjs';
 import { breakdown, createTurnMetrics } from './turnmetrics.mjs';
+import { filterTools } from './voicegroups.mjs';
 import { GEMINI_CHOICES, GEMINI_DEFAULT_VOICE, GEMINI_LOOK_VOICES, GEMINI_MODEL, GEMINI_VOICES } from './gemini.mjs';
 import { createSecrets, retryLoad, runInput } from './secrets.mjs';
 import { showTrayIcon } from './wintray.mjs';
@@ -1095,7 +1096,9 @@ function makeAgent(cc) {
   agentRoute = cc ? 'claude-code' : 'api';
   // What the tools cost on the wire, once per rebuilt agent: count, description bytes and JSON Schema bytes.
   // JARVIS_TRACE=1 also logs each tool's own split, to see which ones carry the weight (tools.mjs).
-  const sentTools = config.lite ? tools.filter((t) => LITE_TOOLS.has(t.name)) : tools;
+  // Qué herramientas viajan este turno: voz base + dibujo, más el grupo que el mensaje nombre. Medido: las 31
+  // completas pesan 33 KB y `draw` sola es más de la mitad; esto quita ~23 % sin obligar a activar nada después.
+  const sentTools = config.lite ? tools.filter((t) => LITE_TOOLS.has(t.name)) : filterTools(tools, text);
   try {
     const parts = sentTools.map((t) => {
       const description = String(t.description ?? '');
