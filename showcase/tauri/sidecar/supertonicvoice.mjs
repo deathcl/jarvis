@@ -104,7 +104,12 @@ export class SupertonicVoice {
       const boundaries = [...this.pending.matchAll(/[.!?…]+["'”’\])]*(?=\s|$)/g)]
         .map((m) => m.index + m[0].length);
       const eligible = boundaries.filter((n) => n <= 1000);
-      let cut = this.started ? eligible.find((n) => n >= 100) : eligible[0];
+      // UNA frase por trozo, siempre. Con dos frases juntas el modelo dice solo la primera y descarta el resto
+      // (medido: "Claro que sí. Ahora lo miro." dura 1,25 s frente a 2,30 s con coma: falta la segunda frase).
+      // El agrupado a ~100 solo se usa cuando no hay ninguna frontera de frase.
+      // Una frase por trozo: con dos, el modelo dice solo la primera y descarta el resto. Si aún no hay ninguna
+      // frontera, se espera más texto (o se vacía al terminar, más abajo).
+      let cut = eligible[0] ?? 0;
       if (!cut && this.pending.length > 1000) {
         cut = boundaries.filter((n) => n <= 1000).at(-1);
         if (!cut) {

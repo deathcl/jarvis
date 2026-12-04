@@ -33,21 +33,19 @@ for (const file of [new URL('../supertonicvoice.mjs', import.meta.url), new URL(
   } else console.log('supertonic comma and first-audio measurements: skipped (model assets not present)');
 }
 
-// The first short sentence starts immediately; subsequent sentences still group even after playback starts.
+// UNA frase por trozo, siempre: con dos frases juntas el modelo dice solo la primera y descarta el resto
+// (medido: "Claro que sí. Ahora lo miro." duraba 1,25 s frente a 2,30 s con coma).
 {
   const texts = [];
   const v = new SupertonicVoice({ synthesize: async (text) => { texts.push(text); return { pcm: Buffer.from([1, 0]) }; } }).open();
   v.say('Claro.');
-  assert.deepEqual(texts, ['Claro.']);
+  assert.deepEqual(texts, ['Claro.'], 'la primera sale en cuanto está completa');
   await new Promise((r) => setImmediate(r));
   v.say('Otra frase, con coma.');
   v.say('Una frase adicional.');
-  assert.deepEqual(texts, ['Claro.']);
-  const rest = 'Esta última frase contiene suficientes palabras para superar el umbral de agrupación.';
-  v.say(rest);
-  assert.deepEqual(texts, ['Claro.', `Otra frase, con coma. Una frase adicional. ${rest}`]);
   v.end();
   await new Promise((r) => setImmediate(r));
+  assert.deepEqual(texts, ['Claro.', 'Otra frase, con coma.', 'Una frase adicional.'], 'cada frase va en su trozo');
 }
 
 // Resolve from nested development bundles, preferring an override and a verified installation.
