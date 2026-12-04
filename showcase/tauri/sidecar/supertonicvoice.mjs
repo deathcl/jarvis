@@ -16,16 +16,23 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 // Instalados en la carpeta del usuario (supertonicmodel.mjs). En desarrollo, si aún no se copiaron, se usa el
 // material del repo para no obligar a pasar por la instalación en cada prueba.
 import { isInstalled, supertonicDir } from './supertonicmodel.mjs';
-const repoModels = () => path.resolve(HERE, path.basename(HERE) === 'dist' ? '../../../../.stsrc' : '../../../.stsrc');
-const defaultModelDir = () => {
+export function defaultModelDir(start = HERE) {
+  if (process.env.JARVIS_SUPERTONIC_DIR) return process.env.JARVIS_SUPERTONIC_DIR;
   const installed = supertonicDir();
   if (isInstalled(installed)) return installed;
-  const repo = repoModels();
-  return fs.existsSync(path.join(repo, 'onnx', 'vocoder.onnx')) ? repo : installed;
-};
+  let dir = path.resolve(start);
+  for (let level = 0; level <= 6; level++) {
+    const repo = path.join(dir, '.stsrc');
+    if (fs.existsSync(path.join(repo, 'onnx', 'vocoder.onnx'))) return repo;
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return installed;
+}
 
 // Use the same model directory as synthesis, including its environment override.
-export function availableVoices(dir = process.env.JARVIS_SUPERTONIC_DIR || defaultModelDir()) {
+export function availableVoices(dir = defaultModelDir()) {
   try {
     return fs.readdirSync(path.join(dir, 'voice_styles'), { withFileTypes: true })
       .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
@@ -48,9 +55,10 @@ function pcm16(wav) {
  * `synthesize` is injectable for the deterministic adapter tests; production follows the official helper.
  */
 export class SupertonicVoice {
-  constructor({ modelDir = process.env.JARVIS_SUPERTONIC_DIR || defaultModelDir(), voice = SUPERTONIC_DEFAULT_VOICE, speed = SUPERTONIC_SPEED, onAudio, onEnd, onError, synthesize } = {}) {
+  constructor({ modelDir = defaultModelDir(), voice = SUPERTONIC_DEFAULT_VOICE, speed = SUPERTONIC_SPEED, onAudio, onEnd, onError, synthesize } = {}) {
     Object.assign(this, { modelDir, voice, speed, onAudio, onEnd, onError, synthesize });
     this.queue = [];
+    this.pending = '';
     this.state = 'new';
     this.ending = false;
     this.running = false;
@@ -61,23 +69,55 @@ export class SupertonicVoice {
 
   say(text) {
     if (this.state === 'done' || this.ending) return;
-    const t = String(text ?? '').replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!t) return;
+    const t = String(text ?? '').replace(/\[[^\]]*\]/g, ' ');
+    if (!t.trim() && !t.includes('\n')) return;
     if (this.state === 'new') this.open();
-    this.queue.push(t);
+    // SpeechText emits trimmed chunks, so restore the word boundary between them.
+    if (this.pending && t && !/\s$/.test(this.pending) && !/^\s|^[.,!?…:]/.test(t)) this.pending += ' ';
+    this.pending += t;
+    this.drain(false);
     this.pump();
   }
 
   end() {
     if (this.state === 'done' || this.ending) return;
     this.ending = true;
+    this.drain(true);
     if (!this.queue.length && !this.running) return this.finish();
     this.pump();
   }
 
   abort() {
     if (this.state === 'done') return;
-    this.state = 'done'; this.queue.length = 0;
+    this.state = 'done'; this.queue.length = 0; this.pending = '';
+  }
+
+  drain(all) {
+    // Keep whole sentences together until the target is reached; only an oversized
+    // sentence must be cut, preferably at a word boundary, never at a comma.
+    this.pending = this.pending.replace(/\s+/g, ' ').trim();
+    while (this.pending) {
+      const boundaries = [...this.pending.matchAll(/[.!?…]+["'”’\])]*(?=\s|$)/g)]
+        .map((m) => m.index + m[0].length);
+      let cut = boundaries.filter((n) => n <= 1000).find((n) => n >= 100);
+      if (!cut && this.pending.length > 1000) {
+        cut = boundaries.filter((n) => n <= 1000).at(-1);
+        if (!cut) {
+          cut = this.pending.lastIndexOf(' ', 1000);
+          if (cut <= 0) cut = 1000;
+          if (/[\uD800-\uDBFF]/.test(this.pending[cut - 1]) && /[\uDC00-\uDFFF]/.test(this.pending[cut])) cut--;
+        }
+      }
+      if (!cut && all) cut = this.pending.length;
+      if (!cut) break;
+      this.enqueue(this.pending.slice(0, cut));
+      this.pending = this.pending.slice(cut).trimStart();
+    }
+  }
+
+  enqueue(text) {
+    const t = text.replace(/\s+/g, ' ').trim();
+    if (t) this.queue.push(t);
   }
 
   async pump() {
@@ -90,8 +130,10 @@ export class SupertonicVoice {
       if (this.state !== 'done') {
         const pcm = Buffer.from(result.pcm.buffer, result.pcm.byteOffset ?? 0, result.pcm.byteLength ?? result.pcm.length);
         if (pcm.length % 2 || !pcm.length) throw new Error('Supertonic returned invalid PCM16 audio');
+        const rate = result.rate || SUPERTONIC_RATE;
+        const audio = this.heard ? Buffer.concat([Buffer.alloc(Math.floor(rate * 0.5) * 2), pcm]) : pcm;
         this.heard = true;
-        this.onAudio?.(pcm, result.rate || SUPERTONIC_RATE);
+        this.onAudio?.(audio, rate);
       }
     } catch (e) {
       if (this.state !== 'done') { this.state = 'done'; this.onError?.(e); return; }
@@ -121,7 +163,7 @@ export class SupertonicVoice {
     }
     const engine = await promise;
     if (!engine.styles.has(voice)) engine.styles.set(voice, engine.loadVoiceStyle([path.join(dir, 'voice_styles', voice + '.json')]));
-    const result = await engine.tts.call(text, 'es', engine.styles.get(voice), SUPERTONIC_STEPS, speed);
+    const result = await engine.tts._infer([text], ['es'], engine.styles.get(voice), SUPERTONIC_STEPS, speed);
     return { rate: engine.tts.sampleRate, pcm: pcm16(result.wav) };
   }
 }

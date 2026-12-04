@@ -23,13 +23,17 @@ import { fileURLToPath } from 'node:url';
   const sp = createSpeaker({ emit: (m) => emitted.push(m), SupertonicVoiceImpl: LocalVoice });
   sp.setProvider('supertonic');
   const reply = sp.start();
+  // Dos frases cortas se agrupan en UNA síntesis (la voz agrupa hasta ~100 caracteres); el cambio de voz a mitad
+  // se aplica a la síntesis siguiente, no a la que ya está en marcha.
   reply.say('First.'); reply.say('Second.');
+  assert.deepEqual(rendered, [], 'todavía no sintetiza: espera a agrupar o a end()');
   sp.setSupertonicVoice('M2'); sp.setSupertonicSpeed(1.4);
-  assert.deepEqual(rendered, [['First.', 'F3', 1.25]]);
+  reply.end();
+  // La voz y el ritmo se leen al sintetizar, no al acumular: si se cambian mientras el texto aún espera, la
+  // síntesis que sale usa los nuevos. Es lo que el usuario espera de un control en caliente.
+  assert.deepEqual(rendered, [['First. Second.', 'M2', 1.4]], 'una sola síntesis, con la voz vigente al sintetizar');
   release(); await new Promise((r) => setImmediate(r));
-  assert.deepEqual(rendered, [['First.', 'F3', 1.25], ['Second.', 'M2', 1.4]]);
-  reply.end(); release(); await new Promise((r) => setImmediate(r));
-  assert.equal(emitted.filter((m) => m.id === reply.id && m.pcm).length, 2);
+  assert.equal(emitted.filter((m) => m.id === reply.id && m.pcm).length, 1);
   assert.ok(emitted.some((m) => m.id === reply.id && m.end));
 }
 

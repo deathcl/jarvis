@@ -895,7 +895,10 @@
               (state.supertonicVoices ?? []).map((v) => el('option', { value: v.id, textContent: `${v.name} · ${v.id}`, selected: v.id === state.supertonicVoice })))),
           el('p', { className: 'sub', textContent: `Velocidad: ${(state.supertonicSpeed ?? 1.25).toFixed(2)}×` }),
           el('input', { type: 'range', className: 'effort-range', min: 1, max: 1.4, step: 0.05, value: state.supertonicSpeed ?? 1.25,
-            'data-k': 'supertonicspeed', 'aria-label': 'Velocidad de Supertonic', on: { change: (e) => act(`supertonicspeed:${e.target.value}`) } }),
+            'data-k': 'supertonicspeed', 'aria-label': 'Velocidad de Supertonic', on: {
+              input: (e) => { state.supertonicSpeed = Number(e.target.value); e.target.previousElementSibling.textContent = `Velocidad: ${state.supertonicSpeed.toFixed(2)}×`; },
+              change: (e) => act(`supertonicspeed:${e.target.value}`),
+            } }),
         ) : null,
         tts === 'gemini' && hasKey && state.geminiVoices?.length ? el('div', { className: 'reveal', 'data-anim': 'gemini-voice' },
           el('p', { className: 'sub', textContent: `Voz de ${state.name}` }),
