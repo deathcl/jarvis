@@ -6,7 +6,10 @@ import { fileURLToPath } from 'node:url';
 import { normalizeSpanish } from './normalize-es.mjs';
 
 export const SUPERTONIC_RATE = 44100;
-export const SUPERTONIC_STEPS = 6;
+// Pasos de flow-matching. Con 6 se oían palabras raras de vez en cuando; con 8 el usuario no encontró ninguna en
+// sus pruebas, y es el valor que recomienda la demo oficial. Cuesta ~300 ms más por frase, y la voz sigue muy por
+// debajo del tiempo real (RTF 0,20 frente a 0,14).
+export const SUPERTONIC_STEPS = 8;
 // Ritmo: el modelo acorta la duración en el predictor, no estira el audio, así que el tono no cambia. 1.2 es un
 // 25 % más rápido que el natural; por encima de ~1.35 empieza a sonar atropellado.
 export const SUPERTONIC_SPEED = 1.25;
