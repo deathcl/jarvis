@@ -9,7 +9,16 @@ export const SUPERTONIC_STEPS = 6;
 export const SUPERTONIC_DEFAULT_VOICE = 'F3';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const defaultModelDir = () => path.resolve(HERE, path.basename(HERE) === 'dist' ? '../../../../.stsrc' : '../../../.stsrc');
+// Instalados en la carpeta del usuario (supertonicmodel.mjs). En desarrollo, si aún no se copiaron, se usa el
+// material del repo para no obligar a pasar por la instalación en cada prueba.
+import { isInstalled, supertonicDir } from './supertonicmodel.mjs';
+const repoModels = () => path.resolve(HERE, path.basename(HERE) === 'dist' ? '../../../../.stsrc' : '../../../.stsrc');
+const defaultModelDir = () => {
+  const installed = supertonicDir();
+  if (isInstalled(installed)) return installed;
+  const repo = repoModels();
+  return fs.existsSync(path.join(repo, 'onnx', 'vocoder.onnx')) ? repo : installed;
+};
 
 function pcm16(wav) {
   const out = new Int16Array(wav.length);

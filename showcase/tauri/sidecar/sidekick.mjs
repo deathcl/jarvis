@@ -44,6 +44,7 @@ import { listenThenAsk } from './areaask.mjs';
 import { KEY_NAME as SYNC_KEY, MIN_PASSPHRASE, checkFolder, folderReady, merge as syncMerge, newDevice, prepareFolder, readRemotes, suggestFolders, tooMuchGone, writeOwn } from './sync.mjs';
 import { EMOTES, EchoFilter, ReplyStream, ThoughtFilter } from './reply.mjs';
 import { downloadModel, fetchModelOnStart, isReady, modelDir, sizeLabel, totalBytes } from './voicemodel.mjs';
+import { installSupertonic, isInstalled as supertonicInstalled } from './supertonicmodel.mjs';
 import { SLOW_TOOLS, copyText, createTools, expand, fitImage, imageBlock, oneYesNoAtATime, winOpen } from './tools.mjs';
 import { makePiAcpTool } from './pi-acp.mjs';
 import { describeMarks } from './marks.mjs';
@@ -2693,6 +2694,21 @@ function modelUpdate(force) {
   ob({ kind: 'voice_model', status, done, total, error, size: sizeLabel() });
   if (force || now - modelMenuAt > 3000) { modelMenuAt = now; menu(); }
 }
+// Supertonic viaja con la app: al primer arranque se copia del paquete a la carpeta del usuario. La copia se hace
+// una sola vez y deja marca; sin ella, el proveedor no se ofrece en vez de fallar a media frase.
+async function installSupertonicOnStart() {
+  if (supertonicInstalled()) return;
+  // En desarrollo el paquete no existe: se usa el material del repo y no se copia nada.
+  const from = process.env.APP_ROOT ? path.join(process.env.APP_ROOT, 'models', 'supertonic') : null;
+  if (!from || !fs.existsSync(from)) { logLine('supertonic_model', { phase: 'skip', why: from ? 'not-bundled' : 'no-app-root' }); return; }
+  try {
+    const r = await installSupertonic(from, { onProgress: ({ done, total }) => logLine('supertonic_model', { phase: 'copy', done, total }) });
+    logLine('supertonic_model', { phase: r.ok ? 'ready' : 'failed', ...(r.reason ? { why: r.reason } : {}), ...(r.bytes ? { bytes: r.bytes } : {}) });
+  } catch (e) {
+    logLine('supertonic_model', { phase: 'error', message: String(e?.message ?? e).slice(0, 160) });
+  }
+}
+
 async function getVoiceModel() {
   if (!NEEDS_MODEL || voiceReady() || voiceModel.status === 'downloading') return;
   Object.assign(voiceModel, { status: 'downloading', error: null });
@@ -2722,6 +2738,7 @@ const startVoiceDownload = () => {
   if (voiceModel.status === 'downloading') return say(`Sigo descargando mi voz: ${Math.floor((voiceModel.done / voiceModel.total) * 100)} % completado.`, 'happy');
   say(`Descargando mi voz (${sizeLabel()}, solo esta vez). Te aviso cuando esté lista.`, 'happy');
   getVoiceModel();
+  installSupertonicOnStart().catch(() => {}); // en paralelo: no bloquea la voz
 };
 const PRIVACY = { microphone: 'Privacy_Microphone', speech: 'Privacy_SpeechRecognition' };
 // The mics the voice helper last listed (asked whenever the panel opens), and the pick sent to it ('' is automatic).
