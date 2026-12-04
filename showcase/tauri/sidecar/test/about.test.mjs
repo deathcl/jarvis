@@ -10,7 +10,7 @@ assert.match(mac, /aparece en la barra de menús de la parte superior de la pant
 assert.match(mac, /Mostrar a JARVIS, Preguntar a JARVIS…, Preguntar sobre un área…, Detener y Salir de Jarvis/);
 assert.match(mac, /aspecto: JARVIS, GlayOS o Sarah/);
 assert.match(mac, /Frase de activación: di “Hola Jarvis”/);
-assert.match(mac, /Proveedor de voz: Fish Audio, Gemini o VoiceStudio/);
+assert.match(mac, /Proveedor de voz: Fish Audio, Gemini, VoiceStudio o Supertonic/);
 assert.match(win, /parte inferior derecha de la barra de tareas/);
 assert.ok(!/Preguntar sobre un área|Frase de activación|Control por voz|cursor con una flecha pequeña/.test(win), 'features this copy lacks are left out');
 assert.match(linux, /extensión AppIndicator/);

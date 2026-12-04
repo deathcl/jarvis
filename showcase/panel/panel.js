@@ -886,11 +886,11 @@
     ];
   }
   const GEMINI_STYLES = { Zephyr: 'Brillante', Puck: 'Alegre', Charon: 'Informativa', Kore: 'Firme', Fenrir: 'Entusiasta', Leda: 'Juvenil', Orus: 'Firme', Aoede: 'Desenfadada', Callirrhoe: 'Relajada', Autonoe: 'Brillante', Enceladus: 'Aireada', Iapetus: 'Clara', Umbriel: 'Relajada', Algieba: 'Suave', Despina: 'Suave', Erinome: 'Clara', Algenib: 'Rasposa', Rasalgethi: 'Informativa', Laomedeia: 'Alegre', Achernar: 'Suave', Alnilam: 'Firme', Schedar: 'Uniforme', Gacrux: 'Madura', Pulcherrima: 'Directa', Achird: 'Amable', Zubenelgenubi: 'Casual', Vindemiatrix: 'Gentil', Sadachbia: 'Animada', Sadaltager: 'Experta', Sulafat: 'Cálida' };
-  const TTS_NAMES = { fish: 'Fish Audio', gemini: 'Gemini', voicestudio: 'VoiceStudio' };
+  const TTS_NAMES = { fish: 'Fish Audio', gemini: 'Gemini', voicestudio: 'VoiceStudio', supertonic: 'Supertonic' };
   function speakingPage() {
     // The service that speaks, each with its own key: Fish Audio's voice is the look's and it has models to pick
     // from; Gemini has a list of voices and two models; VoiceStudio runs on this computer and needs no key.
-    const tts = TTS_NAMES[state.tts] ? state.tts : 'fish', T = TTS_NAMES[tts], local = tts === 'voicestudio', hasKey = local || !!state[`${tts}Key`];
+    const tts = TTS_NAMES[state.tts] ? state.tts : 'fish', T = TTS_NAMES[tts], local = tts === 'voicestudio', hasKey = local || tts === 'supertonic' || !!state[`${tts}Key`];
     // Gemini can speak with the key the AI already has (the Model page), until the voice gets one of its own.
     const shared = tts === 'gemini' && hasKey && !!state.geminiShared;
     return [
@@ -904,9 +904,9 @@
         }, 'replies', { text: 'Respondo solo por escrito.', voice: `También digo mis respuestas en voz alta con la voz de abajo${hasKey ? '' : `. Necesita una clave de ${T}`}.` }),
         el('p', { className: 'sub', textContent: 'Proveedor de voz' }),
         picks('Proveedor de voz', Object.entries(TTS_NAMES), tts, (x) => {
-          if (x !== 'voicestudio' && !state[`${x}Key`]) { ui.key = x; note(`Añade una clave de ${TTS_NAMES[x]} para oírme hablar.`); } // its key field opens with it
+          if (x !== 'voicestudio' && x !== 'supertonic' && !state[`${x}Key`]) { ui.key = x; note(`Añade una clave de ${TTS_NAMES[x]} para oírme hablar.`); } // its key field opens with it
           act(`tts:${x}`);
-        }, 'tts', { fish: 'Una voz expresiva para cada apariencia. Se cobra en tu cuenta de Fish Audio.', gemini: 'Las voces de Google: elige una de las 30 disponibles. Se cobra en tu cuenta de Google AI Studio.', voicestudio: 'La aplicación gratuita VoiceStudio de este equipo, con el motor y las voces que configures allí. Nada sale de tu equipo.' }),
+        }, 'tts', { fish: 'Una voz expresiva para cada apariencia. Se cobra en tu cuenta de Fish Audio.', gemini: 'Las voces de Google: elige una de las 30 disponibles. Se cobra en tu cuenta de Google AI Studio.', voicestudio: 'La aplicación gratuita VoiceStudio de este equipo, con el motor y las voces que configures allí. Nada sale de tu equipo.', supertonic: 'Voz local F3 (Jessica), sin clave. Necesita los modelos en este equipo.' }),
         local ? el('div', { className: 'reveal', 'data-anim': 'studio' }, studioRows()) : null,
         local ? el('div', { className: 'reveal', 'data-anim': 'studio-speak' },
           el('p', { className: 'sub', textContent: 'Cuánto habla' }),
@@ -941,12 +941,12 @@
             : 'Vacío: cada apariencia usa su propia voz. Pega el ID de una voz en español de fish.audio para oírla en todas.' }),
           state.fishVoice ? el('button', { type: 'button', className: 'link', on: { click: () => act('fishvoice:') }, textContent: 'Volver a las voces de las apariencias' }) : null,
         ) : null,
-        local ? null : el('div', { className: 'setting' },
+        local || tts === 'supertonic' ? null : el('div', { className: 'setting' },
           el('span', {}, `Clave de ${T}`, el('small', { textContent: shared ? 'Compartida con la página Modelo' : hasKey ? `Guardada en ${where()}` : 'Necesaria para las respuestas de voz' })),
           el('span', { className: 'row-btns' },
             link(ui.key === tts ? 'Cancelar' : shared ? 'Usar otra' : hasKey ? 'Cambiar' : 'Añadir', () => toggleKey(tts), { k: `addkey:${tts}`, aria: hasKey ? `Cambiar la clave de ${T}` : `Añadir una clave de ${T}` }),
             hasKey && !shared && ui.key !== tts ? armed('Eliminar', 'Confirmar', `${tts}key-remove`, `${tts}key_remove`, `Eliminar la clave de ${T}`) : null)),
-        local ? null : keyForm(tts, T, (key) => send({ type: `panel_${tts}key`, key }))),
+        local || tts === 'supertonic' ? null : keyForm(tts, T, (key) => send({ type: `panel_${tts}key`, key }))),
     ];
   }
   // Which mic I listen on (from #59, by overspend1): automatic (the system's default, or on a Mac the built-in mic while

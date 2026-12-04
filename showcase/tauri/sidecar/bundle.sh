@@ -27,7 +27,7 @@ WEB_EXT=(--external:@mozilla/readability --external:turndown --external:turndown
 node rebrand.mjs dist/sidekick.mjs dist/agentrun.mjs
 # The readers and their dependencies, laid out as npm installed them (a nested copy travels with its parent).
 # One that's missing only costs web_fetch its Markdown: it falls back to plain text.
-node - linkedom @mozilla/readability turndown turndown-plugin-gfm unpdf <<'EOF'
+node - linkedom @mozilla/readability turndown turndown-plugin-gfm unpdf onnxruntime-node <<'EOF'
 const fs = require('node:fs'), path = require('node:path');
 const done = new Set();
 function copy(name, from) {
