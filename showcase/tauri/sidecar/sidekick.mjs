@@ -1162,10 +1162,10 @@ let credsBaseUrl;
 
 // One run at a time: a new request waits for (or interrupts) the current one. Folding waits until none is left.
 let queued = 0;
-function enqueue(text, { interrupt = false, image = null, note = '', byVoice = false, listenAfter = false, news = null } = {}) {
+function enqueue(text, { interrupt = false, image = null, note = '', byVoice = false, listenAfter = false, news = null, silent = false } = {}) {
   if (interrupt && busy) interruptQuietly('new request');
   queued++;
-  running = running.then(() => prompt(text, image, note, byVoice, news, listenAfter)).catch((e) => console.error('prompt', e))
+  running = running.then(() => prompt(text, image, note, byVoice, news, listenAfter, silent)).catch((e) => console.error('prompt', e))
     .finally(() => { if (--queued === 0) maybeCompact(); });
   return running;
 }
@@ -1572,13 +1572,13 @@ const liveCall = createLiveCall({
 });
 // What an escalation runs: the full local agent, the same turn a spoken question starts in Classic. It goes through
 // enqueue (one run at a time) and its answer is what that turn leaves in lastReply, the way the setup chat reads one.
-// byVoice stays off: the answer is Fish's to speak, and the mic is Fish's too.
+// byVoice stays off: Fish owns the mic, while the local speaker voices this turn.
 const fishRun = async ({ tarea, contexto }) => {
   const pedido = [String(tarea ?? '').trim(), String(contexto ?? '').trim() && `(Contexto: ${contexto})`].filter(Boolean).join('\n');
   // El turno deja su respuesta en lastReply, que es de toda la app: se vacía antes para que un turno que no llega a
   // correr (el agente no está listo, el prompt falla) no conteste con la respuesta del turno anterior.
   lastReply = '';
-  await enqueue(pedido);
+  await enqueue(pedido, { silent: false }); // habla la voz local; Fish queda silenciado
   const dicho = plain(lastReply);
   // Sin texto no hay nada que Fish pueda decir, y callarse deja a la persona esperando: se contesta con el mismo
   // error con el que el puente ya contesta cuando el agente local falla (fishbridge.mjs), y el agente lo dice con sus
@@ -1589,7 +1589,14 @@ const fishRun = async ({ tarea, contexto }) => {
 // (`sidecar_send`) y la respuesta vuelve por donde el shell ya entrega a la página (`ui` → __jarvisHost), con el mismo
 // `id` para que el otro lado sepa a qué petición contesta. Lo que corre es el handler de fishbridge.mjs tal cual: su
 // plazo, su recorte y su error como resultado, sin reescribirlo aquí.
-const fishEscalate = makeEscalateHandler({ run: fishRun, log: logLine });
+const fishEscalate = makeEscalateHandler({
+  run: fishRun,
+  onStart: () => {
+    const voice = speech.start();
+    if (voice) { voice.beat(); voice.end(); }
+  },
+  log: logLine,
+});
 function onFishEscalate(m) {
   const id = typeof m.id === 'string' || typeof m.id === 'number' ? String(m.id) : '';
   if (!id) return; // sin id no hay a quién contestar: el otro lado lo resuelve por su plazo
@@ -1599,7 +1606,7 @@ function onFishEscalate(m) {
 }
 // news: the agent ids this system turn passes on.
 const snoozeListenOn = () => VOICE_OK && !!config.voice && !!config.snoozeListen && voiceReady() && !intro;
-async function prompt(text, image = null, note = '', byVoice = false, news = null, listenAfter = false) {
+async function prompt(text, image = null, note = '', byVoice = false, news = null, listenAfter = false, silent = false) {
   // What they said, word for word, for the handoffs below (a heavy model, a background agent). System lines aren't theirs.
   turnWords = news || intro || String(text).startsWith('(') ? '' : String(text);
   nextMessageLearn(turnWords);
@@ -1629,7 +1636,8 @@ async function prompt(text, image = null, note = '', byVoice = false, news = nul
   let hatching = agentish;
   const hatchOff = () => { if (hatching) { hatching = false; ui({ kind: 'agents', e: { type: 'hatch_off' } }); } };
   // Voice: the socket opens now, while the model thinks; sentences are spoken as soon as each is ready.
-  const voice = VOICE_ON() ? speech.start() : (speech.stop(), null);
+  // Los turnos silenciosos muestran la respuesta sin reproducirla.
+  const voice = silent ? null : VOICE_ON() ? speech.start() : (speech.stop(), null);
   turnVoice = voice;
   if (voice && intro) guideVoices.add(voice.id);
   const spoken = voice && new SpeechText((t) => { metrics.mark('first_sentence_ready'); voice.say(t); }, speech.localOpts?.());
@@ -2657,7 +2665,28 @@ let liveShown = null; // what the overlay was last told (null: nothing yet)
 let fishAgentIdCache = null, fishAgentAsking = false;
 // Si la llamada la lleva la pagina (Fish) o el sidecar (Gemini), y si ya hay una abierta.
 const fishTransport = () => liveTalk() && tts().id === 'fish' && hasVoiceKey('fish');
-let fishCallOpenInPage = false;
+let fishCallOpenInPage = false; // lo mantiene la página: fish_call_opened / fish_call_end
+/** Lo último que se habló, para que la sesión de Fish no empiece en blanco: el agente de voz es otro cerebro y sin esto
+ *  no sabe de qué se hablaba hace un minuto (dice «no tengo registros de eso», que es lo peor que puede decir). */
+function fishContext() {
+  const msgs = (session?.messages ?? []).slice(-10);
+  const lines = [];
+  for (const m of msgs) {
+    const t = typeof m.content === 'string' ? m.content
+      : Array.isArray(m.content) ? m.content.map((p) => p?.text ?? '').join(' ') : '';
+    const who = m.role === 'user' ? 'La persona' : m.role === 'assistant' ? 'Tú' : null;
+    const said = String(t).replace(/\s+/g, ' ').trim().slice(0, 220);
+    if (who && said) lines.push(`${who}: ${said}`);
+  }
+  return lines.join('\n');
+}
+/** Abrir o cerrar la sesión de Fish, que vive en la página. `want`: true abrir, false cerrar. */
+const fishAskPage = (want) => {
+  interruptQuietly('live');
+  speech.stop();
+  // Con el contexto: la sesión de Fish es otro cerebro y sin esto empieza en blanco.
+  ui({ kind: 'live', openFish: want, ...(want ? { fishContext: fishContext() } : {}) });
+};
 const fishCallVisible = () => fishCallOpenInPage;
 function liveAvail(force = false) {
   const on = liveTalk();
@@ -3360,10 +3389,23 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   else if (m.type === 'highlight') { if (voiceModeOf(config) !== 'live') onHighlight(m.area); else if (typeof m.area?.file === 'string') fs.unlink(m.area.file).catch(() => {}); }
   // Live mode: a tap of the talk chord opens or hangs up the call, the call's mic frames, and the Mac going to sleep.
   // "Hey Jarvis" in Live: opens a call like a tap when none is open; during one it's ignored (never a hang-up).
-  else if (m.type === 'live_wake') { if (voiceModeOf(config) === 'live') { if (fishTransport() && !fishCallVisible()) { interruptQuietly('live'); speech.stop(); ui({ kind: 'live', openFish: true }); } else if (!fishTransport() && liveCall.wakeOk()) { interruptQuietly('live'); speech.stop(); liveCall.toggle().catch((e) => console.error('live', e)); } } }
+  else if (m.type === 'live_wake') { if (voiceModeOf(config) === 'live') { if (fishTransport()) { if (!fishCallOpenInPage) fishAskPage(true); } else if (liveCall.wakeOk()) { interruptQuietly('live'); speech.stop(); liveCall.toggle().catch((e) => console.error('live', e)); } } }
   // Con la voz de Fish la sesion la abre la pagina (el SDK necesita su microfono): el sidecar se lo pide a la
   // pagina en vez de abrir Gemini, que es lo que hacia abrir una llamada con otra voz.
-  else if (m.type === 'live_toggle') { if (voiceModeOf(config) === 'live') { if (fishTransport()) { interruptQuietly('live'); speech.stop(); ui({ kind: 'live', openFish: true }); } else { if (!liveCall.open) { interruptQuietly('live'); speech.stop(); } liveCall.toggle().catch((e) => console.error('live', e)); } } }
+  // Diagnóstico de la página: por qué no pudo abrir la sesión de Fish (bundle, micrófono, id). Solo se anota.
+  else if (m.type === 'fish_diag') { logLine('fish_diag', { why: String(m.why ?? '').slice(0, 60) }); }
+  // Lo que la página registra al abrir la sesión de Fish (fishweb.js): su único rastro, porque la consola del
+  // webview no se puede leer después.
+  else if (m.type === 'client_log') {
+    const kind = String(m.kind ?? 'client').slice(0, 40);
+    // La página es la dueña de la sesión de Fish: su aviso es lo que mantiene la cuenta aquí.
+    if (kind === 'fish_call_opened') fishCallOpenInPage = true;
+    if (kind === 'fish_call_end' || kind === 'fish_call_end_failed') fishCallOpenInPage = false;
+    logLine(kind, m.data ?? null);
+  }
+  // Pulsación en el botón con transporte Fish: señal inmediata a la interfaz mientras el SDK conecta.
+  else if (m.type === 'live_connecting') { ui({ kind: 'live', state: 'connecting' }); }
+  else if (m.type === 'live_toggle') { if (voiceModeOf(config) === 'live') { if (fishTransport()) fishAskPage(!fishCallOpenInPage); else { if (!liveCall.open) { interruptQuietly('live'); speech.stop(); } liveCall.toggle().catch((e) => console.error('live', e)); } } }
   // The overlay's Esc in a call. No call to hang up (the sidecar respawned mid-call): still say closed, so Esc is let go.
   // Holding the highlight keys in Live: the call opens straight away, so she listens while the circle is drawn.
   else if (m.type === 'live_open') { if (voiceModeOf(config) === 'live') openForHighlight(liveCall, { quiet: () => { interruptQuietly('live'); speech.stop(); } }).catch((e) => console.error('live', e)); }
@@ -3371,7 +3413,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   else if (m.type === 'live_cancel') cancelHighlightOpen(liveCall);
   // A circle drawn with the highlight keys in a call: the circled area goes in as a look (the call stays as it is, or opens).
   else if (m.type === 'live_look') { if (voiceModeOf(config) === 'live') lookAtArea(liveCall, m.area, { prepare: fitImage, read: (f) => fs.readFile(f), remove: (f) => { fs.unlink(f).catch(() => {}); }, quiet: () => { interruptQuietly('live'); speech.stop(); } }).catch((e) => say(problem('screen', e).text, 'concerned')); else if (typeof m.area?.file === 'string') fs.unlink(m.area.file).catch(() => {}); }
-  else if (m.type === 'live_hangup') { if (!liveCall.hangUp(m.via === 'esc' ? 'esc' : 'tap')) ui({ kind: 'live', state: 'closed' }); }
+  else if (m.type === 'live_hangup') { if (fishTransport() && fishCallOpenInPage) fishAskPage(false); else if (!liveCall.hangUp(m.via === 'esc' ? 'esc' : 'tap')) ui({ kind: 'live', state: 'closed' }); }
   else if (m.type === 'live_pcm' && typeof m.data === 'string') liveCall.pcm(m.data);
   // Fish's call (opened in the overlay, which has the mic) asks the local agent for a task: the answer goes back by the
   // same id, as a `ui` message (see onFishEscalate above).

@@ -15,6 +15,13 @@ import { fishClientTools } from './fishbridge.mjs';
 export const ESCALATE_HEADROOM_MS = 10_000;
 
 /**
+ * Si la llamada que se abre ahora la lleva el agente de Fish: modo Live, voz de Fish y su clave guardada. Cualquier
+ * otra combinación se queda con la llamada de Gemini Live de siempre, y Classic no abre ninguna. Solo responde; quien
+ * decide es el despacho de sidekick.mjs.
+ */
+export const fishCarriesCall = ({ voiceMode, tts, fishKey } = {}) => voiceMode === 'live' && tts === 'fish' && !!fishKey;
+
+/**
  * Abre una sesión de voz. Devuelve un manejador con lo mínimo que la app necesita para colgar y para saber si
  * sigue viva.
  *
@@ -35,6 +42,7 @@ export async function openFishVoice({
   if (!agentId && !sessionToken) throw new Error('hace falta agentId o sessionToken');
 
   let escalatedIn = null; // el turno en que se escaló, para no encadenar dos escalados del mismo turno
+  let closed = false; // el cierre es uno solo, venga de donde venga (spec S6)
 
   const session = await SessionImpl.start({
     ...(sessionToken ? { sessionToken } : { agentId }),
@@ -77,6 +85,12 @@ export async function openFishVoice({
   return {
     session,
     get escalated() { return escalatedIn !== null; },
-    async end() { try { await session.end?.(); } catch (e) { log('fish_voice_end_failed', { message: String(e?.message ?? e).slice(0, 120) }); } },
+    async end() {
+      // Colgar dos veces (un segundo toque, Esc después del toque, un error encima del cierre) cierra la sesión una vez:
+      // una sesión huérfana sigue facturando, pero colgarla dos veces no tiene que hacer nada distinto.
+      if (closed) return;
+      closed = true;
+      try { await session.end?.(); } catch (e) { log('fish_voice_end_failed', { message: String(e?.message ?? e).slice(0, 120) }); }
+    },
   };
 }

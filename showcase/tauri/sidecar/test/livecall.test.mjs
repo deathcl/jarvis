@@ -376,7 +376,7 @@ const setup = ({ tools = [], key = 'k', answer = null, newTurn, now } = {}) => {
   // The wake word opens a call, never hangs one up. With the Fish voice the session lives in the page (it needs the
   // webview's microphone), so the sidecar asks the page to open it instead of opening Gemini, which would speak in
   // another voice. With Gemini it is the liveCall as before.
-  assert.match(src, /m\.type === 'live_wake'\) \{ if \(voiceModeOf\(config\) === 'live'\) \{[\s\S]{0,260}fishTransport\(\)[\s\S]{0,160}openFish: true[\s\S]{0,120}liveCall\.wakeOk\(\)/, 'the wake word opens a Live call, never hangs one up');
+  assert.match(src, /m\.type === 'live_wake'\) \{ if \(voiceModeOf\(config\) === 'live'\) \{[\s\S]{0,200}fishTransport\(\)[\s\S]{0,120}fishCallOpenInPage[\s\S]{0,60}fishAskPage\(true\)/, 'the wake word opens a Live call, never hangs one up');
   const swift = fs.readFileSync(new URL('../../src-tauri/voice/main.swift', import.meta.url), 'utf8');
   assert.match(swift, /private func wakeAllowed[^]{0,300}!\(liveMode && liveWanted\)/, 'the helper listens for the wake word in Live while no call has the mic');
   assert.doesNotMatch(swift.slice(swift.indexOf('private func wakeAllowed'), swift.indexOf('private func startWake')), /&& !liveMode &&/, 'not only in Classic');
@@ -384,7 +384,9 @@ const setup = ({ tools = [], key = 'k', answer = null, newTurn, now } = {}) => {
   assert.match(swift, /func setLiveCapture[^]{0,200}if phase == \.wake \{ stopWake\(\) \}/, "the call's mic takes over from wake listening");
   const voiceRs = fs.readFileSync(new URL('../../src-tauri/src/voice.rs', import.meta.url), 'utf8');
   assert.match(voiceRs, /Some\("live_wake"\) => Some\(json!\(\{ "type": "live_wake" \}\)\)/, 'Rust passes live_wake on to the sidecar');
-  assert.match(src, /m\.type === 'live_hangup'\) \{ if \(!liveCall\.hangUp\(m\.via === 'esc' \? 'esc' : 'tap'\)\) ui\(\{ kind: 'live', state: 'closed' \}\); \}/,
+  // With the Fish voice the page owns the session, so Esc asks the page to close it; with Gemini it hangs up here, and
+  // with no call left (a respawned sidecar) it still tells the overlay the call is closed so Esc is let go.
+  assert.match(src, /m\.type === 'live_hangup'\) \{ if \(fishTransport\(\) && fishCallOpenInPage\) fishAskPage\(false\); else if \(!liveCall\.hangUp\(m\.via === 'esc' \? 'esc' : 'tap'\)\) ui\(\{ kind: 'live', state: 'closed' \}\); \}/,
     "the overlay's Esc hangs up through the same path, and with no call left (a respawned sidecar) it still tells the overlay the call is closed so Esc is let go");
   // Live mode starts the helper even with Classic talking off.
   assert.match(src, /const liveTalk = \(\) => canLive\(process\.platform\) && voiceModeOf\(config\) === 'live';/);
