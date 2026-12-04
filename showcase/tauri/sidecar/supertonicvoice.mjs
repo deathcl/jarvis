@@ -187,7 +187,9 @@ export class SupertonicVoice {
     let seed = 0;
     for (let i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) | 0;
     engine.tts.setNoise(this.temperature, seed);
-    const result = await engine.tts._infer([text], ['es'], engine.styles.get(voice), SUPERTONIC_STEPS, speed);
+    // Los pasos se pueden subir sin tocar código: JARVIS_SUPERTONIC_STEPS=12 para la máxima calidad (más lento).
+    const steps = Math.max(4, Number(process.env.JARVIS_SUPERTONIC_STEPS) || SUPERTONIC_STEPS);
+    const result = await engine.tts._infer([text], ['es'], engine.styles.get(voice), steps, speed);
     return { rate: engine.tts.sampleRate, pcm: pcm16(result.wav) };
   }
 }
