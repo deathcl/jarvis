@@ -10,6 +10,9 @@ export const SUPERTONIC_RATE = 44100;
 // sus pruebas, y es el valor que recomienda la demo oficial. Cuesta ~300 ms más por frase, y la voz sigue muy por
 // debajo del tiempo real (RTF 0,20 frente a 0,14).
 export const SUPERTONIC_STEPS = 8;
+// Cuánta variación se permite en el ruido inicial. El ejemplo de Supertone no la controla (Math.random puro), y esa
+// lotería es lo que hacía aparecer sílabas comidas de vez en cuando. Más baja = más estable y algo más plana.
+export const SUPERTONIC_TEMPERATURE = 0.5;
 // Ritmo: el modelo acorta la duración en el predictor, no estira el audio, así que el tono no cambia. 1.2 es un
 // 25 % más rápido que el natural; por encima de ~1.35 empieza a sonar atropellado.
 export const SUPERTONIC_SPEED = 1.25;
@@ -59,8 +62,8 @@ function pcm16(wav) {
  * `synthesize` is injectable for the deterministic adapter tests; production follows the official helper.
  */
 export class SupertonicVoice {
-  constructor({ modelDir = defaultModelDir(), voice = SUPERTONIC_DEFAULT_VOICE, speed = SUPERTONIC_SPEED, onAudio, onEnd, onError, synthesize } = {}) {
-    Object.assign(this, { modelDir, voice, speed, onAudio, onEnd, onError, synthesize });
+  constructor({ modelDir = defaultModelDir(), voice = SUPERTONIC_DEFAULT_VOICE, speed = SUPERTONIC_SPEED, temperature = SUPERTONIC_TEMPERATURE, onAudio, onEnd, onError, synthesize } = {}) {
+    Object.assign(this, { modelDir, voice, speed, temperature, onAudio, onEnd, onError, synthesize });
     this.queue = [];
     this.pending = '';
     this.state = 'new';
@@ -178,6 +181,11 @@ export class SupertonicVoice {
     }
     const engine = await promise;
     if (!engine.styles.has(voice)) engine.styles.set(voice, engine.loadVoiceStyle([path.join(dir, 'voice_styles', voice + '.json')]));
+    // Semilla derivada del texto: la misma frase suena igual en cada pasada, así un fallo es reproducible en vez
+    // de aparecer al azar, y una frase que suena bien sigue sonando bien.
+    let seed = 0;
+    for (let i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) | 0;
+    engine.tts.setNoise(this.temperature, seed);
     const result = await engine.tts._infer([text], ['es'], engine.styles.get(voice), SUPERTONIC_STEPS, speed);
     return { rate: engine.tts.sampleRate, pcm: pcm16(result.wav) };
   }
@@ -326,6 +334,13 @@ class TextToSpeech {
     constructor(cfgs, textProcessor, dpOrt, textEncOrt, vectorEstOrt, vocoderOrt) {
         this.cfgs = cfgs;
         this.textProcessor = textProcessor;
+        // Ruido con semilla y temperatura. El ejemplo de Supertone usa Math.random() puro: la MISMA frase daba
+        // audios distintos en cada pasada (medido: 5 de 5 hashes diferentes), y de vez en cuando se comía sílabas.
+        // Con semilla el resultado es reproducible, y la temperatura decide cuánta variación se permite.
+        this.temperature = 0.7;
+        this.seed = 0;
+        this.rng = () => 0.5;
+        this.setNoise(0.7, 0);
         this.dpOrt = dpOrt;
         this.textEncOrt = textEncOrt;
         this.vectorEstOrt = vectorEstOrt;
@@ -334,6 +349,19 @@ class TextToSpeech {
         this.baseChunkSize = cfgs.ae.base_chunk_size;
         this.chunkCompressFactor = cfgs.ttl.chunk_compress_factor;
         this.ldim = cfgs.ttl.latent_dim;
+    }
+
+    /** Fija la temperatura y la semilla del ruido. La semilla sale del texto: la misma frase suena igual siempre. */
+    setNoise(temperature, seed) {
+        this.temperature = Math.max(0, Number(temperature) || 0);
+        this.seed = Number(seed) | 0;
+        let a = this.seed >>> 0;
+        this.rng = () => {
+            a = (a + 0x6D2B79F5) >>> 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
     }
 
     sampleNoisyLatent(duration) {
@@ -353,9 +381,11 @@ class TextToSpeech {
                     // Box-Muller transform for normal distribution
                     // Add epsilon to avoid log(0)
                     const eps = 1e-10;
-                    const u1 = Math.max(eps, Math.random());
-                    const u2 = Math.random();
-                    const randNormal = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+                    const u1 = Math.max(eps, this.rng());
+                    const u2 = this.rng();
+                    // Ruido escalado por la temperatura: el ejemplo de Supertone usa Math.random() puro, así que
+                    // cada pasada da un audio distinto y a veces se come sílabas. Menos temperatura, más estable.
+                    const randNormal = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2) * this.temperature;
                     row.push(randNormal);
                 }
                 batch.push(row);
