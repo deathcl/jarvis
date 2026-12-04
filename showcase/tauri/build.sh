@@ -18,14 +18,6 @@ if [ -z "$ES" ] && [ -x sidecar/node_modules/.bin/esbuild ]; then ES=sidecar/nod
   --outfile=../dist/jarvis/fish-voice.bundle.js --log-level=warning ) \
   || { echo "fish-voice bundle failed" >&2; exit 1; }
 ../tauri/sidecar/bundle.sh
-# Supertonic's voice models travel WITH the app (382 MB) instead of downloading on first run: a download adds that
-# the server still serves that revision, and a 401 already cost us one voice. Release only: copying 382 MB into
-# every dev build would make the loop unbearable. In dev the sidecar falls back to .stsrc/.
-if [ "$MODE" != "dev" ] && [ -d ../tauri/sidecar/.stsrc ]; then
-  mkdir -p dist/models/supertonic
-  cp -R ../tauri/sidecar/.stsrc/onnx ../tauri/sidecar/.stsrc/voice_styles dist/models/supertonic/
-  echo "supertonic models bundled: $(du -sh dist/models/supertonic | cut -f1)"
-fi
 # Ship a Node.js runtime with the app, for the target being built (--target <triple>, else this machine).
 TARGET=""; prev=""; for a in "$@"; do [ "$prev" = "--target" ] && TARGET="$a"; prev="$a"; done
 ../tauri/sidecar/fetch-node.sh ${TARGET:+"$TARGET"}
@@ -63,4 +55,12 @@ if [ "$(uname)" = "Darwin" ] && [ -z "${APPLE_SIGNING_IDENTITY:-}" ]; then
 fi
 # ./build.sh release --target <triple> builds for one target (used by the release workflow).
 MODE="${1:-}"; [ $# -gt 0 ] && shift
+# Supertonic's voice models travel WITH the app (382 MB) instead of downloading on first run: a download adds that
+# the server still serves that revision, and a 401 already cost us one voice. Release only: copying 382 MB into
+# every dev build would make the loop unbearable. In dev the sidecar falls back to .stsrc/.
+if [ "$MODE" != "dev" ] && [ -d ../tauri/sidecar/.stsrc ]; then
+  mkdir -p dist/models/supertonic
+  cp -R ../tauri/sidecar/.stsrc/onnx ../tauri/sidecar/.stsrc/voice_styles dist/models/supertonic/
+  echo "supertonic models bundled: $(du -sh dist/models/supertonic | cut -f1)"
+fi
 if [ "$MODE" = "dev" ]; then cargo build; else cargo tauri build ${TAURI_BUNDLES:+--bundles $TAURI_BUNDLES} "$@"; fi
