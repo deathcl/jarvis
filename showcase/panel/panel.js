@@ -887,7 +887,16 @@
         picks('Proveedor de voz', Object.entries(TTS_NAMES), tts, (x) => {
           if (x !== 'supertonic' && !state[`${x}Key`]) { ui.key = x; note(`Añade una clave de ${TTS_NAMES[x]} para oírme hablar.`); } // its key field opens with it
           act(`tts:${x}`);
-        }, 'tts', { fish: 'Una voz expresiva para cada apariencia. Se cobra en tu cuenta de Fish Audio.', gemini: 'Las voces de Google: elige una de las 30 disponibles. Se cobra en tu cuenta de Google AI Studio.', supertonic: 'Voz local F3 (Jessica), sin clave. Necesita los modelos en este equipo.' }),
+        }, 'tts', { fish: 'Una voz expresiva para cada apariencia. Se cobra en tu cuenta de Fish Audio.', gemini: 'Las voces de Google: elige una de las 30 disponibles. Se cobra en tu cuenta de Google AI Studio.', supertonic: 'Voz local sin clave. Necesita los modelos en este equipo.' }),
+        tts === 'supertonic' ? el('div', { className: 'reveal', 'data-anim': 'supertonic-voice' },
+          el('p', { className: 'sub', textContent: 'Voz de Supertonic' }),
+          el('span', { className: 'px field select' },
+            el('select', { 'aria-label': 'Voz de Supertonic', 'data-k': 'supertonicvoice', on: { change: (e) => act(`supertonicvoice:${e.target.value}`) } },
+              (state.supertonicVoices ?? []).map((v) => el('option', { value: v.id, textContent: `${v.name} · ${v.id}`, selected: v.id === state.supertonicVoice })))),
+          el('p', { className: 'sub', textContent: `Velocidad: ${(state.supertonicSpeed ?? 1.25).toFixed(2)}×` }),
+          el('input', { type: 'range', className: 'effort-range', min: 1, max: 1.4, step: 0.05, value: state.supertonicSpeed ?? 1.25,
+            'data-k': 'supertonicspeed', 'aria-label': 'Velocidad de Supertonic', on: { change: (e) => act(`supertonicspeed:${e.target.value}`) } }),
+        ) : null,
         tts === 'gemini' && hasKey && state.geminiVoices?.length ? el('div', { className: 'reveal', 'data-anim': 'gemini-voice' },
           el('p', { className: 'sub', textContent: `Voz de ${state.name}` }),
           el('span', { className: 'px field select' },

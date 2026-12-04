@@ -8,13 +8,41 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+// A change during a sentence takes effect on the next sentence without interrupting audio.
+{
+  let release;
+  const rendered = [], emitted = [];
+  class LocalVoice extends (await import('../supertonicvoice.mjs')).SupertonicVoice {
+    constructor(options) {
+      super({ ...options, synthesize: (text, v) => {
+        rendered.push([text, v.voice, v.speed]);
+        return new Promise((resolve) => { release = () => resolve({ pcm: Buffer.from([1, 0]), rate: 44100 }); });
+      } });
+    }
+  }
+  const sp = createSpeaker({ emit: (m) => emitted.push(m), SupertonicVoiceImpl: LocalVoice });
+  sp.setProvider('supertonic');
+  const reply = sp.start();
+  reply.say('First.'); reply.say('Second.');
+  sp.setSupertonicVoice('M2'); sp.setSupertonicSpeed(1.4);
+  assert.deepEqual(rendered, [['First.', 'F3', 1.25]]);
+  release(); await new Promise((r) => setImmediate(r));
+  assert.deepEqual(rendered, [['First.', 'F3', 1.25], ['Second.', 'M2', 1.4]]);
+  reply.end(); release(); await new Promise((r) => setImmediate(r));
+  assert.equal(emitted.filter((m) => m.id === reply.id && m.pcm).length, 2);
+  assert.ok(emitted.some((m) => m.id === reply.id && m.end));
+}
+
 // Drive the real sidecar through its menu protocol, with all data isolated from the user's home.
 {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jarvis-tts-switch-'));
   const settings = path.join(root, 'data', 'Jarvis', 'Data', 'settings.json');
   fs.mkdirSync(path.dirname(settings), { recursive: true });
   fs.writeFileSync(settings, JSON.stringify({ onboarded: true, setupVersion: 2, seenVersion: '0.0.0', voice: false, voiceMode: 'live', tts: 'fish', replies: 'text' }));
-  const env = { ...process.env, HOME: root, USERPROFILE: root, JARVIS_DATA_DIR: path.join(root, 'data') };
+  const modelDir = path.join(root, 'model');
+  fs.mkdirSync(path.join(modelDir, 'voice_styles'), { recursive: true });
+  for (const id of ['F3', 'M2', 'F10']) fs.writeFileSync(path.join(modelDir, 'voice_styles', `${id}.json`), '{}');
+  const env = { ...process.env, HOME: root, USERPROFILE: root, JARVIS_DATA_DIR: path.join(root, 'data'), JARVIS_SUPERTONIC_DIR: modelDir };
   for (const k of Object.keys(env)) if (/_API_KEY$|^JARVIS_HANDS$|^JARVIS_AGENT$|^JARVIS_EXE$/.test(k)) delete env[k];
   const child = spawn(process.execPath, [fileURLToPath(new URL('../sidekick.mjs', import.meta.url))], { env, stdio: ['pipe', 'pipe', 'pipe'] });
   const out = [], waiters = [];
@@ -58,6 +86,24 @@ import { fileURLToPath } from 'node:url';
     send({ type: 'ui_ready' });
     await next((m) => m.type === 'ui' && m.msg?.kind === 'live');
     let events = await pick('supertonic');
+    const state = events.find((m) => m.type === 'panel' && m.msg?.kind === 'state').msg.state;
+    assert.equal(state.supertonicVoice, 'F3'); assert.equal(state.supertonicSpeed, 1.25);
+    assert.deepEqual(state.supertonicVoices, [{ id: 'F3', name: 'Jessica' }, { id: 'F10', name: 'F10' }, { id: 'M2', name: 'James' }]);
+    let changed = out.length;
+    send({ type: 'menu', id: 'supertonicvoice:M2' });
+    await next((m) => m.type === 'panel' && m.msg?.state?.supertonicVoice === 'M2', changed);
+    await saved((c) => c.supertonicVoice === 'M2');
+    changed = out.length;
+    send({ type: 'menu', id: 'supertonicspeed:1.4' });
+    await next((m) => m.type === 'panel' && m.msg?.state?.supertonicSpeed === 1.4, changed);
+    await saved((c) => c.supertonicSpeed === 1.4);
+    send({ type: 'menu', id: 'supertonicvoice:missing' });
+    send({ type: 'menu', id: 'supertonicspeed:1.41' });
+    changed = out.length;
+    send({ type: 'panel_open' });
+    const after = await next((m) => m.type === 'panel' && m.msg?.kind === 'state', changed);
+    assert.equal(after.msg.state.supertonicVoice, 'M2'); assert.equal(after.msg.state.supertonicSpeed, 1.4);
+    assert.equal(config().supertonicVoice, 'M2'); assert.equal(config().supertonicSpeed, 1.4);
     assert.equal(config().voiceMode, 'classic', 'local switches Live off');
     assert.equal(config().voiceModeBeforeLocal, 'live', 'the previous mode is saved');
     assert.ok(events.some((m) => m.type === 'voice_config' && m.live === false), 'helper changes mode immediately');

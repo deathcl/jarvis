@@ -45,6 +45,7 @@ import { KEY_NAME as SYNC_KEY, MIN_PASSPHRASE, checkFolder, folderReady, merge a
 import { EMOTES, EchoFilter, ReplyStream, ThoughtFilter } from './reply.mjs';
 import { downloadModel, fetchModelOnStart, isReady, modelDir, sizeLabel, totalBytes } from './voicemodel.mjs';
 import { installSupertonic, isInstalled as supertonicInstalled } from './supertonicmodel.mjs';
+import { availableVoices, SUPERTONIC_DEFAULT_VOICE, SUPERTONIC_SPEED, SUPERTONIC_VOICE_NAMES } from './supertonicvoice.mjs';
 import { SLOW_TOOLS, copyText, createTools, expand, fitImage, imageBlock, oneYesNoAtATime, winOpen } from './tools.mjs';
 import { makePiAcpTool } from './pi-acp.mjs';
 import { describeMarks } from './marks.mjs';
@@ -159,6 +160,7 @@ const DEFAULTS = {
   replies: 'text', // 'voice': spoken (with Fish Audio or Gemini) as well as shown
   speechLang: 'es-ES', // macOS recognition; saved choices, including 'auto', override this default
   tts: 'fish', // which one speaks: fish, gemini or local supertonic
+  supertonicVoice: SUPERTONIC_DEFAULT_VOICE, supertonicSpeed: SUPERTONIC_SPEED,
   fishModel: FISH_CHOICES[0].id, // Drama 3 (most expressive), S2.1 Pro (natural pace, cheaper) or S3 Pro Free
   fishVoice: '', // a Fish Audio voice the user picked on fish.audio (its id), for every look; '' = each look's own voice
   geminiVoices: {}, // look → the Gemini voice it speaks in, where picked in the setup guide or the panel (else GEMINI_LOOK_VOICES)
@@ -331,10 +333,12 @@ async function syncGeminiVoiceKey() {
   if (tts().id === 'gemini') await useTts('gemini');
   else ttsKeys.gemini = (await voiceKey('gemini').catch(() => [null, false]))[1];
 }
+const supertonicVoice = () => availableVoices().includes(config.supertonicVoice) ? config.supertonicVoice : SUPERTONIC_DEFAULT_VOICE;
+const supertonicSpeed = () => typeof config.supertonicSpeed === 'number' && Number.isFinite(config.supertonicSpeed) && config.supertonicSpeed >= 1 && config.supertonicSpeed <= 1.4 ? config.supertonicSpeed : SUPERTONIC_SPEED;
 // Point the speaker at a service, with its voice and model. Its key is set after (a change of service clears it).
 function aimSpeaker(id) {
   speech.setProvider(id);
-  if (id === 'supertonic') return;
+  if (id === 'supertonic') { speech.setSupertonicVoice(supertonicVoice()); speech.setSupertonicSpeed(supertonicSpeed()); return; }
   if (id === 'gemini') { speech.setVoice(geminiVoice()); speech.setModel(config.geminiModel); }
   else { speech.setVoice(lookVoice()); speech.setModel(config.fishModel); }
 }
@@ -2599,6 +2603,8 @@ function panelState() {
     fishVoice: cleanVoiceId(config.fishVoice) ?? '',
     geminiVoice: geminiVoice(), geminiVoices: GEMINI_VOICES, geminiShared: ttsKeys.gemini === 'shared',
     geminiModel: config.geminiModel, geminiModels: GEMINI_CHOICES,
+    supertonicVoice: supertonicVoice(), supertonicSpeed: supertonicSpeed(),
+    supertonicVoices: availableVoices().map((id) => ({ id, name: Object.hasOwn(SUPERTONIC_VOICE_NAMES, id) ? SUPERTONIC_VOICE_NAMES[id] : id })),
     voice: VOICE_OK ? {
       on: !!config.voice, lang: MAC ? speechLangId() : 'auto', langOnline: MAC && langInfo && langInfo.id === speechLangId() ? langInfo.online : null, keys: HOTKEYS_OK ? talkSymbols() : null, ready: voiceReady(), mac: MAC, mute: config.muteWhileTalking !== false, autoListen: !!config.autoListen, listenEvery: !!config.listenEvery, listenSecs: listenSecs(), listenChoices: LISTEN_SECS, snoozeListen: !!config.snoozeListen, wake: WAKE_OK, wakeWord: !!config.wakeWord, wakeName: wakeName(config),
       // The mic picker: what the voice helper lists, the pick ('' is automatic) and the mic automatic uses now.
@@ -2964,6 +2970,14 @@ async function onMenu(id, via) {
   else if (id === 'geminikey') voiceKeyLogin({ provider: 'gemini' });
   else if (id === 'geminikey_remove') removeVoiceKey('gemini');
   else if (id.startsWith('tts:')) setTts(id.slice(4));
+  else if (id.startsWith('supertonicvoice:')) {
+    const voice = id.slice('supertonicvoice:'.length);
+    if (availableVoices().includes(voice)) { config.supertonicVoice = voice; saveConfig(); speech.setSupertonicVoice(voice); menu(); }
+  }
+  else if (id.startsWith('supertonicspeed:')) {
+    const value = id.slice('supertonicspeed:'.length), speed = Number(value);
+    if (value.trim() && Number.isFinite(speed) && speed >= 1 && speed <= 1.4) { config.supertonicSpeed = speed; saveConfig(); speech.setSupertonicSpeed(speed); menu(); }
+  }
   else if (id.startsWith('geminivoice:')) setGeminiVoice(id.slice(12));
   else if (id.startsWith('fishvoice:')) setFishVoice(id.slice(10));
   else if (id.startsWith('geminimodel:') && GEMINI_CHOICES.some((c) => c.id === id.slice(12))) {

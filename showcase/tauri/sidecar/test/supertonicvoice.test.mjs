@@ -1,8 +1,21 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { SupertonicVoice } from '../supertonicvoice.mjs';
+import os from 'node:os';
+import { SupertonicVoice, availableVoices } from '../supertonicvoice.mjs';
 import { createSpeaker } from '../speaker.mjs';
+
+// Voice styles are discovered afresh, including new IDs, in natural order.
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jarvis-supertonic-voices-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'voice_styles'));
+    assert.deepEqual(availableVoices(dir), []);
+    for (const id of ['M10', 'F10', 'M2', 'F2', 'F1', 'M1']) fs.writeFileSync(path.join(dir, 'voice_styles', `${id}.json`), '{}');
+    fs.writeFileSync(path.join(dir, 'voice_styles', 'ignored.txt'), '');
+    assert.deepEqual(availableVoices(dir), ['F1', 'F2', 'F10', 'M1', 'M2', 'M10']);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
 
 // Empty replies do not import the runtime or try to load a nonexistent model.
 {

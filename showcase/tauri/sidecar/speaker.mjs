@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_VOICE, FISH_MODELS, FREE_MODEL, FishVoice, RATE, fishAccount } from './fish.mjs';
-import { SupertonicVoice } from './supertonicvoice.mjs';
+import { SupertonicVoice, SUPERTONIC_DEFAULT_VOICE, SUPERTONIC_SPEED } from './supertonicvoice.mjs';
 import { cueFeel } from './speech.mjs';
 import { GEMINI_DEFAULT_VOICE, GEMINI_MODEL, GEMINI_MODELS, GEMINI_PITCH, GEMINI_RATE, GeminiVoice, geminiAccount } from './gemini.mjs';
 
@@ -173,7 +173,7 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
     emit({ kind: 'speech', stop: true });
   }
 
-  let superOn = false;
+  let superOn = false, superVoice = SUPERTONIC_DEFAULT_VOICE, superSpeed = SUPERTONIC_SPEED, localVoice = null;
   function startLocal() {
     stopAll();
     const provider = 'supertonic';
@@ -184,16 +184,17 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
       done = true;
       const chars = whole && heard ? said.join(' ').replace(/\[[^\]]*\]\s*/g, '').length : 0;
       emit({ kind: 'speech', id, end: true, ...(chars ? { chars } : {}) });
-      if (current === me) current = null;
+      if (current === me) { current = null; localVoice = null; }
     };
     const me = {
       id,
       say(s) { if (done) return; said.push(s); v.say(s); },
       beat() { return false; },
       end() { if (!done) v.end(); },
-      abort() { if (done) return; done = true; v?.abort(); if (current === me) current = null; },
+      abort() { if (done) return; done = true; v?.abort(); if (current === me) { current = null; localVoice = null; } },
     };
     v = new SupertonicVoiceImpl({
+      voice: superVoice, speed: superSpeed,
       onAudio: (pcm, rate) => {
         if (done) return;
         if (!heard) { heard = true; log('speech_first_audio', { id, provider, ms: Date.now() - t0 }); }
@@ -209,6 +210,7 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
     });
     log('speech_start', { id, provider });
     v.open?.(); // opening costs a moment: do it while the model thinks
+    localVoice = v;
     current = me;
     return me;
   }
@@ -372,6 +374,8 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
       });
     },
     setVoice(v) { if ((v || P.defaultVoice) !== voice) { beats = new Map(); good = null; } voice = v || P.defaultVoice; if (key) warm(); },
+    setSupertonicVoice(id) { superVoice = id; if (localVoice) localVoice.voice = id; },
+    setSupertonicSpeed(n) { superSpeed = n; if (localVoice) localVoice.speed = n; },
     // Fish Audio, Gemini or Supertonic. Starts clean: the key, voice and model are the old service's, so set them again after.
     setProvider(id) {
       const p = all[id];

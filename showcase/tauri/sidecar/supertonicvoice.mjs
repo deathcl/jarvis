@@ -6,7 +6,11 @@ import { fileURLToPath } from 'node:url';
 
 export const SUPERTONIC_RATE = 44100;
 export const SUPERTONIC_STEPS = 6;
+// Ritmo: el modelo acorta la duración en el predictor, no estira el audio, así que el tono no cambia. 1.2 es un
+// 25 % más rápido que el natural; por encima de ~1.35 empieza a sonar atropellado.
+export const SUPERTONIC_SPEED = 1.25;
 export const SUPERTONIC_DEFAULT_VOICE = 'F3';
+export const SUPERTONIC_VOICE_NAMES = { F1: 'Sarah', F2: 'Lily', F3: 'Jessica', F4: 'Olivia', F5: 'Emily', M1: 'Alex', M2: 'James', M3: 'Robert', M4: 'Sam', M5: 'Daniel' };
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // Instalados en la carpeta del usuario (supertonicmodel.mjs). En desarrollo, si aún no se copiaron, se usa el
@@ -20,6 +24,19 @@ const defaultModelDir = () => {
   return fs.existsSync(path.join(repo, 'onnx', 'vocoder.onnx')) ? repo : installed;
 };
 
+// Use the same model directory as synthesis, including its environment override.
+export function availableVoices(dir = process.env.JARVIS_SUPERTONIC_DIR || defaultModelDir()) {
+  try {
+    return fs.readdirSync(path.join(dir, 'voice_styles'), { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
+      .map((entry) => entry.name.slice(0, -5))
+      .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  } catch (e) {
+    if (e.code === 'ENOENT') return [];
+    throw e;
+  }
+}
+
 function pcm16(wav) {
   const out = new Int16Array(wav.length);
   for (let i = 0; i < wav.length; i++) out[i] = Math.floor(Math.max(-1, Math.min(1, wav[i])) * 32767);
@@ -31,8 +48,8 @@ function pcm16(wav) {
  * `synthesize` is injectable for the deterministic adapter tests; production follows the official helper.
  */
 export class SupertonicVoice {
-  constructor({ modelDir = process.env.JARVIS_SUPERTONIC_DIR || defaultModelDir(), voice = SUPERTONIC_DEFAULT_VOICE, onAudio, onEnd, onError, synthesize } = {}) {
-    Object.assign(this, { modelDir, voice, onAudio, onEnd, onError, synthesize });
+  constructor({ modelDir = process.env.JARVIS_SUPERTONIC_DIR || defaultModelDir(), voice = SUPERTONIC_DEFAULT_VOICE, speed = SUPERTONIC_SPEED, onAudio, onEnd, onError, synthesize } = {}) {
+    Object.assign(this, { modelDir, voice, speed, onAudio, onEnd, onError, synthesize });
     this.queue = [];
     this.state = 'new';
     this.ending = false;
@@ -88,6 +105,7 @@ export class SupertonicVoice {
 
   async render(text) {
     // A non-literal dynamic import remains external to the bundle, and is never evaluated at startup.
+    const voice = this.voice, speed = this.speed;
     const runtime = 'onnxruntime-node';
     const ort = await import(runtime);
     const dir = path.resolve(this.modelDir);
@@ -102,8 +120,8 @@ export class SupertonicVoice {
       promise.catch(() => { if (engines.get(dir) === promise) engines.delete(dir); });
     }
     const engine = await promise;
-    if (!engine.styles.has(this.voice)) engine.styles.set(this.voice, engine.loadVoiceStyle([path.join(dir, 'voice_styles', this.voice + '.json')]));
-    const result = await engine.tts.call(text, 'es', engine.styles.get(this.voice), SUPERTONIC_STEPS);
+    if (!engine.styles.has(voice)) engine.styles.set(voice, engine.loadVoiceStyle([path.join(dir, 'voice_styles', voice + '.json')]));
+    const result = await engine.tts.call(text, 'es', engine.styles.get(voice), SUPERTONIC_STEPS, speed);
     return { rate: engine.tts.sampleRate, pcm: pcm16(result.wav) };
   }
 }
