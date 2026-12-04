@@ -29,10 +29,9 @@ import { createSpeaker } from '../speaker.mjs';
   assert.equal(audio.length, 1); assert.equal(ended, 0); assert.equal(errors.length, 0);
 }
 
-// A keyless local provider emits speech, stops on a provider switch, and does not start VoiceStudio.
+// A keyless local provider emits speech, and stops on a provider switch.
 {
   const emitted = [];
-  let studioChecks = 0;
   class FakeVoice {
     constructor(cbs) { this.cbs = cbs; }
     open() { return this; }
@@ -40,9 +39,9 @@ import { createSpeaker } from '../speaker.mjs';
     end() { this.cbs.onEnd(); }
     abort() {}
   }
-  const s = createSpeaker({ emit: (m) => emitted.push(m), SupertonicVoiceImpl: FakeVoice, localStatus: async () => { studioChecks++; return { ok: true }; } });
+  const s = createSpeaker({ emit: (m) => emitted.push(m), SupertonicVoiceImpl: FakeVoice });
   s.setProvider('supertonic');
-  assert.equal(s.provider, 'supertonic'); assert.equal(s.on, true); assert.equal(studioChecks, 0);
+  assert.equal(s.provider, 'supertonic'); assert.equal(s.on, true);
   const reply = s.start(); reply.say('Hola.'); reply.end();
   assert.ok(emitted.some((m) => m.rate === 44100 && m.pcm === 'AQA='));
   assert.ok(emitted.some((m) => m.end));

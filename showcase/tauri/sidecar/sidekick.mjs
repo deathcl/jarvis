@@ -157,9 +157,7 @@ const DEFAULTS = {
   liveModel: DEFAULT_LIVE_MODEL, // the Gemini Live model
   replies: 'text', // 'voice': spoken (with Fish Audio or Gemini) as well as shown
   speechLang: 'es-ES', // macOS recognition; saved choices, including 'auto', override this default
-  tts: 'fish', // which one speaks: fish, gemini, voicestudio or local supertonic
-  studioSpeak: 'short', // how much VoiceStudio says out loud: 'short', 'medium' or 'full' (it renders slower than real time)
-  studioVoices: {}, // look → its VoiceStudio voice (a saved profile id; none: the selected engine's default voice)
+  tts: 'fish', // which one speaks: fish, gemini or local supertonic
   fishModel: FISH_CHOICES[0].id, // Drama 3 (most expressive), S2.1 Pro (natural pace, cheaper) or S3 Pro Free
   fishVoice: '', // a Fish Audio voice the user picked on fish.audio (its id), for every look; '' = each look's own voice
   geminiVoices: {}, // look → the Gemini voice it speaks in, where picked in the setup guide or the panel (else GEMINI_LOOK_VOICES)
@@ -189,9 +187,8 @@ const LOOKS = [
   ['rita', 'Rita X', '84aadb575ed74e9aa44ba7ab8619d1a1'],
 ];
 const lookVoice = () => cleanVoiceId(config.fishVoice) ?? (LOOKS.find(([id]) => id === config.look) ?? LOOKS[0])[2];
-// The look's voice with Gemini and with VoiceStudio: the user's pick for it, else its own default.
+// The look's voice with Gemini: the user's pick for it, else its own default.
 const geminiVoice = () => config.geminiVoices?.[config.look] ?? GEMINI_LOOK_VOICES[config.look] ?? GEMINI_DEFAULT_VOICE;
-const studioVoice = () => config.studioVoices?.[config.look] ?? null;
 // Its name is its look's: Lucy, GlayOS, Ultren, Sarah, Adrian or Rita X. Jarvis is the app.
 const lookName = () => (LOOKS.find(([id]) => id === config.look) ?? LOOKS[0])[1];
 // What each says when it's picked, in its own voice (Settings and the setup guide show the same words).
@@ -235,7 +232,7 @@ let shellInfo = null; // resolves the shell's reply to it: screens, tray, panel,
   // A look that's gone (the old blob or the anime girl) is JARVIS now.
   if (!LOOKS.some(([id]) => id === config.look)) config.look = DEFAULT_LOOK;
   // Before voices were per look: the one picked becomes the current look's.
-  for (const [one, each] of [['geminiVoice', 'geminiVoices'], ['studioVoice', 'studioVoices']]) {
+  for (const [one, each] of [['geminiVoice', 'geminiVoices']]) {
     if (!(one in config)) continue;
     if (config[one]) config[each] = { [config.look ?? DEFAULT_LOOK]: config[one], ...config[each] };
     delete config[one];
@@ -275,7 +272,7 @@ function saveCustoms() {
   saveConfig(); loadCustoms(); agent = null;
 }
 
-// ---------- spoken replies (Fish Audio, Gemini or VoiceStudio) ----------
+// ---------- spoken replies (Fish Audio, Gemini or Supertonic) ----------
 // The key is the user's own: in the Keychain (macOS), DPAPI-encrypted (Windows) or the desktop's keyring (Linux),
 // never in the config or logs.
 // Each service has its own: secret is its name in that store, site is where a key comes from.
@@ -283,7 +280,6 @@ const TTS = {
   fish: { id: 'fish', name: 'Fish Audio', secret: 'fish-audio', site: 'fish.audio' },
   gemini: { id: 'gemini', name: 'Gemini', secret: 'gemini-tts', site: 'aistudio.google.com' },
   // On this computer: no key, never falls back to a paid service when it isn't running.
-  voicestudio: { id: 'voicestudio', name: 'VoiceStudio', local: true },
   supertonic: { id: 'supertonic', name: 'Supertonic', local: true },
 };
 const tts = () => TTS[config.tts] ?? TTS.fish;
@@ -322,13 +318,6 @@ const speech = createSpeaker({
   log: (kind, data) => { logLine(kind, data); if (kind === 'speech_first_audio') metrics.mark('fish_first_audio'); },
   // Once in a while, not on every reply: the text is there either way.
   onProblem: (what) => {
-    // VoiceStudio: said once a minute at most (it's local, so the reason is something they can fix now).
-    if (what?.provider === 'voicestudio') {
-      if (Date.now() - voiceProblemAt < 60_000) return;
-      voiceProblemAt = Date.now();
-      if (panelOpen) panel();
-      return say(`${what.message} Las respuestas serán solo texto hasta entonces; no cambiaré a una voz de pago por mi cuenta.`, 'concerned');
-    }
     if (Date.now() - voiceProblemAt < 10 * 60_000) return;
     voiceProblemAt = Date.now();
     say(voiceProblemText(what, tts().name), 'concerned');
@@ -344,9 +333,8 @@ async function syncGeminiVoiceKey() {
 // Point the speaker at a service, with its voice and model. Its key is set after (a change of service clears it).
 function aimSpeaker(id) {
   speech.setProvider(id);
-  speech.setStudioSpeak?.(config.studioSpeak); // how much VoiceStudio says out loud
-  if (TTS[id]?.local) speech.setLocalVoice(studioVoice());
-  else if (id === 'gemini') { speech.setVoice(geminiVoice()); speech.setModel(config.geminiModel); }
+  if (id === 'supertonic') return;
+  if (id === 'gemini') { speech.setVoice(geminiVoice()); speech.setModel(config.geminiModel); }
   else { speech.setVoice(lookVoice()); speech.setModel(config.fishModel); }
 }
 // The same, with its key: the one given, else the saved one.
@@ -893,7 +881,7 @@ function anim(name, args = {}) {
 // is fresh. The live block is never saved.
 // How replies are written: for bubbles (text only), or for the ear (spoken with Fish Audio or Gemini, details on screen).
 const VOICE_ON = () => config.replies === 'voice' && speech.on;
-// VoiceStudio's engines would read voice cues out, so its prompt has no cue paragraph (and any cue left is removed).
+// Local synthesis does not perform voice cues.
 const replyStyle = () => (!VOICE_ON() ? TEXT_STYLE : tts().local ? VOICE_STYLE.replace(/^Your voice carries feeling:.*\n/m, '') : VOICE_STYLE);
 const TEXT_STYLE = `You talk through small speech bubbles, so keep replies short: one to three sentences unless asked for detail. Light markdown shows properly (**bold** for the key word, \`code\` for commands and file names, [links](https://…)), but skip headings and tables in a bubble, and never narrate actions like *waves*. One exception: when the answer is genuinely a list, steps or a breakdown, it shows on a card beside you instead of a bubble. Then start with a one-sentence answer, follow with 3 to 6 short points as "- " lines (one fact each, under 20 words), and if you used the web this turn, end with a line "Sources: " and the site names as [name](url) links. A quick fact from the web (a score, a date, the weather, who someone is) stays a short bubble, with no points and no sources. Markdown renders on the card (bold, \`code\`, links, headings, tables, code blocks), so use what helps, but no preamble. Everything else stays a short bubble with no "- " lines. Amounts, a comparison, a place, dates, a process and maths are drawn, not listed: for those use draw (see "Show, don't just tell") and write no "- " lines; so are the steps of a how-to in an app on their screen (a walkthrough). An emoji now and then is fine; the bubbles show them. `;
 const VOICE_STYLE = `You talk out loud: what you write is spoken in your voice and shown in a small bubble, so write for the ear. Say one to three short sentences, the way you'd talk to a friend: plain words, contractions, about 6 to 20 words each. What you say has no markdown, emoji, links, file paths or code; name the site, file or app instead. Say numbers, times and money the way people say them. Anything to read rather than hear goes below what you say and is never read out: "- " lines for points, options or steps (3 to 6, one fact each, under 20 words), "> " lines for a draft they'll send or copy (an email, message or post), and a \`\`\` block for code. What they asked to hear (a story, a joke, advice) is spoken, not put on screen: say it, short (a story in 4 to 6 sentences). An explanation is spoken too, in a few sentences, with a drawing beside it when a picture carries it (see "Show, don't just tell"). An answer from the web is said like any other: a quick fact (a score, a date, the weather, who someone is) is just your sentences, no points and no sources. Only when the answer is genuinely a list, steps or a breakdown that's easier to read than hear, say it in one or two sentences, then the "- " points, then, if you used the web, a line "Sources: " with the site names as [name](url) links: those show on a card beside you and only your sentences are spoken. Amounts, a comparison, a place, dates, a process and maths are drawn, not listed: for those use draw (see "Show, don't just tell") and write no "- " lines; so are the steps of a how-to in an app on their screen (a walkthrough). Never say "here's a list" or read out what's on screen; a few words pointing to it are enough ("the steps are on screen").
@@ -1641,7 +1629,7 @@ async function prompt(text, image = null, note = '', byVoice = false, news = nul
   const voice = silent ? null : VOICE_ON() ? speech.start() : (speech.stop(), null);
   turnVoice = voice;
   if (voice && intro) guideVoices.add(voice.id);
-  const spoken = voice && new SpeechText((t) => { metrics.mark('first_sentence_ready'); voice.say(t); }, speech.localOpts?.());
+  const spoken = voice && new SpeechText((t) => { metrics.mark('first_sentence_ready'); voice.say(t); });
   let stalled = false, watch = null, learnAfter = false;
   try {
     // Voice: a short first line before a tool ("On it, checking Paris.") is a beat: it's spoken, but not
@@ -1987,7 +1975,6 @@ function setLook(l) {
   // Each look has its own voice with every service.
   if (tts().id === 'fish') speech.setVoice(lookVoice());
   else if (tts().id === 'gemini') speech.setVoice(geminiVoice());
-  else speech.setLocalVoice(studioVoice());
   ui({ kind: 'look', look: l }); menu();
   // Spoken only: the picker shows the words. Not over a reply, and a quick run of picks only says the last one.
   if (changed && VOICE_ON() && !busy) {
@@ -2001,11 +1988,10 @@ function setLook(l) {
 async function setReplies(mode) {
   await voiceKeysLoaded;
   if (mode === 'voice' && !speech.on) return voiceKeyLogin({ thenVoice: true });
-  if (mode === 'voice' && tts().id === 'voicestudio' && !(await studioReady())) return;
   if (config.replies === mode) return;
   config.replies = mode; saveConfig();
   agentStale = true; // the spoken and written styles are different prompts
-  if (mode === 'text') { speech.stop(); speech.stopWarm?.(); } // no spoken replies: VoiceStudio isn't kept warm either
+  if (mode === 'text') speech.stop();
   menu(); if (onboarding) obState();
   if (mode === 'voice') speakLine('La voz está activada. Así sueno.');
   else say('Desde ahora solo texto.', 'happy');
@@ -2037,22 +2023,9 @@ async function setTts(id) {
   agentStale = true; // with no key for it yet, replies are written for bubbles until there is one
   await useTts(id);
   menu(); if (onboarding) obState();
-  if (TTS[id].local) {
-    if (!(await studioReady())) return;
-    if (!VOICE_ON()) return say('VoiceStudio está listo. Activa «Voz y texto» para escucharlo.', 'happy');
-  }
   if (VOICE_ON()) speakLine('Así sueno.');
 }
 
-// VoiceStudio checked now; when it isn't ready, the reason is said (and shown where it was asked from).
-async function studioReady() {
-  const s = await speech.checkLocal();
-  menu(); if (onboarding) obState();
-  if (s.ok) return true;
-  say(s.message, 'concerned'); panelNote(s.message, true);
-  return false;
-}
-// 'default': the engine's own voice. Otherwise a saved VoiceStudio voice id; once the list is known, only those.
 // The Fish Audio voice the user picked (a voice id, or '' to go back to each look's own). Anything else is ignored, and
 // the saved voice stays as it was.
 function setFishVoice(value) {
@@ -2063,23 +2036,6 @@ function setFishVoice(value) {
   menu(); if (onboarding) obState();
   if (tts().id === 'fish' && VOICE_ON()) speakLine(id ? 'Esta es mi nueva voz.' : 'Esta es mi voz de siempre.');
 }
-function setStudioVoice(id) {
-  const known = speech.local?.voices;
-  if (id === 'default') id = null;
-  else if (typeof id !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/.test(id) || id.includes('..') || (known?.length && !known.some((v) => v.id === id))) return;
-  if (id === studioVoice()) return;
-  config.studioVoices = { ...config.studioVoices, [config.look]: id }; saveConfig(); // this look's
-  speech.setLocalVoice(id);
-  menu(); if (onboarding) obState();
-  if (tts().id === 'voicestudio' && VOICE_ON()) speakLine('Esta es mi nueva voz.');
-}
-// VoiceStudio for the Voice page and the guide: checked yet, ready or why not, its engine, and the voices saved there.
-const studioState = () => {
-  const l = speech.local;
-  if (!l) return { checking: true, voice: speech.localVoice };
-  return { ok: !!l.ok, reason: l.reason ?? null, message: l.message ?? null, engine: l.engineName ?? l.engine ?? null, voices: (l.voices ?? []).slice(0, 200).map((v) => ({ id: v.id, name: v.name })), voice: speech.localVoice };
-};
-
 function setGeminiVoice(v) {
   if (!GEMINI_VOICES.some((x) => x.id === v) || v === geminiVoice()) return;
   config.geminiVoices = { ...config.geminiVoices, [config.look]: v }; saveConfig(); // this look's
@@ -2378,7 +2334,7 @@ async function saveDiagnostics() {
       version: VERSION, provider: config.provider, model: config.model, signedIn: [...signedIn].filter(([, on]) => on).map(([p]) => p),
       busy, sidecarUpMinutes: Math.round(process.uptime() / 6) / 10,
       voice: { on: VOICE_OK && config.voice !== false, needsModel: NEEDS_MODEL, model: { status: voiceModel.status, error: voiceModel.error ?? undefined }, hotkeys: HOTKEYS_OK, keys: keys() },
-      replies: config.replies, tts: tts().id, voiceOn: speech.on, ...(tts().id === 'voicestudio' ? { voicestudio: { ok: speech.local?.ok ?? null, reason: speech.local?.reason ?? null, engine: speech.local?.engine ?? null } } : {}), hands: hasHands(process.platform, process.env.JARVIS_HANDS), handsPath: process.env.JARVIS_HANDS ? 'set' : 'none',
+      replies: config.replies, tts: tts().id, voiceOn: speech.on, hands: hasHands(process.platform, process.env.JARVIS_HANDS), handsPath: process.env.JARVIS_HANDS ? 'set' : 'none',
       update: { available: update.available, result: update.result }, onboarded: config.onboarded, look: config.look, size: config.size,
     };
     const sections = [
@@ -2642,9 +2598,8 @@ function panelState() {
     fishVoice: cleanVoiceId(config.fishVoice) ?? '',
     geminiVoice: geminiVoice(), geminiVoices: GEMINI_VOICES, geminiShared: ttsKeys.gemini === 'shared',
     geminiModel: config.geminiModel, geminiModels: GEMINI_CHOICES,
-    studio: tts().id === 'voicestudio' ? studioState() : null,
     voice: VOICE_OK ? {
-      on: !!config.voice, lang: MAC ? speechLangId() : 'auto', langOnline: MAC && langInfo && langInfo.id === speechLangId() ? langInfo.online : null, studioSpeak: config.studioSpeak === 'full' || config.studioSpeak === 'medium' ? config.studioSpeak : 'short', keys: HOTKEYS_OK ? talkSymbols() : null, ready: voiceReady(), mac: MAC, mute: config.muteWhileTalking !== false, autoListen: !!config.autoListen, listenEvery: !!config.listenEvery, listenSecs: listenSecs(), listenChoices: LISTEN_SECS, snoozeListen: !!config.snoozeListen, wake: WAKE_OK, wakeWord: !!config.wakeWord, wakeName: wakeName(config),
+      on: !!config.voice, lang: MAC ? speechLangId() : 'auto', langOnline: MAC && langInfo && langInfo.id === speechLangId() ? langInfo.online : null, keys: HOTKEYS_OK ? talkSymbols() : null, ready: voiceReady(), mac: MAC, mute: config.muteWhileTalking !== false, autoListen: !!config.autoListen, listenEvery: !!config.listenEvery, listenSecs: listenSecs(), listenChoices: LISTEN_SECS, snoozeListen: !!config.snoozeListen, wake: WAKE_OK, wakeWord: !!config.wakeWord, wakeName: wakeName(config),
       // The mic picker: what the voice helper lists, the pick ('' is automatic) and the mic automatic uses now.
       mics: mics.list, mic: config.mic ?? '', micAuto: mics.list.find((x) => x.id === mics.auto)?.name ?? '',
       download: NEEDS_MODEL && config.voice && !voiceReady() ? { status: voiceModel.status, pct: voiceModel.total ? Math.floor((voiceModel.done / voiceModel.total) * 100) : 0, size: sizeLabel() } : null,
@@ -2918,7 +2873,6 @@ async function onMenu(id, via) {
     if (!SPEECH_LANGS.includes(lang)) return;
     config.speechLang = lang; langInfo = null; saveConfig(); voiceConfig(); menu();
   }
-  else if (/^studiospeak_(short|medium|full)$/.test(id)) { config.studioSpeak = id.slice(12); speech.setStudioSpeak?.(config.studioSpeak); saveConfig(); menu(); }
   // The two master switches.
   else if (id === 'hybrid') { config.hybrid = !config.hybrid; routeBack(); saveConfig(); menu(); }
   else if (/^delegate_(ask|auto)$/.test(id)) { config.delegate = id.slice(9); saveConfig(); menu(); }
@@ -2994,9 +2948,7 @@ async function onMenu(id, via) {
   else if (id === 'geminikey_remove') removeVoiceKey('gemini');
   else if (id.startsWith('tts:')) setTts(id.slice(4));
   else if (id.startsWith('geminivoice:')) setGeminiVoice(id.slice(12));
-  else if (id.startsWith('studiovoice:')) setStudioVoice(id.slice(12));
   else if (id.startsWith('fishvoice:')) setFishVoice(id.slice(10));
-  else if (id === 'voicestudio_check') { await speech.checkLocal(); menu(); if (onboarding) obState(); }
   else if (id.startsWith('geminimodel:') && GEMINI_CHOICES.some((c) => c.id === id.slice(12))) {
     config.geminiModel = id.slice(12); saveConfig(); if (tts().id === 'gemini') speech.setModel(config.geminiModel); menu();
   }
@@ -3273,7 +3225,6 @@ function obState() {
     tts: tts().id, fishKey: hasVoiceKey('fish'), geminiKey: hasVoiceKey('gemini'),
     geminiVoice: geminiVoice(), geminiVoices: GEMINI_VOICES, geminiShared: ttsKeys.gemini === 'shared',
     liveVoice: liveVoiceOf(config, geminiVoice()), // the voice a Live call speaks in (the reply step in Live picks it)
-    studio: tts().id === 'voicestudio' ? studioState() : null,
     // The "Your second brain" step: the one saved (its root, or null) and where the default one goes.
     brain: { root: migrateBrain(config.secondBrain)?.root || null, desktop: desktopBrainDir(HOME, BRAIN_NAME) },
   });
@@ -3334,8 +3285,6 @@ async function onGuide(m) {
   else if (m.type === 'ob_tts') { await setTts(m.provider); if (speech.on && tts().id === m.provider) await setReplies('voice'); }
   else if (m.type === 'ob_geminivoice') setGeminiVoice(m.voice);
   else if (m.type === 'ob_livevoice') { if (setLiveVoice(config, m.voice, GEMINI_VOICES)) saveConfig(); obState(); } // the next Live call speaks in it
-  else if (m.type === 'ob_studiovoice' && typeof m.voice === 'string') setStudioVoice(m.voice);
-  else if (m.type === 'ob_studiocheck') { await speech.checkLocal(); obState(); }
   else if ((m.type === 'ob_fishkey' || m.type === 'ob_geminikey') && typeof m.key === 'string') {
     const note = (text, bad, p) => ob({ kind: 'fish', ok: !bad, error: bad ? text : null, ...(bad && p ? linked(p) : {}) });
     await voiceKeyLogin({ provider: m.type === 'ob_geminikey' ? 'gemini' : 'fish', given: m.key.slice(0, 1000), thenVoice: true, note }).catch((e) => { const p = problem('key', e, { store: KEY_STORE }); note(p.text, true, p); });
@@ -3371,7 +3320,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   let m;
   try { m = JSON.parse(line); } catch { return; }
   if (m.type === 'menu') onMenu(m.id, m.via).catch((e) => console.error('menu', e));
-  else if (m.type === 'panel_open') { panelOpen = true; panelAt = Date.now(); logLine('panel_open', {}); if (VOICE_OK) send({ type: 'voice_mics' }); Promise.all([refreshAuth(), signedIn.get('local') && syncLocal(), tts().id === 'voicestudio' && speech.checkLocal()]).catch(() => {}).finally(() => { panel(); refreshCatalogs(); }); refreshCodex(); }
+  else if (m.type === 'panel_open') { panelOpen = true; panelAt = Date.now(); logLine('panel_open', {}); if (VOICE_OK) send({ type: 'voice_mics' }); Promise.all([refreshAuth(), signedIn.get('local') && syncLocal()]).catch(() => {}).finally(() => { panel(); refreshCatalogs(); }); refreshCodex(); }
   else if (m.type === 'diagnostics') { shellInfo?.(m); shellInfo = null; }
   else if (m.type === 'panel_closed') { panelOpen = false; logLine('panel_closed', { why: String(m.why ?? ''), ms: Date.now() - panelAt }); }
   else if (m.type === 'panel_key' && typeof m.provider === 'string' && typeof m.key === 'string') {

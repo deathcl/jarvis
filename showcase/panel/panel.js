@@ -866,31 +866,12 @@
     }));
     return g;
   }
-  // VoiceStudio on this computer: whether it's ready (or exactly why not), its engine, the voice, and Check again.
-  function studioRows() {
-    const vs = state.studio ?? { checking: true };
-    const status = vs.checking ? 'Comprobando VoiceStudio…' : vs.ok ? `Conectado${vs.engine ? ` · ${vs.engine}` : ''}` : vs.message || 'VoiceStudio no está disponible.';
-    const voices = vs.voices ?? [];
-    return [
-      el('div', { className: 'setting' },
-        el('span', {}, 'VoiceStudio', el('small', { className: vs.ok || vs.checking ? '' : 'bad', textContent: status, role: vs.ok || vs.checking ? null : 'alert' })),
-        el('span', { className: 'row-btns' }, link('Comprobar de nuevo', () => act('voicestudio_check'), { k: 'voicestudio_check', aria: 'Comprobar VoiceStudio de nuevo' }))),
-      vs.ok ? el('div', { className: 'reveal', 'data-anim': 'studio-voice' },
-        el('p', { className: 'sub', textContent: `Voz de ${state.name}` }),
-        el('span', { className: 'px field select' },
-          el('select', { 'aria-label': 'Voz de VoiceStudio', 'data-k': 'studiovoice', on: { change: (e) => act(`studiovoice:${e.target.value}`) } },
-            el('option', { value: 'default', textContent: 'Predeterminada del motor', selected: !vs.voice || !voices.some((x) => x.id === vs.voice) }),
-            voices.map((x) => el('option', { value: x.id, textContent: x.name, selected: x.id === vs.voice })))),
-        voices.length ? null : el('p', { className: 'why', textContent: 'Guarda una voz en VoiceStudio (clona o diseña una) para elegirla aquí.' }),
-      ) : null,
-    ];
-  }
   const GEMINI_STYLES = { Zephyr: 'Brillante', Puck: 'Alegre', Charon: 'Informativa', Kore: 'Firme', Fenrir: 'Entusiasta', Leda: 'Juvenil', Orus: 'Firme', Aoede: 'Desenfadada', Callirrhoe: 'Relajada', Autonoe: 'Brillante', Enceladus: 'Aireada', Iapetus: 'Clara', Umbriel: 'Relajada', Algieba: 'Suave', Despina: 'Suave', Erinome: 'Clara', Algenib: 'Rasposa', Rasalgethi: 'Informativa', Laomedeia: 'Alegre', Achernar: 'Suave', Alnilam: 'Firme', Schedar: 'Uniforme', Gacrux: 'Madura', Pulcherrima: 'Directa', Achird: 'Amable', Zubenelgenubi: 'Casual', Vindemiatrix: 'Gentil', Sadachbia: 'Animada', Sadaltager: 'Experta', Sulafat: 'Cálida' };
-  const TTS_NAMES = { fish: 'Fish Audio', gemini: 'Gemini', voicestudio: 'VoiceStudio', supertonic: 'Supertonic' };
+  const TTS_NAMES = { fish: 'Fish Audio', gemini: 'Gemini', supertonic: 'Supertonic' };
   function speakingPage() {
     // The service that speaks, each with its own key: Fish Audio's voice is the look's and it has models to pick
-    // from; Gemini has a list of voices and two models; VoiceStudio runs on this computer and needs no key.
-    const tts = TTS_NAMES[state.tts] ? state.tts : 'fish', T = TTS_NAMES[tts], local = tts === 'voicestudio', hasKey = local || tts === 'supertonic' || !!state[`${tts}Key`];
+    // from; Gemini has a list of voices and two models; Supertonic runs locally without a key.
+    const tts = TTS_NAMES[state.tts] ? state.tts : 'fish', T = TTS_NAMES[tts], hasKey = tts === 'supertonic' || !!state[`${tts}Key`];
     // Gemini can speak with the key the AI already has (the Model page), until the voice gets one of its own.
     const shared = tts === 'gemini' && hasKey && !!state.geminiShared;
     return [
@@ -904,14 +885,9 @@
         }, 'replies', { text: 'Respondo solo por escrito.', voice: `También digo mis respuestas en voz alta con la voz de abajo${hasKey ? '' : `. Necesita una clave de ${T}`}.` }),
         el('p', { className: 'sub', textContent: 'Proveedor de voz' }),
         picks('Proveedor de voz', Object.entries(TTS_NAMES), tts, (x) => {
-          if (x !== 'voicestudio' && x !== 'supertonic' && !state[`${x}Key`]) { ui.key = x; note(`Añade una clave de ${TTS_NAMES[x]} para oírme hablar.`); } // its key field opens with it
+          if (x !== 'supertonic' && !state[`${x}Key`]) { ui.key = x; note(`Añade una clave de ${TTS_NAMES[x]} para oírme hablar.`); } // its key field opens with it
           act(`tts:${x}`);
-        }, 'tts', { fish: 'Una voz expresiva para cada apariencia. Se cobra en tu cuenta de Fish Audio.', gemini: 'Las voces de Google: elige una de las 30 disponibles. Se cobra en tu cuenta de Google AI Studio.', voicestudio: 'La aplicación gratuita VoiceStudio de este equipo, con el motor y las voces que configures allí. Nada sale de tu equipo.', supertonic: 'Voz local F3 (Jessica), sin clave. Necesita los modelos en este equipo.' }),
-        local ? el('div', { className: 'reveal', 'data-anim': 'studio' }, studioRows()) : null,
-        local ? el('div', { className: 'reveal', 'data-anim': 'studio-speak' },
-          el('p', { className: 'sub', textContent: 'Cuánto habla' }),
-          picks('Cuánto habla', [['short', 'Breve'], ['medium', 'Medio'], ['full', 'Todo']], state.voice?.studioSpeak ?? 'short', (x) => act(`studiospeak_${x}`), 'studiospeak'),
-          el('p', { className: 'why wrap', textContent: 'VoiceStudio es lento. La respuesta completa siempre aparece como texto.' })) : null,
+        }, 'tts', { fish: 'Una voz expresiva para cada apariencia. Se cobra en tu cuenta de Fish Audio.', gemini: 'Las voces de Google: elige una de las 30 disponibles. Se cobra en tu cuenta de Google AI Studio.', supertonic: 'Voz local F3 (Jessica), sin clave. Necesita los modelos en este equipo.' }),
         tts === 'gemini' && hasKey && state.geminiVoices?.length ? el('div', { className: 'reveal', 'data-anim': 'gemini-voice' },
           el('p', { className: 'sub', textContent: `Voz de ${state.name}` }),
           el('span', { className: 'px field select' },
@@ -941,12 +917,12 @@
             : 'Vacío: cada apariencia usa su propia voz. Pega el ID de una voz en español de fish.audio para oírla en todas.' }),
           state.fishVoice ? el('button', { type: 'button', className: 'link', on: { click: () => act('fishvoice:') }, textContent: 'Volver a las voces de las apariencias' }) : null,
         ) : null,
-        local || tts === 'supertonic' ? null : el('div', { className: 'setting' },
+        tts === 'supertonic' ? null : el('div', { className: 'setting' },
           el('span', {}, `Clave de ${T}`, el('small', { textContent: shared ? 'Compartida con la página Modelo' : hasKey ? `Guardada en ${where()}` : 'Necesaria para las respuestas de voz' })),
           el('span', { className: 'row-btns' },
             link(ui.key === tts ? 'Cancelar' : shared ? 'Usar otra' : hasKey ? 'Cambiar' : 'Añadir', () => toggleKey(tts), { k: `addkey:${tts}`, aria: hasKey ? `Cambiar la clave de ${T}` : `Añadir una clave de ${T}` }),
             hasKey && !shared && ui.key !== tts ? armed('Eliminar', 'Confirmar', `${tts}key-remove`, `${tts}key_remove`, `Eliminar la clave de ${T}`) : null)),
-        local || tts === 'supertonic' ? null : keyForm(tts, T, (key) => send({ type: `panel_${tts}key`, key }))),
+        tts === 'supertonic' ? null : keyForm(tts, T, (key) => send({ type: `panel_${tts}key`, key }))),
     ];
   }
   // Which mic I listen on (from #59, by overspend1): automatic (the system's default, or on a Mac the built-in mic while
@@ -1516,7 +1492,7 @@
       fallbacks: { on: true, slots: ['gemini:gemini-3.8-flash', ''], limited: [{ label: 'Claude', until: at + 40 * 60e3 }], using: 'gemini:gemini-3.8-flash' },
       // Effort per slot: '' is automatic (low); computer use is set to High, and backup 1 (Gemini, which only thinks at High) too.
       efforts: { default: '', computer: 'high', code: '', agents: '', draw: '', web: '', backup1: 'high', backup2: '' },
-      voice: { on: true, keys: '⌃⌥', ready: true, mac: true, lang: 'auto', langOnline: null, studioSpeak: 'short', mute: true, autoListen: q.has('listen'), listenEvery: false, listenSecs: 8, listenChoices: [3, 5, 8, 10, 15], mics: [{ id: 'BuiltIn', name: 'MacBook Pro Microphone' }, { id: 'airpods', name: 'AirPods Pro' }], mic: '', micAuto: 'MacBook Pro Microphone', wake: !q.has('nowake'), wakeWord: false, wakeName: 'Jarvis', download: null }, askKeys: '⌥⌘', brief: { on: true, todoist: false, canTodoist: true }, focus: { until: null, task: '', list: ['YouTube', 'Reddit', 'X', 'Steam', 'Netflix'], custom: false }, sync: { dir: '', at: null, error: null, paused: false }, secondBrain: { saved: null, using: null, missing: false, found: [], home: '/Users/you' }, shortcuts: { talk: { value: 'control+option', pairs: [['control+option', 'Control+Option'], ['option+command', 'Option+Command'], ['control+command', 'Control+Command'], ['control+shift', 'Control+Shift'], ['option+shift', 'Option+Shift']] }, keys: [{ id: 'summon', words: 'Control+Option+S' }, { id: 'snap', words: 'Control+Option+A' }, { id: 'list', words: 'Control+Option+L' }] }, writeKeys: { value: 'option+command', pairs: [['option+command', 'Option+Command'], ['control+command', 'Control+Command'], ['control+shift', 'Control+Shift'], ['option+shift', 'Option+Shift']] },
+      voice: { on: true, keys: '⌃⌥', ready: true, mac: true, lang: 'auto', langOnline: null, mute: true, autoListen: q.has('listen'), listenEvery: false, listenSecs: 8, listenChoices: [3, 5, 8, 10, 15], mics: [{ id: 'BuiltIn', name: 'MacBook Pro Microphone' }, { id: 'airpods', name: 'AirPods Pro' }], mic: '', micAuto: 'MacBook Pro Microphone', wake: !q.has('nowake'), wakeWord: false, wakeName: 'Jarvis', download: null }, askKeys: '⌥⌘', brief: { on: true, todoist: false, canTodoist: true }, focus: { until: null, task: '', list: ['YouTube', 'Reddit', 'X', 'Steam', 'Netflix'], custom: false }, sync: { dir: '', at: null, error: null, paused: false }, secondBrain: { saved: null, using: null, missing: false, found: [], home: '/Users/you' }, shortcuts: { talk: { value: 'control+option', pairs: [['control+option', 'Control+Option'], ['option+command', 'Option+Command'], ['control+command', 'Control+Command'], ['control+shift', 'Control+Shift'], ['option+shift', 'Option+Shift']] }, keys: [{ id: 'summon', words: 'Control+Option+S' }, { id: 'snap', words: 'Control+Option+A' }, { id: 'list', words: 'Control+Option+L' }] }, writeKeys: { value: 'option+command', pairs: [['option+command', 'Option+Command'], ['control+command', 'Control+Command'], ['control+shift', 'Control+Shift'], ['option+shift', 'Option+Shift']] },
       sound: true, notch: q.has('notch') || q.has('capsule') ? 'drop' : null, notchReal: q.has('notch'), actions: false, skipAllow: false, login: { on: true },
       update: { available: new URLSearchParams(location.search).has('update') && new URLSearchParams(location.search).get('update') !== 'failed' ? '0.9.1' : null, installing: false, checking: false, result: null },
       intro: false,
@@ -1535,14 +1511,6 @@
     if (q.get('note') === 'bad') setTimeout(() => window.__panel({ kind: 'note', text: "No se guardó esa clave (E30). Inténtalo de nuevo.", bad: true, copy: true }), 400);
     if (q.get('update') === 'failed') s.update.result = { ok: false, error: "No se pudieron buscar actualizaciones. Comprueba tu conexión a internet." };
     if (q.has('checking')) s.update.checking = true;
-    // ?studio: VoiceStudio is the voice provider (?studio=off: it isn't running; ?studio=engine: its engine isn't ready; ?studio=empty: no saved voices).
-    const STUDIO = {
-      on: { ok: true, engine: 'OmniVoice', voices: [{ id: 'a642d572', name: 'Ben' }, { id: 'fa08aff1', name: 'British · Female · Young Adult · High' }], voice: 'fa08aff1' },
-      empty: { ok: true, engine: 'KittenTTS', voices: [], voice: null },
-      off: { ok: false, reason: 'offline', message: 'Abre VoiceStudio primero.' },
-      engine: { ok: false, reason: 'engine', message: "El motor de voz de VoiceStudio no está listo (CosyVoice): no está instalado. Elige o instala un motor en VoiceStudio y pulsa Comprobar de nuevo." },
-    };
-    if (q.has('studio')) Object.assign(s, { tts: 'voicestudio', studio: STUDIO[q.get('studio')] ?? STUDIO.on });
     if (q.has('uptodate')) s.update.result = { ok: true, at: Date.now() + 60e3 };
     // ?v=0.1.36&from=0.1.35: What's new as it looks just after updating from one version to the other.
     if (q.get('v')) s.version = q.get('v');
@@ -1557,9 +1525,8 @@
       if (args.msg?.type === 'copy_problem') setTimeout(() => window.__panel({ kind: 'copied', which: 'problem', ok: q.get('copy') !== 'fail' }), 150);
       const id = args.msg?.id ?? '';
       if (id.startsWith('size:')) { s.size = id.slice(5); setTimeout(() => window.__panel({ kind: 'state', state: s }), 120); }
-      if (id.startsWith('tts:')) { s.tts = id.slice(4); s.studio = s.tts === 'voicestudio' ? STUDIO[q.get('studio')] ?? STUDIO.on : null; setTimeout(() => window.__panel({ kind: 'state', state: s }), 120); }
+      if (id.startsWith('tts:')) { s.tts = id.slice(4); setTimeout(() => window.__panel({ kind: 'state', state: s }), 120); }
       if (id.startsWith('fishvoice:')) { s.fishVoice = /^[0-9a-f]{32}$/i.test(id.slice(10).trim()) ? id.slice(10).trim().toLowerCase() : ''; setTimeout(() => window.__panel({ kind: 'state', state: s }), 120); }
-      if (id.startsWith('studiovoice:') && s.studio) { s.studio.voice = id.slice(12) === 'default' ? null : id.slice(12); setTimeout(() => window.__panel({ kind: 'state', state: s }), 120); }
       if (id === 'secondbrainclear') { s.secondBrain = { saved: null, using: null, missing: false, found: [] }; setTimeout(() => window.__panel({ kind: 'state', state: s }), 120); }
       // The Second brain page's checks and saves, answered with sample results (everything there, or to be made).
       const sbm = args.msg;

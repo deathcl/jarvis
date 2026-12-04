@@ -182,7 +182,6 @@
         { "kind": "new", "title": "Idioma para hablar", "text": "Elige tu idioma para que entienda árabe y hebreo. ¡Gracias, ihabfawaqa-hue!" },
         { "kind": "improved", "title": "Respuestas en árabe", "text": "El árabe aparece con fuente apropiada, de derecha a izquierda. ¡Gracias, ihabfawaqa-hue!" },
         { "kind": "improved", "title": "Los agentes te escuchan", "text": "Los agentes reciben tus palabras, no mi interpretación. ¡Gracias, ihabfawaqa-hue!" },
-        { "kind": "improved", "title": "VoiceStudio más rápido", "text": "Permanece listo, empieza antes y responde brevemente. ¡Gracias, ihabfawaqa-hue!" },
         { "kind": "improved", "title": "Ajustes más ordenados", "text": "Modelo, Escucha, Memoria y Apariencia ahora tienen pestañas." },
         { "kind": "improved", "title": "Ayuda para el modelo de voz", "text": "Te indico Escucha si falta descargar el modelo de voz. ¡Gracias, mattschwarz!" },
         { "kind": "fixed", "title": "El micrófono se cierra bien", "text": "El micrófono ya no queda abierto al soltar rápido. ¡Gracias, mattschwarz!" },
@@ -293,7 +292,6 @@
       "date": "2026-11-12",
       "items": [
         { "kind": "new", "title": "Voces de Gemini", "text": "Añadí las voces Gemini de Google para tu Roamie. Elige una en Voz." },
-        { "kind": "new", "title": "Voces de VoiceStudio", "text": "¿Tienes VoiceStudio? Roamies ya puede usar sus voces en tu equipo." },
         { "kind": "new", "title": "Conoce a Rita X", "text": "Añadí una apariencia llamada Rita X. Pruébala en Apariencia." },
         { "kind": "fixed", "title": "Icono fijo en Windows 11", "text": "Windows 11 ocultaba el icono. Ahora lo fijo junto al reloj." }
       ]
