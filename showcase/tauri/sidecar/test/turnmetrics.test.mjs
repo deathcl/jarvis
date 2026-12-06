@@ -48,6 +48,10 @@ const M = await import('../turnmetrics.mjs');
   assert.equal(lines[0].kind, 'turn_metrics');
   assert.equal(row.turn, 7);
   assert.equal(row.stt_end, 0);
+  // El esfuerzo y si el turno se habló viajan en la línea: sin ellos no hay forma de comprobar que un turno hablado
+  // piensa menos que uno escrito, ni de comparar dos latencias sabiendo qué se envió en cada una.
+  assert.equal(row.in, 64635, 'lo que pasa end() llega a la línea');
+  assert.equal(row.out, 105);
   assert.equal(row.front_first_token, 200, 'from the turn start');
   assert.equal(row.first_sentence_ready, 500);
   assert.equal(row.fish_first_audio, 1800);

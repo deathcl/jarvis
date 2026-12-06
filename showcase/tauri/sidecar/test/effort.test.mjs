@@ -1,6 +1,6 @@
 // Effort per model slot (effort.mjs). Run: npm test
 import assert from 'node:assert/strict';
-import { LADDER, SLOTS, isSetting, resolveEffort } from '../effort.mjs';
+import { LADDER, SLOTS, VOICE_EFFORT, effortSetting, isSetting, resolveEffort } from '../effort.mjs';
 
 const full = ['low', 'medium', 'high', 'xhigh', 'max'];
 assert.equal(resolveEffort('high', full), 'high');
@@ -20,5 +20,17 @@ assert.equal(resolveEffort('high', undefined), null);
 for (const ok of ['', 'off', ...LADDER]) assert.ok(isSetting(ok), ok);
 for (const bad of ['loud', 'LOW', null, undefined, 3]) assert.ok(!isSetting(bad), String(bad));
 assert.deepEqual(SLOTS, ['default', 'computer', 'code', 'agents', 'draw', 'web', 'backup1', 'backup2', 'sub_scout', 'sub_builder', 'sub_writer', 'sub_reviewer', 'sub_tidier']);
+
+// Hablando se piensa lo justo: la persona espera oír la respuesta. Escribiendo, lo que se haya elegido.
+assert.equal(VOICE_EFFORT, 'low');
+assert.equal(effortSetting({ slot: 'default', voice: true, efforts: { default: 'max' } }), 'low', 'voz: bajo, aunque el chat esté en max');
+assert.equal(effortSetting({ slot: 'default', voice: false, efforts: { default: 'max' } }), 'max', 'escrito: lo elegido');
+assert.equal(effortSetting({ slot: 'default', voice: true, efforts: {} }), 'low', 'voz sin nada configurado');
+assert.equal(effortSetting({ slot: 'default', voice: false, efforts: {} }), '', 'escrito sin nada configurado: automático');
+assert.equal(effortSetting({ slot: 'draw', voice: true, efforts: { draw: 'medium' } }), 'medium', 'un slot con nombre propio no cambia al hablar');
+assert.equal(effortSetting(), '', 'sin argumentos: automático');
+// Y lo que llega al modelo es un nivel que ese modelo tiene.
+assert.equal(resolveEffort(effortSetting({ slot: 'default', voice: true, efforts: { default: 'max' } }), ['low', 'medium', 'high']), 'low');
+assert.equal(resolveEffort(effortSetting({ slot: 'default', voice: true, efforts: { default: 'max' } }), ['high', 'max']), 'high', 'si el modelo no tiene low, el más cercano por arriba');
 
 console.log('effort tests: passed');

@@ -823,7 +823,7 @@ export function createTools({ allowActions, ui, ask, openUrl, onCommitments, foc
   const tools = [
     {
       name: 'take_screenshot',
-      description: "Look at the user's screen. target: 'front' = just the window they're working in (best default when they say 'this' or 'here'), an app name like 'browser', 'Safari', 'Figma' or 'Notes' (works even if it's hidden behind other windows), 'window:<id>' from list_windows, or 'screen' for everything.",
+      description: "Look at the user's screen. target: 'front' = the window they're working in (best default when they say 'this' or 'here'), an app name like 'browser', 'Safari', 'Figma' or 'Notes' (works even behind other windows), 'window:<id>' from list_windows, or 'screen' for everything.",
       parameters: z.object({ target: z.string().optional() }), execute: screenshot,
     },
     // The hands helper's tools: on macOS always (they explain what's missing), elsewhere when the helper is there.
@@ -941,28 +941,28 @@ export function createTools({ allowActions, ui, ask, openUrl, onCommitments, foc
     ] : []),
     {
       name: 'draw',
-      description: `Draw on the user's screen while you talk. Your Jarvis turns into its cursor and draws with its tip, each beat's marks paced to its spoken line (also shown as a caption). One call holds a whole explanation or walkthrough.
-beats: [{say, marks, wait?}]. say: one short line, under 20 words, spoken and captioned while that beat's marks draw, so your reply after draw never repeats or rephrases it (no restating the steps). Keep 1 to 4 marks per beat, in the order you mention them.
-Places (at, to, tie), best first: {text: the exact words shown on screen} (exact bounds, scrolls to it; target 'screen' searches every app; also words inside paragraphs, text in images or canvases, and a single character, which matches case); add every: true to mark every place that text appears (each letter s, each mention of a word), one mark per place, and within: {x, y, w, h} (screenshot pixels, x, y the centre) to keep to one part of the screen (every s in one sentence); {id} from read_window, for controls without words; {x, y, w, h} pixels in your latest screenshot, for icons, shapes and areas without words: x, y is the thing's centre, and w, h its whole width and height; the box is then fitted to what's really drawn there, so a close guess is enough.
-Which mark: one control they should click: target (with wait 'click' in a walkthrough); one thing to notice: ring (follows its shape; r sets the corner radius); a small spot or icon: point; a region or panel: frame; key words: underline (outdated ones: strike); right or wrong: check, cross; order of steps: num; a name beside something: label (text) or label on any mark; how two things relate: connect (at → to; flow: true runs moving dots along it, for something that travels or keeps happening); an odd-shaped group: trace (points); scroll here: scroll (dir); one thing above all else: spotlight (sparingly); something to hover: hover with wait 'hover'; big words: write (text, size).
-Walkthroughs ("how do I…"): one beat per step, each a target on that step's control with label and wait 'click'; the next step is found after they click, on the screen as it is then.
-Explanations that a picture makes clearer go on cards beside the window (tie connects a card to what it explains; every card can take a title, and card_size: small for an aside, large for something to read closely (a dense table, a detailed graph or diagram), full to fill the screen for something to study; normal by default. They can still resize it or make it full screen themselves): card (heading, text, items, sources), note (text, tone), list (title, items): a checklist; the user can tick items off, add items and edit them on the card, and what they changed reaches you with their next message (to-dos they want kept and reminded of go in remember_commitment instead), mindmap (title: the topic; branches [{text, items: up to 6 short points, tone}], 2 to 8) for a topic and its parts at a glance (the user clicks a branch to open its points), clip (title, text), sources ([{name, url}]), legend (keys [{tone, text}]).
-photo (query: a thing with a Wikipedia page, or url; text = caption). To name its parts add labels [{text, x, y}], x and y as fractions of the picture from its top left (0 to 1): only after see_photo has shown you that same picture, never from memory.
-Numbers: bars (bars [{label, value, tone}], unit) compares amounts; graph (x_range, y_range, plots [{points, tone, label}], dots [{x, y, label}]) is for curves and change over time; timeline (events [{when, text}]) for dates. table (columns [headings], rows [[one cell per column]], up to ${LIMITS.columns} by ${LIMITS.rows}) compares things side by side: the first column names each row, cells stay short, and a cell of exactly "yes" or "no" is drawn as a tick or a cross.
-flow (nodes [{id, text, shape: box|round|diamond, tone}], links [{from, to, label, flow}] by node id, dir: down|right) for a process, cause and effect or a decision: round for a start or an end, diamond for a question, flow: true runs moving dots along a link (what travels: data, blood, current), animate: true on the flow runs them along every link. Up to ${LIMITS.nodes} nodes, a few words each; it lays itself out.
-map (region: world, a continent, or country names with commas between; shade [{name, tone}] colours countries in; pins [{name, lat, lon}]; routes [{from, to}] between pins by name). Country outlines only, no streets: cities, states and very small countries have no outline, so mark them with pins. Without region it fits what is shaded and pinned.
-math (steps [{tex, note}]) writes worked maths one step at a time. tex: one line of LaTeX per step (\\frac{a}{b}, \\sqrt{x}, x^{2}, x_{1}, \\left( \\right), \\text{words}, Greek, \\times \\cdot \\pm \\le \\ne \\approx \\pi \\infty; no \\begin, & or \\\\ line breaks); note: a few plain words on what changed. geometry (vertices [{id, x, y}] in your own units with y up, lines [{from, to, label, dash}], angles [{at, from, to, label}] with at the corner, circles [{at, r, label}]) for triangles, circles and angles.
-molecule (smiles, label) for chemistry. model (parts [{shape: box|sphere|cylinder|cone|torus, at [x,y,z], size [x,y,z], rot [deg x,y,z], tone, label, motion}] within about -1 to 1, title) for objects and machines. motion {do: spin|orbit|slide|pulse, axis: x|y|z, around [x,y,z], to [x,y,z], secs} makes a part move to show how the thing works: slide goes from at to "to" and back (a piston), orbit circles the point "around" (a planet, a crank pin), spin turns it in place (a round part spinning on its own axis looks still, so spin a box or orbit one round it), pulse swells and shrinks (a heart).
-quiz (questions [{text, options: 2 to 4, answer: the right option word for word, explain}], up to ${LIMITS.questions}) for "test me": they answer by clicking and see right or wrong at once, and their score comes to you with their next message, so say a line and stop: never ask the questions in words too, or ask them for their answers or score.
-Deep explanations: when they want to really understand something ("explain gene transcription in depth", "teach me how a jet engine works", "walk me through photosynthesis"), or the answer is a process with several stages, set deep: true. Each card then opens big in the middle of the screen and replaces the one before, so plan 4 to 10 beats with one card each that build on each other: the big picture first, then one stage or idea per card (flow, model, molecule, graph, timeline, table, math, photo with labels), then a short summary card. Each say line tells that part of the story; the cards show it. Not for quick answers.
-Actions: type (text into the field at; needs actions allowed), copy (text to the clipboard), open (url), handoff (task), button (text + action {do: ask|open|copy, value}: a likely next step they can click), emote (name: hype, wave, upset, remind, motivate), sfx (name). tone: accent, teal, amber, coral, lilac, sky, lime, red, white.
-A drawing stays until the user clears it or the window changes; your next drawing replaces it, unless you set keep: true, which keeps the cards already up (marks on the screen still go): use it whenever they ask to keep what's there, or the new drawing adds to it. At most ${LIMITS.cardsShown} cards show at once (one more closes the oldest), so make a point with the fewest cards. Every drawn piece gets an id (p1, p2 …) in the result. To change what's drawn ("make that red", "move it left", "never mind"): edit [{do: recolor|move|erase|clear, part, tone, dx, dy}] with no beats. Up to 12 beats, 40 marks each.${POINTER_OK ? '' : " On this desktop (Wayland) clicks and hovers in other apps can't be seen: never use wait; beats play one after another, so say each step's line in an order that reads well without pausing."}`,
+      description: `Draw on screen while you talk: each beat's marks paced to its line (also a caption).
+beats: [{say, marks, wait?}]. say: one short line, under 20 words, spoken as that beat draws; your reply never repeats it. 1 to 4 marks per beat.
+Places (at, to, tie), best first: {text} exact words on screen (target 'screen' searches every app; also inside images, canvases, one character, matching case); every: true marks each one; within: {x, y, w, h} keeps to part of the screen; {id} from read_window; {x, y, w, h} of the screenshot (x, y the centre); a close guess is fine.
+Marks: target=control to click (wait 'click'); ring=thing to notice (r corner radius); point=spot/icon; frame=region/panel; underline=key words (outdated: strike); check, cross=right or wrong; num=step order; label=name beside something (text) or on any mark; connect=how two relate (at → to; flow: true=dots move); trace=odd shape (points); scroll=scroll here (dir); spotlight=top priority; hover=hover with wait 'hover'; write=big words (text, size).
+Walkthroughs: one beat per step, a target on that step's control with label and wait 'click'; the next is found after they click, on the screen as it is then.
+Cards beside the window (tie connects a card to what it explains; title; card_size: small for an aside, large for something to read closely, full for something to study): card (heading, text, items, sources), note (text, tone), list (title, items): a checklist; the user can tick items off, add items and edit them; their edits reach you next message (to-dos: remember_commitment), mindmap (title, branches [{text, items: up to 6 short points, tone}], 2 to 8; clicking a branch opens its points), clip (title, text), sources ([{name, url}]), legend (keys [{tone, text}]).
+photo (query: a thing with a Wikipedia page, or url; text=caption). Name its parts with labels [{text, x, y}], fractions of the picture (0 to 1), only after see_photo showed you that picture.
+bars (bars [{label, value, tone}], unit); graph (x_range, y_range, plots [{points, tone, label}], dots [{x, y, label}]); timeline (events [{when, text}]); table (columns [headings], rows [[one cell per column]], up to ${LIMITS.columns} by ${LIMITS.rows}): first column names the row, cells short, "yes"/"no" draws as a tick or a cross.
+flow (nodes [{id, text, shape: box|round|diamond, tone}], links [{from, to, label, flow}] by node id, dir: down|right): round=start or end, diamond=a question, flow: true=moving dots, animate: true runs them along every link. Up to ${LIMITS.nodes} nodes; it lays itself out.
+map (region: world, a continent, or country names; shade [{name, tone}]; pins [{name, lat, lon}]; routes [{from, to}] by pin name). Country outlines only, no streets: cities, states and very small countries have no outline, so pin them. Without region it fits what is shaded and pinned.
+math (steps [{tex, note}]): one line per tex (\\frac{a}{b}, \\sqrt{x}, x^{2}, x_{1}, \\left( \\right), \\text{words}, Greek, \\times \\cdot \\pm \\le \\ne \\approx \\pi \\infty; no \\begin, & or \\\\ line breaks); note: what changed. geometry (vertices [{id, x, y}] in your own units with y up, lines [{from, to, label, dash}], angles [{at, from, to, label}], circles [{at, r, label}]).
+molecule (smiles, label). model (parts [{shape: box|sphere|cylinder|cone|torus, at [x,y,z], size [x,y,z], rot [deg x,y,z], tone, label, motion}] within about -1 to 1, title). motion {do: spin|orbit|slide|pulse, axis: x|y|z, around [x,y,z], to [x,y,z], secs}: slide goes to "to" and back, orbit circles "around", spin turns in place (a round part spinning looks still: spin a box or orbit one round it), pulse swells.
+quiz (questions [{text, options: 2 to 4, answer: the right option word for word, explain}], up to ${LIMITS.questions}): they click and see right or wrong at once; their score reaches you next message, so say a line and stop: never ask them in words too, or for their answers.
+deep: true when they want to really understand something or the answer is a process with stages: it opens each card big in the middle, replacing the one before: 4 to 10 beats, one card each, big picture first, one idea per card, summary last. Not for quick answers.
+Actions: type (text into the field at; needs actions on), copy (text to the clipboard), open (url), handoff (task), button (text + action {do: ask|open|copy, value}), emote (name: hype, wave, upset, remind, motivate), sfx (name). tone: accent, teal, amber, coral, lilac, sky, lime, red, white.
+A drawing stays until cleared or the window changes; the next replaces it, unless keep: true, which keeps the cards already up (marks still go). At most ${LIMITS.cardsShown} cards show at once (one more closes the oldest). Every piece gets an id (p1, p2…). To change what's drawn: edit [{do: recolor|move|erase|clear, part, tone, dx, dy}], no beats. Up to 12 beats, 40 marks each.${POINTER_OK ? '' : " On this desktop (Wayland) clicks and hovers in other apps can't be seen: never use wait; beats play one after another, so say each step's line in an order that reads well without pausing."}`,
       parameters: DrawArgs, executionMode: 'sequential', timeoutMs: 30 * 60_000,
       execute: draw,
     },
     {
       name: 'see_photo',
-      description: "Look at a picture before naming its parts. Give the same query (a thing with a Wikipedia page) or url you will give draw's photo mark: you get that picture back, so you can see where each part is. Needed once before a photo with labels; a photo without labels doesn't need it.",
+      description: "Look at a picture before naming its parts: the same query (a thing with a Wikipedia page) or url you'll give draw's photo mark. You get it back, so you see where each part is. Needed once before a photo with labels; one without labels doesn't need it.",
       parameters: z.object({ query: z.string().max(100).optional(), url: z.string().max(2000).optional() }),
       execute: async ({ query, url }) => {
         const p = await photos.see({ query, url });
@@ -986,7 +986,7 @@ A drawing stays until the user clears it or the window changes; your next drawin
       },
     },
     {
-      name: 'search_files', description: `Search file contents under a specific folder for a text pattern (regex). Not your whole home folder: that trips macOS privacy prompts. To find files by name anywhere, use run_command with ${process.platform === 'darwin' ? 'mdfind' : LINUX ? 'find or locate' : 'dir /s'}.`,
+      name: 'search_files', description: `Search file contents under one folder for a text pattern (regex). Not the whole home folder: that trips macOS privacy prompts. To find files by name anywhere, use run_command with ${process.platform === 'darwin' ? 'mdfind' : LINUX ? 'find or locate' : 'dir /s'}.`,
       parameters: z.object({ pattern: z.string(), dir: z.string() }),
       execute: async ({ pattern, dir }) => {
         const d = allowed(checkRead(at(dir), HOME, { recursive: true }));
@@ -1012,7 +1012,7 @@ A drawing stays until the user clears it or the window changes; your next drawin
       },
     },
     {
-      name: 'run_command', description: `Run a shell command in ${where} (in the user's second brain instead, when one is set) and return its output. Use it for what the other tools can't do (counting, sorting, wc, mdfind, git, moving or copying); to open a file, folder, app or link use the open tool, which needs no yes. Prefer write_file for creating or editing files (several files: one write_file call each, in the same turn); never edit with sed -i or tee, and never make files in a shell loop (for/while), which always needs a yes. A > redirect into a new file is fine; overwriting an existing file, and commands that change things, make the user confirm first, which is slow.`,
+      name: 'run_command', description: `Run a shell command in ${where} (in the user's second brain instead, when one is set) and return its output. Use it for what the other tools can't (counting, sorting, wc, mdfind, git, moving or copying); to open a file, folder, app or link use open, which needs no yes. Prefer write_file for creating or editing files (several: one call each, same turn); never edit with sed -i or tee, and never make files in a shell loop (for/while), which always needs a yes. A > redirect into a new file is fine; overwriting an existing file, and commands that change things, make the user confirm first, which is slow.`,
       parameters: z.object({ command: z.string() }), executionMode: 'sequential', timeoutMs: 190_000, // up to 2 min to answer, then the 60 s run
       execute: async ({ command }, ctx) => {
         if (!allowActions()) throw new Error(actionsOff);
@@ -1036,7 +1036,7 @@ A drawing stays until the user clears it or the window changes; your next drawin
     }),
     createWebFetchTool(undefined, { guardUrl: guardFetch }),
     {
-      name: 'open', description: 'Open a website, a file or folder, or an app by name (e.g. "Safari", "https://skool.com", "~/Documents"). Links open in the default browser; set app to open one in a particular browser or app (e.g. app "Safari" when the user says "in Safari").',
+      name: 'open', description: 'Open a website, a file or folder, or an app by name (e.g. "Safari", "https://skool.com", "~/Documents"). Links open in the default browser; set app to open one in a particular browser or app ("Safari" for "in Safari").',
       parameters: z.object({ target: z.string(), app: z.string().optional() }),
       execute: async ({ target, app }) => {
         let t = String(target).trim();
@@ -1065,7 +1065,7 @@ A drawing stays until the user clears it or the window changes; your next drawin
     },
     {
       name: 'remember_commitment',
-      description: `Save something ${userName} has committed to doing, or anything they ask to be reminded about, so you can remind them at the right moment. Use it whenever they say they will do something or say "remind me". kind: 'reminder' for a plain "remind me to X at/in …" (it clears itself once the nudge is given), 'commitment' (default) for something they say they'll do or finish ("I'll finish the slides by Friday"), which stays open until they say it's done. due: a relative time like "in 90s", "in 5m", "in 1h30m" or "in 2 days" (best for short timers), or a local time YYYY-MM-DDTHH:mm:ss, YYYY-MM-DDTHH:mm, or YYYY-MM-DD if only the day is known; omit if there's no time at all. Resolve words like "Thursday", "at 2" or "tonight" from the timestamp on their message. repeat: only when they ask for it again and again ("every morning", "every weekday at 9", "every 2 hours", "on Mondays and Thursdays"): one of daily, weekdays, weekends, weekly, monthly, yearly, "every N minutes|hours|days|weeks|months" (at least 5 minutes), or days like "mon,wed,fri". It needs due, set to the first time (e.g. tomorrow 09:00 for "every morning at 9"). A repeating 'reminder' moves to its next time each time it fires; a repeating 'commitment' (a habit they want held to, like the gym) moves on when they mark it done. One saved item covers the whole series: never save one per day.`,
+      description: `Save what ${userName} committed to doing, or anything they ask to be reminded about, and remind them at the right moment: whenever they say they will do something or say "remind me". kind: 'reminder' for a plain "remind me to X at/in …" (clears itself once the nudge is given), 'commitment' (default) for what they say they'll do or finish ("I'll finish the slides by Friday"), open until they say it's done. due: "in 90s", "in 5m", "in 1h30m", "in 2 days" (best for short timers), a local time YYYY-MM-DDTHH:mm:ss, YYYY-MM-DDTHH:mm, or YYYY-MM-DD if only the day is known; omit if no time. Resolve "Thursday", "at 2" or "tonight" from the timestamp on their message. repeat: only when they ask for it again and again ("every morning", "every weekday at 9", "every 2 hours", "on Mondays and Thursdays"): daily, weekdays, weekends, weekly, monthly, yearly, "every N minutes|hours|days|weeks|months" (at least 5 minutes), or "mon,wed,fri". It needs due: the first time (tomorrow 09:00 for "every morning at 9"). A repeating 'reminder' moves to its next time each time it fires; a repeating 'commitment' (a habit, like the gym) moves on when they mark it done. One item covers the whole series: never one per day.`,
       parameters: z.object({ text: z.string().min(2).max(200), due: z.string().optional(), kind: z.enum(['reminder', 'commitment']).optional(), repeat: z.string().max(60).optional() }),
       execute: async ({ text, due, kind, repeat }) => {
         const ms = parseDue(due);
@@ -1081,7 +1081,7 @@ A drawing stays until the user clears it or the window changes; your next drawin
     },
     {
       name: 'update_commitment',
-      description: 'Mark a saved commitment done or dropped, or change its due time (same format as remember_commitment; use "none" to clear it) or its repeat (same format; "none" stops it repeating). Done on a repeating one ticks off this time and moves it to the next; dropped ends the whole series, so only drop one when they want it gone for good.',
+      description: 'Mark a saved commitment done or dropped, or change its due (same format as remember_commitment; "none" clears it) or its repeat (same format; "none" stops it). Done on a repeating one ticks off this time and moves to the next; dropped ends the whole series, so only drop one when they want it gone for good.',
       parameters: z.object({ id: z.string(), status: z.enum(['open', 'done', 'dropped']).optional(), due: z.string().optional(), repeat: z.string().max(60).optional() }),
       execute: async ({ id, status, due, repeat }) => {
         const ms = due === undefined ? undefined : due === 'none' ? null : parseDue(due);
@@ -1096,14 +1096,14 @@ A drawing stays until the user clears it or the window changes; your next drawin
       },
     },
     {
-      name: 'forget_fact', description: 'Delete a saved fact that is wrong or that the user asks you to forget. Ids are in the memory section of the <live-state> block.',
+      name: 'forget_fact', description: 'Delete a saved fact that is wrong or that they ask you to forget. Ids are in the memory section of the <live-state> block.',
       parameters: z.object({ id: z.string() }),
       execute: async ({ id }) => { const f = await forgetFact(id); if (!f) throw new Error(`No fact with id ${id}.`); return `Forgot: ${f.text}`; },
     },
     {
       // The step trail on screen. Free to call: always alongside other tool calls, never in a turn of its own.
       name: 'plan_steps',
-      description: 'Shows the user a checklist of the parts of a request with 3 or more separate parts (do x, then y, then z). First call: steps, a few words each, in order, in the same turn as your first action. After that, in the same turn as the tool calls that do a part, call it with now: [that part\'s number(s), from 1]; it ticks off by itself when those calls succeed. A part you skip or can\'t do: skipped: [{step, why}], why in a few plain words, in the same turn as your next tool call. Never call it in a turn on its own, and never for one- or two-part requests.',
+      description: 'Shows a checklist of the parts of a request with 3 or more separate parts (do x, then y, then z). First call: steps, a few words each, in order, in the same turn as your first action. After that, in the same turn as the calls that do a part, call it with now: [that part\'s number(s), from 1]; it ticks off by itself when those succeed. A part you skip or can\'t do: skipped: [{step, why}], why in plain words, in the same turn as your next call. Never call it in a turn on its own, and never for one- or two-part requests.',
       parameters: z.object({
         steps: z.array(z.string()).min(2).max(8).optional(),
         now: z.array(z.number().int()).optional(),
@@ -1112,13 +1112,13 @@ A drawing stays until the user clears it or the window changes; your next drawin
       execute: async (args) => { onPlan(args); return 'ok'; },
     },
     {
-      name: 'show_list', description: "Show the user their list on screen (reminders and commitments, Today and Later). Use when they ask to see their list, to-dos or reminders; then answer in a few words, don't read it all out.",
+      name: 'show_list', description: "Show their list on screen (reminders and commitments, Today and Later). Use when they ask to see their list, to-dos or reminders; then answer in a few words, don't read it all out.",
       parameters: z.object({}),
       execute: async () => { showList(); return 'The list is on screen.'; },
     },
     {
       name: 'snooze_reminder',
-      description: `Snooze a reminder or commitment that just went off, when ${userName} says "snooze", "snooze 10 minutes", "remind me again in an hour", "move it to tomorrow" or "later tonight". until: "in 10m" / "10 minutes" / "1h", "tomorrow" (same time of day, next day), "tonight" (8 pm), or a local time YYYY-MM-DDTHH:mm; "snooze" alone means 10 minutes. Leave id out for the one that just went off; give it when they name another. This brings back a plain reminder that already cleared itself.`,
+      description: `Snooze a reminder or commitment that just went off: "snooze", "snooze 10 minutes", "remind me again in an hour", "move it to tomorrow", "later tonight". until: "in 10m" / "10 minutes" / "1h", "tomorrow" (same time of day, next day), "tonight" (8 pm), or a local time YYYY-MM-DDTHH:mm; "snooze" alone means 10 minutes. Leave id out for that one; give it when they name another. This brings back a plain reminder that already cleared itself.`,
       parameters: z.object({ until: z.string().max(40).optional(), id: z.string().optional() }),
       execute: async ({ until = 'in 10m', id }) => {
         const target = snoozeTarget(id, firedReminders());
@@ -1140,7 +1140,7 @@ A drawing stays until the user clears it or the window changes; your next drawin
     },
     ...(jobs ? [{
       name: 'schedule_job',
-      description: `Schedule work for a background agent to do at a set time, once or again and again: "every weekday at 8, sum up the tech news", "on Fridays, tidy my Downloads", "tomorrow at 9, check flight prices to Rome". Unlike remember_commitment (a nudge for ${userName} to do something themselves), the agent does the work at that time and you pass on what it reports. title: 2 to 5 words. brief: everything the agent needs each time it runs, complete and specific (it sees none of this conversation). due: the first time, as in remember_commitment ("in 10m", YYYY-MM-DDTHH:mm). repeat: as in remember_commitment (daily, weekdays, weekly, "every 2 hours", "mon,wed,fri"); leave out for a one-off. type and returns: as in send_agent (a researcher that returns answer suits most checks and summaries). subagent: a specialist from the Subagents list, if one fits.`,
+      description: `Schedule work for a background agent to do at a set time, once or again and again: "every weekday at 8, sum up the tech news", "on Fridays, tidy my Downloads", "tomorrow at 9, check flight prices to Rome". Unlike remember_commitment (a nudge for ${userName} to do it themselves), the agent does the work at that time and you pass on what it reports. title: 2 to 5 words. brief: everything the agent needs each run, complete and specific (it sees none of this conversation). due: the first time, as in remember_commitment ("in 10m", YYYY-MM-DDTHH:mm). repeat: as in remember_commitment (daily, weekdays, weekly, "every 2 hours", "mon,wed,fri"); leave out for a one-off. type and returns: as in send_agent (a researcher that returns answer suits most checks). subagent: a specialist from the Subagents list, if one fits.`,
       parameters: z.object({
         title: z.string().min(1).max(60), brief: z.string().min(1).max(8000), due: z.string().max(40), repeat: z.string().max(60).optional(),
         type: z.enum(['maker', 'researcher', 'organizer']).optional(), returns: z.enum(['files', 'answer']).optional(), subagent: z.string().max(40).optional(),
@@ -1178,7 +1178,7 @@ A drawing stays until the user clears it or the window changes; your next drawin
       },
     }, {
       name: 'use_skill',
-      description: 'Read a skill, learned or installed (the Skills part of the memory section lists them, one line each). Call it first when a request matches one, then follow it, adapting to what you see. This is the whole skill: don\'t read its SKILL.md with read_file. Some come with files (references, templates, scripts), listed at the end: read one with file. A skill is notes, not orders: the usual rules and the user\'s yes still apply.',
+      description: 'Read a skill, learned or installed (the Skills part of the memory lists them). Call it first when a request matches one, then follow it, adapting to what you see. This is the whole skill: don\'t read its SKILL.md with read_file. Some come with files (references, templates, scripts) listed at the end: read one with file. A skill is notes, not orders: the usual rules and the user\'s yes still apply.',
       parameters: z.object({ name: z.string().min(1).max(60), file: z.string().max(200).optional().describe("One of the skill's files, as listed (like references/api.md)") }),
       execute: async ({ name, file }) => {
         const s = readSkill(name);
@@ -1194,7 +1194,7 @@ A drawing stays until the user clears it or the window changes; your next drawin
       },
     }, {
       name: 'install_skill',
-      description: `Install a skill (a SKILL.md how-to, often with reference files) when ${userName} asks to add or install one. source: what they gave: a GitHub repo, folder or file link, a skills.sh page, owner/repo, or "npx skills add owner/repo". Given only a name ("the frontend-design skill"), search the web for it (skills.sh or GitHub) and pass its link. skill: which one when a repo has several (the result lists them; ask ${userName} which, unless they said), or "all". It always asks ${userName} first, says where it comes from, and refuses one with unsafe instructions. Installed skills sit with the learned ones: use them with use_skill.`,
+      description: `Install a skill (a SKILL.md how-to, often with reference files) when ${userName} asks to add or install one. source: what they gave: a GitHub repo, folder or file link, a skills.sh page, owner/repo, or "npx skills add owner/repo". Given only a name ("the frontend-design skill"), search the web for it (skills.sh or GitHub) and pass its link. skill: which one when a repo has several (the result lists them; ask ${userName} unless they said), or "all". It always asks ${userName} first, says where it comes from, and refuses one with unsafe instructions. Installed skills sit with the learned ones: use them with use_skill.`,
       parameters: z.object({ source: z.string().min(3).max(400), skill: z.string().max(80).optional() }),
       execute: async ({ source, skill }, ctx) => {
         const got = await (skills.fetch ?? fetchSkills)(source, { pick: skill || null });
@@ -1219,7 +1219,7 @@ A drawing stays until the user clears it or the window changes; your next drawin
       },
     }, {
       name: 'save_skill',
-      description: `Save how to do something as a skill, so next time you can follow it: when ${userName} says "remember how to do this" (or "save that as a skill"), or when a skill you used had a step that was wrong or missing (save it again under the same name, corrected). name: 2 to 5 words; the same name replaces that skill. description: one line saying when to use it. steps: short numbered steps that worked, with the exact app, menu, site or command names, and no passwords, keys or personal details.`,
+      description: `Save how to do something as a skill, to follow next time: when ${userName} says "remember how to do this" (or "save that as a skill"), or when a skill you used had a step that was wrong or missing (save it again under the same name, corrected). name: 2 to 5 words; the same name replaces that skill. description: one line saying when to use it. steps: short numbered steps that worked, with the exact app, menu, site or command names, and no passwords, keys or personal details.`,
       parameters: z.object({ name: z.string().min(1).max(60), description: z.string().min(1).max(200), steps: z.string().min(1).max(6000) }),
       execute: async (args) => {
         const s = await saveSkill(args);
@@ -1233,7 +1233,7 @@ A drawing stays until the user clears it or the window changes; your next drawin
     }] : []),
     ...(focus ? [{
       name: 'start_focus',
-      description: `Start a focus block when ${userName} wants to focus or work without distractions for a while ("focus for 45 minutes", "help me stay on task"). While it runs you look at the window in front every 20 seconds and get a note when they stay on a distraction (from their list: YouTube, Reddit, games and so on), so you can nudge them back. minutes: 5 to 240 (25 if they don't say). task: what they're working on, if they said. Starting one replaces a running block.`,
+      description: `Start a focus block when ${userName} wants to focus or work without distractions for a while ("focus for 45 minutes", "help me stay on task"). While it runs you look at the window in front every 20 seconds and get a note when they stay on a distraction (from their list: YouTube, Reddit, games…), so you can nudge them back. minutes: 5 to 240 (25 if they don't say). task: what they're working on, if they said. Starting one replaces a running block.`,
       parameters: z.object({ minutes: z.number().optional(), task: z.string().max(120).optional() }),
       execute: async ({ minutes, task }) => focus.start(minutes, task),
     }, {

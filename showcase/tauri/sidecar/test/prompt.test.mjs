@@ -63,9 +63,9 @@ const drawText = tools.slice(tools.indexOf("name: 'draw',"), tools.indexOf("name
 for (const k of ['bars (bars [{label, value, tone}], unit)', 'table (columns [headings], rows [[one cell per column]]', 'flow (nodes [{id, text, shape: box|round|diamond, tone}], links [{from, to, label, flow}]', 'map (region:', 'math (steps [{tex, note}])',
   'geometry (vertices [{id, x, y}]', 'quiz (questions [{text, options: 2 to 4, answer: the right option word for word, explain}]', 'motion {do: spin|orbit|slide|pulse', 'labels [{text, x, y}]'])
   assert.ok(drawText.includes(k), `the draw tool describes: ${k}`);
-assert.match(drawText, /only after see_photo has shown you that same picture/, 'labels come after a look');
-assert.match(drawText, /their score comes to you with their next message, so say a line and stop: never ask the questions in words too, or ask them for their answers or score\./, 'a quiz never asks for the score');
-assert.match(drawText, /your reply after draw never repeats or rephrases it \(no restating the steps\)/, 'beat lines are not said again');
+assert.match(drawText, /only after see_photo showed you that picture/, 'labels come after a look');
+assert.match(drawText, /their score reaches you next message, so say a line and stop: never ask them in words too, or for their answers\./, 'a quiz never asks for the score');
+assert.match(drawText, /spoken as that beat draws; your reply never repeats it\./, 'beat lines are not said again');
 // A quiz answered on screen reaches the model with the next message, once, and never from an older conversation.
 assert.match(side, /m\.type === 'quiz_done'\) onQuizDone\(/, 'the overlay reports a finished quiz');
 assert.match(side, /const onScreen = \[takeQuizNote\(\), ink\.listNote\(\)\]\.filter\(Boolean\)\.join\(' '\);[^]{0,400}?const stamped = `\[\$\{stampNow\(\)\}\] \$\{text\}\$\{onScreen \? `\\n\(\$\{onScreen\}\)` : ''\}/, 'the score, and lists changed on their cards (#115), ride along with their next message');
@@ -102,8 +102,8 @@ assert.match(side, /search the web \(web_search\) and read pages \(web_fetch, wi
 assert.ok(!/fetch_url/.test(side), 'no fetch_url left in the prompt');
 // Scheduled jobs: the memory rule points jobs to schedule_job, whose description tells them from reminders.
 assert.match(side, /Work done for them on a schedule is a job \(schedule_job\), not a reminder\./, 'the prompt tells jobs from reminders');
-assert.match(tools, /Unlike remember_commitment \(a nudge for \$\{userName\} to do something themselves\), the agent does the work/, 'schedule_job says how it differs');
-assert.match(tools, /One saved item covers the whole series: never save one per day\./, 'repeat rules live in remember_commitment');
+assert.match(tools, /Unlike remember_commitment \(a nudge for \$\{userName\} to do it themselves\), the agent does the work at that time/, 'schedule_job says how it differs');
+assert.match(tools, /One item covers the whole series: never one per day\./, 'repeat rules live in remember_commitment');
 assert.match(side, /Scheduled jobs \(update_job changes them\)/, 'the memory section lists the jobs');
 // Learned skills: the index rides in the memory section, and the prompt says when to read, save and fix one.
 assert.match(side, /Skills you've learned \(use_skill reads the steps\)/, 'the memory section lists the skills');

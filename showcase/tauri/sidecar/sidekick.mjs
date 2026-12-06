@@ -60,13 +60,13 @@ import { handoffNote } from './quote.mjs';
 import { DELEGATE_MODES, SUBAGENTS, activeCrew, crewText, delegateNote, findSubagent } from './subagents.mjs';
 import { JOB_KINDS, findModelByName, findModelMention, hybridOn, isChitchat, jobKinds, kindOfTool, parseSpec, pickHeavy } from './route.mjs';
 import { becauseOf, createLimits, firstFree, isQuota, limitFrom, untilWords } from './limits.mjs';
-import { SLOTS, isSetting, resolveEffort } from './effort.mjs';
+import { SLOTS, effortSetting, isSetting, resolveEffort } from './effort.mjs';
 import { pickNotch } from './notch.mjs';
 import { cleanVoiceId, DEFAULT_VOICE, FISH_CHOICES, FREE_MODEL, pickFishModel } from './fish.mjs';
 import { agentId as fishAgentId } from './fishsync.mjs';
 import { makeEscalateHandler } from './fishbridge.mjs';
 import { breakdown, createTurnMetrics } from './turnmetrics.mjs';
-import { filterTools } from './voicegroups.mjs';
+import { filterTools, listSignature } from './voicegroups.mjs';
 import { GEMINI_CHOICES, GEMINI_DEFAULT_VOICE, GEMINI_LOOK_VOICES, GEMINI_MODEL, GEMINI_VOICES } from './gemini.mjs';
 import { createSecrets, retryLoad, runInput } from './secrets.mjs';
 import { showTrayIcon } from './wintray.mjs';
@@ -1096,6 +1096,29 @@ async function agentModel(override) {
   };
 }
 let agentRoute = null;
+// El mensaje del turno en curso: makeAgent se construye antes de tenerlo, y decide con él qué herramientas viajan.
+let turnText = '';
+
+// Qué herramientas viajan este turno: la base, más el grupo que el mensaje nombre. Medido: las completas pesan 33 KB
+// y `draw` sola es más de la mitad, así que en un turno hablado solo viaja si el mensaje pide dibujo.
+function turnTools() {
+  return config.lite ? tools.filter((t) => LITE_TOOLS.has(t.name)) : filterTools(tools, turnText, { voice: turnSpoken });
+}
+
+// Con qué se construyó el agente que hay ahora. Un agente guarda sus herramientas y su esfuerzo, así que sin esto el
+// conjunto del primer turno gobernaba todos los siguientes: el turno que pedía dibujo no lo recibía.
+let agentKey = '';
+
+// El esfuerzo que se le pasó de verdad al agente que hay ahora (null = no piensa). Se registra en turn_metrics para
+// que la latencia de un turno se pueda comparar sabiendo qué se envió, en vez de suponerlo.
+let agentThinking;
+
+// Lo que necesita el agente para este turno: el mismo conjunto y el mismo esfuerzo.
+function turnKey() {
+  return `${turnSpoken ? 'v' : 'w'}|${routed?.slot ?? 'default'}|${listSignature(turnTools())}`;
+}
+// Si el turno se habla: en voz, el dibujo solo viaja cuando el mensaje lo pide (su esquema es el 69 % del payload).
+let turnSpoken = false;
 // The chat's thinking level (null: off); side calls never think harder than this.
 const CHAT_THINKING = process.env.JARVIS_THINKING === 'off' ? null : process.env.JARVIS_THINKING || 'low';
 // How hard a model thinks: the effort set for its slot (the default, a heavy job, a backup), within what it supports.
@@ -1103,22 +1126,22 @@ const levelsOf = (provider, model) => { try { return [...getSupportedThinkingLev
 function thinkingFor(slot, provider, model) {
   const m = getModel(model);
   if (!m?.supportsThinking) return undefined;
-  const setting = config.efforts?.[slot] ?? '', supported = levelsOf(provider, model);
+  const setting = effortSetting({ slot, voice: turnSpoken, efforts: config.efforts }), supported = levelsOf(provider, model);
   // No list of levels (a local model): as before, the app's default unless they turned it off.
   if (!supported.length) return setting === 'off' ? undefined : (setting || CHAT_THINKING) ?? undefined;
   return resolveEffort(setting, supported, CHAT_THINKING) ?? undefined;
 }
 function makeAgent(cc) {
   const m = getModel(config.model);
+  agentThinking = thinkingFor(routed?.slot ?? 'default', config.provider, config.model);
   controller = new AbortController();
   const prior = forProvider(session?.messages ?? [], session?.provider, config.provider);
   if (session) { session.provider = config.provider; session.model = config.model; }
   agentRoute = cc ? 'claude-code' : 'api';
   // What the tools cost on the wire, once per rebuilt agent: count, description bytes and JSON Schema bytes.
   // JARVIS_TRACE=1 also logs each tool's own split, to see which ones carry the weight (tools.mjs).
-  // Qué herramientas viajan este turno: voz base + dibujo, más el grupo que el mensaje nombre. Medido: las 31
-  // completas pesan 33 KB y `draw` sola es más de la mitad; esto quita ~23 % sin obligar a activar nada después.
-  const sentTools = config.lite ? tools.filter((t) => LITE_TOOLS.has(t.name)) : filterTools(tools, text);
+  const sentTools = turnTools();
+  agentKey = turnKey();
   try {
     const parts = sentTools.map((t) => {
       const description = String(t.description ?? '');
@@ -1148,7 +1171,7 @@ function makeAgent(cc) {
       touchFacts(lastFactIds);
       return out;
     },
-    thinking: thinkingFor(routed?.slot ?? 'default', config.provider, config.model),
+    thinking: agentThinking,
     signal: controller.signal,
   };
   if (cc) {
@@ -1286,7 +1309,9 @@ const syncSession = () => {
   // keeps hitting. Repeated results become a reference line; the newest copy stays whole.
   session.messages = trimToolResults(forDisk(withoutLive(agent.getMessages())));
   // The turn is over: close its line with the bytes it carried, split by component.
-  metrics.end({ bytes: breakdown(session.messages, { system: system(), toolsBytes: toolsOnWire.bytes, toolsCount: toolsOnWire.count }) });
+  // El esfuerzo va en la línea: sin él no se puede comprobar que un turno hablado piensa menos que uno escrito, y
+  // comparar latencias sin saber qué se envió es comparar modelos distintos y llamarlo mejora.
+  metrics.end({ bytes: breakdown(session.messages, { system: system(), toolsBytes: toolsOnWire.bytes, toolsCount: toolsOnWire.count }), effort: agentThinking ?? null, spoken: turnSpoken });
   session.lastActiveAt = Date.now();
   if (pendingFold?.session === session) applyPendingFold(); else saveSession(session);
 };
@@ -1516,6 +1541,7 @@ async function readyAgent() {
   if (!session) { session = newSession(config.provider, config.model); liveBlocks.clear(); agent = null; pruneSessions(); }
   if (agentStale && agent) { agent = null; }
   agentStale = false;
+  if (agent && agentKey !== turnKey()) agent = null; // otras herramientas u otro esfuerzo: se rehace
   let cc;
   try { cc = await claudeCodeRoute(); } catch (e) { return aloud(problem('reply', e, { who: PROVIDER_LABELS[config.provider] })); }
   if (agent && agentRoute !== (cc ? 'claude-code' : 'api')) agent = null; // signed in or out of Claude meanwhile
@@ -1633,6 +1659,8 @@ async function prompt(text, image = null, note = '', byVoice = false, news = nul
   if (retrying) { retryInfo = retrying; if (session?.messages?.at(-1)?.role === 'user') session.messages.pop(); agent = null; }
   const handoff = routeForTurn(turnWords || '(system)');
   if (retrying) retryInfo = null;
+  turnText = text; // qué herramientas viajan este turno lo decide lo que dijo la persona
+  turnSpoken = !silent && VOICE_ON();
   const notReady = await readyAgent();
   // Told once its turn starts, however it goes: the corner and the live state still have the result, so no retries.
   desk.started(news);
