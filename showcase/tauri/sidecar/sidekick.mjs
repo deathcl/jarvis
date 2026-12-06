@@ -45,7 +45,9 @@ import { KEY_NAME as SYNC_KEY, MIN_PASSPHRASE, checkFolder, folderReady, merge a
 import { EMOTES, EchoFilter, ReplyStream, ThoughtFilter } from './reply.mjs';
 import { downloadModel, fetchModelOnStart, isReady, modelDir, sizeLabel, totalBytes } from './voicemodel.mjs';
 import { installSupertonic, isInstalled as supertonicInstalled } from './supertonicmodel.mjs';
+import { installPhonon, isInstalled as phononInstalled } from './phononmodel.mjs';
 import { availableVoices, SUPERTONIC_DEFAULT_VOICE, SUPERTONIC_SPEED, SUPERTONIC_VOICE_NAMES } from './supertonicvoice.mjs';
+import { PHONON_TEMPERATURE, availableVoices as phononVoiceList, isCheckpoint as phononReady } from './phononvoice.mjs';
 import { SLOW_TOOLS, copyText, createTools, expand, fitImage, imageBlock, oneYesNoAtATime, winOpen } from './tools.mjs';
 import { makePiAcpTool } from './pi-acp.mjs';
 import { describeMarks } from './marks.mjs';
@@ -160,8 +162,9 @@ const DEFAULTS = {
   liveModel: DEFAULT_LIVE_MODEL, // the Gemini Live model
   replies: 'text', // 'voice': spoken (with Fish Audio or Gemini) as well as shown
   speechLang: 'es-ES', // macOS recognition; saved choices, including 'auto', override this default
-  tts: 'fish', // which one speaks: fish, gemini or local supertonic
+  tts: 'phonon', // which one speaks: phonon (bundled local voice), supertonic, fish or gemini
   supertonicVoice: SUPERTONIC_DEFAULT_VOICE, supertonicSpeed: SUPERTONIC_SPEED,
+  phononVoice: '', phononTemperature: PHONON_TEMPERATURE, // '' = the first voice file found
   fishModel: FISH_CHOICES[0].id, // Drama 3 (most expressive), S2.1 Pro (natural pace, cheaper) or S3 Pro Free
   fishVoice: '', // a Fish Audio voice the user picked on fish.audio (its id), for every look; '' = each look's own voice
   geminiVoices: {}, // look → the Gemini voice it speaks in, where picked in the setup guide or the panel (else GEMINI_LOOK_VOICES)
@@ -285,6 +288,7 @@ const TTS = {
   gemini: { id: 'gemini', name: 'Gemini', secret: 'gemini-tts', site: 'aistudio.google.com' },
   // On this computer: no key, never falls back to a paid service when it isn't running.
   supertonic: { id: 'supertonic', name: 'Supertonic', local: true },
+  phonon: { id: 'phonon', name: 'Phonon', local: true },
 };
 const tts = () => TTS[config.tts] ?? TTS.fish;
 // Which have a key to speak with: 'own' (saved for the voice), 'shared' (Gemini only: the AI's Gemini key, from the
@@ -336,10 +340,15 @@ async function syncGeminiVoiceKey() {
 }
 const supertonicVoice = () => availableVoices().includes(config.supertonicVoice) ? config.supertonicVoice : SUPERTONIC_DEFAULT_VOICE;
 const supertonicSpeed = () => typeof config.supertonicSpeed === 'number' && Number.isFinite(config.supertonicSpeed) && config.supertonicSpeed >= 1 && config.supertonicSpeed <= 1.4 ? config.supertonicSpeed : SUPERTONIC_SPEED;
+// Phonon's voices are files, not names: any `.safetensors` dropped beside the app works with any checkpoint.
+const phononVoiceIds = () => phononVoiceList().map((v) => v.id);
+const phononVoice = () => phononVoiceIds().includes(config.phononVoice) ? config.phononVoice : (phononVoiceIds()[0] ?? '');
+const phononTemperature = () => typeof config.phononTemperature === 'number' && Number.isFinite(config.phononTemperature) && config.phononTemperature > 0 && config.phononTemperature <= 1.5 ? config.phononTemperature : PHONON_TEMPERATURE;
 // Point the speaker at a service, with its voice and model. Its key is set after (a change of service clears it).
 function aimSpeaker(id) {
   speech.setProvider(id);
   if (id === 'supertonic') { speech.setSupertonicVoice(supertonicVoice()); speech.setSupertonicSpeed(supertonicSpeed()); return; }
+  if (id === 'phonon') { speech.setPhononVoice(phononVoice()); speech.setPhononTemperature(phononTemperature()); return; }
   if (id === 'gemini') { speech.setVoice(geminiVoice()); speech.setModel(config.geminiModel); }
   else { speech.setVoice(lookVoice()); speech.setModel(config.fishModel); }
 }
@@ -2028,7 +2037,7 @@ function speakLine(text, mood = 'happy') {
 async function setTts(id) {
   if (!TTS[id] || id === tts().id) return;
   await voiceKeysLoaded;
-  if (id === 'supertonic' && voiceModeOf(config) === 'live') {
+  if ((id === 'supertonic' || id === 'phonon') && voiceModeOf(config) === 'live') {
     config.voiceModeBeforeLocal = 'live';
     if (fishCallOpenInPage) fishAskPage(false);
     liveCall.hangUp('switch');
@@ -2619,6 +2628,8 @@ function panelState() {
     geminiModel: config.geminiModel, geminiModels: GEMINI_CHOICES,
     supertonicVoice: supertonicVoice(), supertonicSpeed: supertonicSpeed(),
     supertonicVoices: availableVoices().map((id) => ({ id, name: Object.hasOwn(SUPERTONIC_VOICE_NAMES, id) ? SUPERTONIC_VOICE_NAMES[id] : id })),
+    phononVoice: phononVoice(), phononTemperature: phononTemperature(), phononReady: phononReady(),
+    phononVoices: phononVoiceIds().map((id) => ({ id })),
     voice: VOICE_OK ? {
       on: !!config.voice, lang: MAC ? speechLangId() : 'auto', langOnline: MAC && langInfo && langInfo.id === speechLangId() ? langInfo.online : null, keys: HOTKEYS_OK ? talkSymbols() : null, ready: voiceReady(), mac: MAC, mute: config.muteWhileTalking !== false, autoListen: !!config.autoListen, listenEvery: !!config.listenEvery, listenSecs: listenSecs(), listenChoices: LISTEN_SECS, snoozeListen: !!config.snoozeListen, wake: WAKE_OK, wakeWord: !!config.wakeWord, wakeName: wakeName(config),
       // The mic picker: what the voice helper lists, the pick ('' is automatic) and the mic automatic uses now.
@@ -2676,7 +2687,7 @@ const fishAskPage = (want) => {
 };
 const fishCallVisible = () => fishCallOpenInPage;
 function liveAvail(force = false) {
-  const on = liveTalk() && tts().id !== 'supertonic';
+  const on = liveTalk() && tts().id !== 'supertonic' && tts().id !== 'phonon';
   const fish = on && tts().id === 'fish' && hasVoiceKey('fish');
   // `fish` va SIEMPRE en la clave: si solo entrara cuando hay id, pasar de fish=false a fish=true sin id no
   // cambiaria la clave, no se reemitiria, y la página se quedaria abriendo Gemini aunque la voz sea la de Fish.
@@ -2729,6 +2740,20 @@ async function installSupertonicOnStart() {
   }
 }
 
+// Phonon viaja igual: se copia una vez al primer arranque. En desarrollo no hay paquete y se usa el material del
+// repo (`.phsrc/`), sin copiar nada.
+async function installPhononOnStart() {
+  if (phononInstalled()) return;
+  const from = process.env.APP_ROOT ? path.join(process.env.APP_ROOT, 'models', 'phonon') : null;
+  if (!from || !fs.existsSync(from)) { logLine('phonon_model', { phase: 'skip', why: from ? 'not-bundled' : 'no-app-root' }); return; }
+  try {
+    const r = await installPhonon(from, { onProgress: ({ done, total }) => logLine('phonon_model', { phase: 'copy', done, total }) });
+    logLine('phonon_model', { phase: r.ok ? 'ready' : 'failed', ...(r.reason ? { why: r.reason } : {}), ...(r.bytes ? { bytes: r.bytes } : {}), ...(r.voices != null ? { voices: r.voices } : {}) });
+  } catch (e) {
+    logLine('phonon_model', { phase: 'error', message: String(e?.message ?? e).slice(0, 160) });
+  }
+}
+
 async function getVoiceModel() {
   if (!NEEDS_MODEL || voiceReady() || voiceModel.status === 'downloading') return;
   Object.assign(voiceModel, { status: 'downloading', error: null });
@@ -2759,6 +2784,7 @@ const startVoiceDownload = () => {
   say(`Descargando mi voz (${sizeLabel()}, solo esta vez). Te aviso cuando esté lista.`, 'happy');
   getVoiceModel();
   installSupertonicOnStart().catch(() => {}); // en paralelo: no bloquea la voz
+  installPhononOnStart().catch(() => {});
 };
 const PRIVACY = { microphone: 'Privacy_Microphone', speech: 'Privacy_SpeechRecognition' };
 // The mics the voice helper last listed (asked whenever the panel opens), and the pick sent to it ('' is automatic).
@@ -2987,6 +3013,14 @@ async function onMenu(id, via) {
   else if (id.startsWith('supertonicvoice:')) {
     const voice = id.slice('supertonicvoice:'.length);
     if (availableVoices().includes(voice)) { config.supertonicVoice = voice; saveConfig(); speech.setSupertonicVoice(voice); menu(); }
+  }
+  else if (id.startsWith('phononvoice:')) {
+    const voice = id.slice('phononvoice:'.length);
+    if (phononVoiceIds().includes(voice)) { config.phononVoice = voice; saveConfig(); speech.setPhononVoice(voice); menu(); }
+  }
+  else if (id.startsWith('phonontemperature:')) {
+    const value = id.slice('phonontemperature:'.length), t = Number(value);
+    if (value.trim() && Number.isFinite(t) && t > 0 && t <= 1.5) { config.phononTemperature = t; saveConfig(); speech.setPhononTemperature(t); menu(); }
   }
   else if (id.startsWith('supertonicspeed:')) {
     const value = id.slice('supertonicspeed:'.length), speed = Number(value);

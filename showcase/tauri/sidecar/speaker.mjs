@@ -14,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_VOICE, FISH_MODELS, FREE_MODEL, FishVoice, RATE, fishAccount } from './fish.mjs';
 import { SupertonicVoice, SUPERTONIC_DEFAULT_VOICE, SUPERTONIC_SPEED } from './supertonicvoice.mjs';
+import { PhononVoice, PHONON_TEMPERATURE, availableVoices as phononVoices } from './phononvoice.mjs';
 import { cueFeel } from './speech.mjs';
 import { GEMINI_DEFAULT_VOICE, GEMINI_MODEL, GEMINI_MODELS, GEMINI_PITCH, GEMINI_RATE, GeminiVoice, geminiAccount } from './gemini.mjs';
 
@@ -81,7 +82,7 @@ export function voiceProblemText(what, name) {
 }
 
 // beatStore: { read(name), write(name, data) }, where beats made here are kept between runs (none: made again each run).
-export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, FishVoiceImpl = FishVoice, account = fishAccount, providers = {}, beatPhrases = SPANISH_BEATS, bundled = bundledBeats(), beatStore = null, SupertonicVoiceImpl = SupertonicVoice, prewarmMs = PREWARM_MS }) {
+export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, FishVoiceImpl = FishVoice, account = fishAccount, providers = {}, beatPhrases = SPANISH_BEATS, bundled = bundledBeats(), beatStore = null, SupertonicVoiceImpl = SupertonicVoice, PhononVoiceImpl = PhononVoice, phononVoiceDir = null, prewarmMs = PREWARM_MS }) {
   const all = { ...PROVIDERS, fish: { ...PROVIDERS.fish, Voice: FishVoiceImpl, account }, ...providers };
   let P = all.fish; // the service in use
   let key = null, voice = P.defaultVoice, pref = P.pick ?? P.models[0], model = pref, seq = 0, current = null, checking = null;
@@ -174,11 +175,15 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
   }
 
   let superOn = false, superVoice = SUPERTONIC_DEFAULT_VOICE, superSpeed = SUPERTONIC_SPEED, localVoice = null;
+  // Both local voices are bundled and need no key. `localKind` says which one speaks; the panel's picker sets it.
+  let localKind = 'phonon';
+  const phononList = phononVoices(phononVoiceDir ?? undefined);
+  let phononVoice = phononList[0]?.file ?? null, phononTemperature = PHONON_TEMPERATURE;
   function startLocal() {
     stopAll();
-    const provider = 'supertonic';
+    const provider = localKind;
     const id = `s${++seq}`, said = [], t0 = Date.now();
-    let heard = false, done = false, v = null;
+    let heard = false, done = false, v = null, saidAt = 0;
     const finish = (whole = false) => {
       if (done) return;
       done = true;
@@ -188,26 +193,27 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
     };
     const me = {
       id,
-      say(s) { if (done) return; said.push(s); v.say(s); },
+      say(s) { if (done) return; if (!saidAt) saidAt = Date.now(); said.push(s); v.say(s); },
       beat() { return false; },
       end() { if (!done) v.end(); },
       abort() { if (done) return; done = true; v?.abort(); if (current === me) { current = null; localVoice = null; } },
     };
-    v = new SupertonicVoiceImpl({
-      voice: superVoice, speed: superSpeed,
-      onAudio: (pcm, rate) => {
-        if (done) return;
-        if (!heard) { heard = true; log('speech_first_audio', { id, provider, ms: Date.now() - t0 }); }
-        emit({ kind: 'speech', id, rate, pcm: Buffer.from(pcm.buffer, pcm.byteOffset, pcm.byteLength).toString('base64') });
-      },
-      onEnd: () => finish(true),
-      onError: (err) => {
-        if (done) return;
-        log('speech_error', { id, provider, heard: !!err.heard, reason: err.reason, message: err.message });
-        if (!heard) onProblem({ provider, reason: err.reason ?? 'error', message: err.message });
-        finish();
-      },
-    });
+    const onAudio = (pcm, rate) => {
+      if (done) return;
+      // `ms` counts from the reply's start, so it carries the model's time to the first sentence too. `fromSay` is
+      // the voice's own number: from the sentence handed to it to the first audio. Only the second one measures TTS.
+      if (!heard) { heard = true; log('speech_first_audio', { id, provider, ms: Date.now() - t0, fromSay: saidAt ? Date.now() - saidAt : null }); }
+      emit({ kind: 'speech', id, rate, pcm: Buffer.from(pcm.buffer, pcm.byteOffset, pcm.byteLength).toString('base64') });
+    };
+    const onError = (err) => {
+      if (done) return;
+      log('speech_error', { id, provider, heard: !!err.heard, reason: err.reason, message: err.message });
+      if (!heard) onProblem({ provider, reason: err.reason ?? 'error', message: err.message });
+      finish();
+    };
+    v = localKind === 'phonon'
+      ? new PhononVoiceImpl({ voice: phononVoice, temperature: phononTemperature, onAudio, onEnd: () => finish(true), onError })
+      : new SupertonicVoiceImpl({ voice: superVoice, speed: superSpeed, onAudio, onEnd: () => finish(true), onError });
     log('speech_start', { id, provider });
     v.open?.(); // opening costs a moment: do it while the model thinks
     localVoice = v;
@@ -374,16 +380,34 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
       });
     },
     setVoice(v) { if ((v || P.defaultVoice) !== voice) { beats = new Map(); good = null; } voice = v || P.defaultVoice; if (key) warm(); },
-    setSupertonicVoice(id) { superVoice = id; if (localVoice) localVoice.voice = id; },
-    setSupertonicSpeed(n) { superSpeed = n; if (localVoice) localVoice.speed = n; },
-    // Fish Audio, Gemini or Supertonic. Starts clean: the key, voice and model are the old service's, so set them again after.
+    setSupertonicVoice(id) { superVoice = id; if (localVoice && localKind === 'supertonic') localVoice.voice = id; },
+    setSupertonicSpeed(n) { superSpeed = n; if (localVoice && localKind === 'supertonic') localVoice.speed = n; },
+    // Phonon's voice is a file, not a name: the checkpoint carries no voices of its own, the `.safetensors` do.
+    phononVoices() { return phononList.map(({ id, file }) => ({ id, file })); },
+    setPhononVoice(id) {
+      const found = phononList.find((v) => v.id === id || v.file === id);
+      if (!found) return false;
+      phononVoice = found.file;
+      if (localVoice && localKind === 'phonon') localVoice.voice = found.file;
+      return true;
+    },
+    setPhononTemperature(n) {
+      const t = Number(n);
+      if (!Number.isFinite(t) || t <= 0) return false;
+      phononTemperature = t;
+      if (localVoice && localKind === 'phonon') localVoice.temperature = t;
+      return true;
+    },
+    get phononVoice() { return phononList.find((v) => v.file === phononVoice)?.id ?? null; },
+    // Fish Audio, Gemini, or a bundled local voice (Phonon or Supertonic). Starts clean: the key, voice and model
+    // are the old service's, so set them again after.
     setProvider(id) {
       const p = all[id];
       dropPrewarm(); // a socket opened for the old service is never used for the new one
-      if (id === 'supertonic') {
-        if (superOn) return;
-        if (key) stopAll();
-        superOn = true; key = null; checking = null; warming = null; beats = new Map();
+      if (id === 'phonon' || id === 'supertonic') {
+        if (superOn && localKind === id) return;
+        if (key || superOn) stopAll();
+        localKind = id; superOn = true; key = null; checking = null; warming = null; beats = new Map();
         return;
       }
       if (!p || (p === P && !superOn)) return;
@@ -391,7 +415,7 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
       superOn = false; P = p; key = null; checking = null; warming = null; beats = new Map();
       voice = p.defaultVoice; pref = p.pick ?? p.models[0]; model = pref; good = null;
     },
-    get provider() { return superOn ? 'supertonic' : P.id; },
+    get provider() { return superOn ? localKind : P.id; },
     get ready() { return beats.size + beatPhrases.filter((p) => !beats.has(p) && shipped()?.has(p)).length; },
     get model() { return model; },
     get on() { return superOn || !!key; },

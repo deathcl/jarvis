@@ -316,7 +316,7 @@ html, body { height: 100%; background: transparent; }
 .effort { --t: 12px; display: grid; gap: 6px; min-width: 0; container-type: inline-size; }
 .effort-none { margin: 0; font-size: var(--t-small); line-height: 1.4; color: var(--ink-3); }
 /* The slider: a slim track in the accent, filled up to the stop (--p, 0 to 1); the thumb is a small square. */
-.effort-range { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 16px; margin: 0; padding: 0; background: transparent; cursor: pointer; }
+.effort-range { --t: 12px; appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 16px; margin: 0; padding: 0; background: transparent; cursor: pointer; }
 .effort-range:focus { outline: none; }
 /* Not the text fields' padding (.body input): the track runs the full width. */
 .body .effort-range { padding: 0; }

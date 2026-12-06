@@ -63,4 +63,12 @@ if [ "$MODE" != "dev" ] && [ -d ../tauri/sidecar/.stsrc ]; then
   cp -R ../tauri/sidecar/.stsrc/onnx ../tauri/sidecar/.stsrc/voice_styles dist/models/supertonic/
   echo "supertonic models bundled: $(du -sh dist/models/supertonic | cut -f1)"
 fi
+# Phonon's checkpoint travels the same way (about 75 MB: q8 weights, tokenizer, config) plus the voice files. In dev
+# the sidecar falls back to .phsrc/ and voces/, so nothing is copied.
+if [ "$MODE" != "dev" ] && [ -d ../tauri/sidecar/.phsrc ]; then
+  mkdir -p dist/models/phonon/voices
+  cp ../tauri/sidecar/.phsrc/model.q8.gguf ../tauri/sidecar/.phsrc/tokenizer.json ../tauri/sidecar/.phsrc/config.json dist/models/phonon/
+  if [ -d ../tauri/sidecar/.phsrc/voices ]; then cp ../tauri/sidecar/.phsrc/voices/*.safetensors dist/models/phonon/voices/ 2>/dev/null || true; fi
+  echo "phonon model bundled: $(du -sh dist/models/phonon | cut -f1)"
+fi
 if [ "$MODE" = "dev" ]; then cargo build; else cargo tauri build ${TAURI_BUNDLES:+--bundles $TAURI_BUNDLES} "$@"; fi

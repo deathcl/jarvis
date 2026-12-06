@@ -867,11 +867,13 @@
     return g;
   }
   const GEMINI_STYLES = { Zephyr: 'Brillante', Puck: 'Alegre', Charon: 'Informativa', Kore: 'Firme', Fenrir: 'Entusiasta', Leda: 'Juvenil', Orus: 'Firme', Aoede: 'Desenfadada', Callirrhoe: 'Relajada', Autonoe: 'Brillante', Enceladus: 'Aireada', Iapetus: 'Clara', Umbriel: 'Relajada', Algieba: 'Suave', Despina: 'Suave', Erinome: 'Clara', Algenib: 'Rasposa', Rasalgethi: 'Informativa', Laomedeia: 'Alegre', Achernar: 'Suave', Alnilam: 'Firme', Schedar: 'Uniforme', Gacrux: 'Madura', Pulcherrima: 'Directa', Achird: 'Amable', Zubenelgenubi: 'Casual', Vindemiatrix: 'Gentil', Sadachbia: 'Animada', Sadaltager: 'Experta', Sulafat: 'Cálida' };
-  const TTS_NAMES = { fish: 'Fish Audio', gemini: 'Gemini', supertonic: 'Supertonic' };
+  const TTS_NAMES = { phonon: 'Phonon', fish: 'Fish Audio', gemini: 'Gemini', supertonic: 'Supertonic' };
+  // Bundled with the app: no key, no account, nothing to pay.
+  const LOCAL_TTS = new Set(['phonon', 'supertonic']);
   function speakingPage() {
     // The service that speaks, each with its own key: Fish Audio's voice is the look's and it has models to pick
     // from; Gemini has a list of voices and two models; Supertonic runs locally without a key.
-    const tts = TTS_NAMES[state.tts] ? state.tts : 'fish', T = TTS_NAMES[tts], hasKey = tts === 'supertonic' || !!state[`${tts}Key`];
+    const tts = TTS_NAMES[state.tts] ? state.tts : 'fish', T = TTS_NAMES[tts], hasKey = LOCAL_TTS.has(tts) || !!state[`${tts}Key`];
     // Gemini can speak with the key the AI already has (the Model page), until the voice gets one of its own.
     const shared = tts === 'gemini' && hasKey && !!state.geminiShared;
     return [
@@ -885,9 +887,22 @@
         }, 'replies', { text: 'Respondo solo por escrito.', voice: `También digo mis respuestas en voz alta con la voz de abajo${hasKey ? '' : `. Necesita una clave de ${T}`}.` }),
         el('p', { className: 'sub', textContent: 'Proveedor de voz' }),
         picks('Proveedor de voz', Object.entries(TTS_NAMES), tts, (x) => {
-          if (x !== 'supertonic' && !state[`${x}Key`]) { ui.key = x; note(`Añade una clave de ${TTS_NAMES[x]} para oírme hablar.`); } // its key field opens with it
+          if (!LOCAL_TTS.has(x) && !state[`${x}Key`]) { ui.key = x; note(`Añade una clave de ${TTS_NAMES[x]} para oírme hablar.`); } // its key field opens with it
           act(`tts:${x}`);
-        }, 'tts', { fish: 'Una voz expresiva para cada apariencia. Se cobra en tu cuenta de Fish Audio.', gemini: 'Las voces de Google: elige una de las 30 disponibles. Se cobra en tu cuenta de Google AI Studio.', supertonic: 'Voz local sin clave. Necesita los modelos en este equipo.' }),
+        }, 'tts', { phonon: 'Voz local sin clave, incluida con la app. La más rápida: empieza a hablar en torno a una décima de segundo.', fish: 'Una voz expresiva para cada apariencia. Se cobra en tu cuenta de Fish Audio.', gemini: 'Las voces de Google: elige una de las 30 disponibles. Se cobra en tu cuenta de Google AI Studio.', supertonic: 'Voz local sin clave. Necesita los modelos en este equipo.' }),
+        tts === 'phonon' ? el('div', { className: 'reveal', 'data-anim': 'phonon-voice' },
+          el('p', { className: 'sub', textContent: state.phononVoices?.length ? 'Voz de Phonon' : 'Phonon no encontró ninguna voz' }),
+          state.phononVoices?.length ? el('span', { className: 'px field select' },
+            el('select', { 'aria-label': 'Voz de Phonon', 'data-k': 'phononvoice', on: { change: (e) => act(`phononvoice:${e.target.value}`) } },
+              state.phononVoices.map((v) => el('option', { value: v.id, textContent: v.id, selected: v.id === state.phononVoice }))))
+            : el('p', { className: 'why', textContent: 'Deja un archivo .safetensors de voz en la carpeta voces, junto a la app.' }),
+          el('p', { className: 'sub', textContent: `Expresividad: ${(state.phononTemperature ?? 0.3).toFixed(2)}` }),
+          el('input', { type: 'range', className: 'effort-range', min: 0.1, max: 1.2, step: 0.05, value: state.phononTemperature ?? 0.3,
+            'data-k': 'phonontemperature', 'aria-label': 'Expresividad de Phonon', on: {
+              input: (e) => { state.phononTemperature = Number(e.target.value); e.target.previousElementSibling.textContent = `Expresividad: ${state.phononTemperature.toFixed(2)}`; },
+              change: (e) => act(`phonontemperature:${e.target.value}`),
+            } }),
+        ) : null,
         tts === 'supertonic' ? el('div', { className: 'reveal', 'data-anim': 'supertonic-voice' },
           el('p', { className: 'sub', textContent: 'Voz de Supertonic' }),
           el('span', { className: 'px field select' },
@@ -929,12 +944,12 @@
             : 'Vacío: cada apariencia usa su propia voz. Pega el ID de una voz en español de fish.audio para oírla en todas.' }),
           state.fishVoice ? el('button', { type: 'button', className: 'link', on: { click: () => act('fishvoice:') }, textContent: 'Volver a las voces de las apariencias' }) : null,
         ) : null,
-        tts === 'supertonic' ? null : el('div', { className: 'setting' },
+        LOCAL_TTS.has(tts) ? null : el('div', { className: 'setting' },
           el('span', {}, `Clave de ${T}`, el('small', { textContent: shared ? 'Compartida con la página Modelo' : hasKey ? `Guardada en ${where()}` : 'Necesaria para las respuestas de voz' })),
           el('span', { className: 'row-btns' },
             link(ui.key === tts ? 'Cancelar' : shared ? 'Usar otra' : hasKey ? 'Cambiar' : 'Añadir', () => toggleKey(tts), { k: `addkey:${tts}`, aria: hasKey ? `Cambiar la clave de ${T}` : `Añadir una clave de ${T}` }),
             hasKey && !shared && ui.key !== tts ? armed('Eliminar', 'Confirmar', `${tts}key-remove`, `${tts}key_remove`, `Eliminar la clave de ${T}`) : null)),
-        tts === 'supertonic' ? null : keyForm(tts, T, (key) => send({ type: `panel_${tts}key`, key }))),
+        LOCAL_TTS.has(tts) ? null : keyForm(tts, T, (key) => send({ type: `panel_${tts}key`, key }))),
     ];
   }
   // Which mic I listen on (from #59, by overspend1): automatic (the system's default, or on a Mac the built-in mic while
