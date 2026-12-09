@@ -1,0 +1,53 @@
+# Optimización de payload: prompt y herramientas
+
+Reducir los bytes que viajan en cada turno para bajar el tiempo hasta el primer token.
+Medido en la app real (`turn_metrics` en `Jarvis/Data/logs`), no estimado.
+
+## Specs
+
+S1. El prefijo fijo de cada turno (prompt de sistema + herramientas) medía, antes de este trabajo:
+`sistema 19.771 B · herramientas 33.563 B (25 tools)`. `cacheRead` fue 15.360 y 24.192 en dos turnos
+consecutivos, así que ese prefijo se reenvía entero cada turno y domina el tiempo hasta el primer token
+(`front_first_token` 2.108 ms y 1.995 ms).
+
+S2. `draw` sola pesa **18.057 B = 69 % del payload de un turno hablado** (26.197 B con 15 herramientas):
+descripción 7.481 B + esquema JSON 10.473 B. Las otras 14 herramientas juntas pesan 8.140 B.
+
+S3. El esquema de `draw` son 9.712 B de unión de variantes de `marks` y **no contiene ni un campo
+`description`**: todo su peso es estructura. Su poda exige cambiar la validación, así que no entra aquí.
+
+S4. Se optimiza prosa, no estructura: descripciones de herramientas y prompt de sistema. La validación
+del esquema no se toca en este trabajo.
+
+S5. Ninguna capacidad puede perderse. Toda palabra clave que hoy aparece en una descripción (nombre de
+marca, tipo de tarjeta, valor de `tone`, acción, límite) debe seguir apareciendo después.
+
+S6. El resultado se mide con `measure-payload.mjs` antes y después, y las dos cifras se reportan.
+
+## Tasks
+
+- T1 · S2, S4, S5 · inline · comprimir la descripción de `draw` de 7.481 B a ≤ 4.500 B sin perder ninguna palabra clave.
+- T2 · S2, S4, S5 · inline · comprimir `remember_commitment` (1.361 B) y las descripciones de más de 400 B.
+- T3 · S1, S4 · inline · comprimir el prompt de sistema (19.771 B) sin perder ninguna instrucción de comportamiento.
+- T4 · S6 · inline · medir antes/después y pasar la suite completa.
+
+## Log
+
+L1. «Ahora falta sacarle la maxima velocidad al modelo optimizando lo que mas se pueda los prompts y payloads de herramientas.»
+
+L2. Verificación de T3: se capturó la petición HTTP del primer turno del sidecar real en Windows con perfil temporal, modo clásico, respuestas de texto, apariencia predeterminada, sin `hands`, segundo cerebro ni apéndice. El proveedor local de prueba (`custom-medicion/m`) recibió 24 herramientas. No se usó el perfil personal de Lucy ni se midió la latencia del modelo.
+
+| Componente del mensaje de sistema capturado | Bytes UTF-8 |
+| --- | ---: |
+| `stablePrompt()` | 15.366 |
+| Salto de línea + `RESPONSE_LANGUAGE` | 1 + 134 |
+| `secondBrainBlock` / `appendixBlock` | 0 / 0 |
+| **`system()` completo** | **15.501** |
+
+Se separó el bloque estable por el sufijo literal de idioma de `showcase/tauri/sidecar/lite.mjs:4`, según el ensamblaje de `showcase/tauri/sidecar/sidekick.mjs:966`. La longitud del mensaje recibido coincidió con `turn_metrics`: **15.487 unidades UTF-16**, no bytes. A 3,6 B/token, el bloque estable son unos 4.268 tokens y el sistema completo, unos 4.306. El bloque estable queda 1.451 B por debajo de la referencia de 16.817 B y 7.032 B por debajo de la medición anterior de 22.398 B. No consta que los perfiles históricos fueran idénticos; esas diferencias no aíslan el efecto de editar la prosa.
+
+L3. T1 tiene un objetivo independiente: la descripción de `draw` quedó en 4.770 B en el [catálogo verificado](../../docs/prompts-herramientas.md#herramientas-por-tamaño), 270 B por encima del límite de 4.500 B. Los 10.473 B del esquema no cuentan para ese límite.
+
+L4. «continua con draw». T1 cumple el límite: la descripción de Windows pasó de 4.770 a 4.372 B UTF-8 (−398 B). Con el aviso adicional de Wayland son 4.493 B. El esquema JSON compacto conserva sus 10.473 B y su SHA-256 `a2269361c85c48b5686ca3471994679b482961feeff44ce71bfd893e37deaa57`. En el catálogo del escritorio, el turno con dibujo pasó de 30.537 a 30.139 B; el turno sin dibujo sigue en 15.207 B. Por separado, `node measure-payload.mjs` mide en su subconjunto 23.158 → 22.760 unidades UTF-16 con dibujo y 7.832 → 7.832 sin él.
+
+Verificación final en Windows: pasaron los 122 archivos de prueba del sidecar ejecutados (0 fallos, código de salida 0). Solo se excluyó `safety.test.mjs`, según la regla del proyecto para Windows.
