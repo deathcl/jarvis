@@ -1,5 +1,6 @@
-// El payload de un turno hablado: las 15 herramientas que viajan cada vez pesan menos bytes y siguen
-// diciendo lo mismo. Ninguna palabra clave puede desaparecer al comprimir la prosa.
+// El payload de un turno: las 14 herramientas que viajan cada vez pesan menos bytes y siguen diciendo lo mismo.
+// Ninguna palabra clave puede desaparecer al comprimir la prosa, y draw —que ya no viaja salvo que se pida— sigue
+// cabiendo en su presupuesto para cuando se pide.
 // Run: node test/toolpayload.test.mjs
 import assert from 'node:assert/strict';
 import { z } from 'zod';
@@ -15,13 +16,16 @@ const wire = (t) => {
   return JSON.stringify({ name: t.name, description: String(t.description ?? ''), input_schema: schema }).length;
 };
 
-// Las herramientas de un turno normal ("hola lucy, cuéntame algo"): las mismas 15 de siempre, draw incluida.
+// Las herramientas de un turno normal ("hola lucy, cuéntame algo"): las 14 de siempre. draw no está porque solo
+// viaja cuando el mensaje la pide: sola era el 50 % del catálogo y se pagaba en cada frase.
 const names = filterTools(tools, 'hola lucy, cuéntame algo').map((t) => t.name).sort();
 assert.deepEqual(names, [
-  'draw', 'forget_fact', 'list_commitments', 'list_files', 'open', 'read_file', 'remember_commitment',
+  'forget_fact', 'list_commitments', 'list_files', 'open', 'read_file', 'remember_commitment',
   'search_files', 'see_photo', 'show_list', 'snooze_reminder', 'take_screenshot', 'update_commitment',
   'web_fetch', 'web_search',
-], 'the spoken turn still ships these tools');
+], 'the turn still ships these tools');
+assert.deepEqual(filterTools(tools, 'dibújame un diagrama del motor').map((t) => t.name).sort(),
+  [...names, 'draw'].sort(), 'y draw entra cuando se pide');
 
 // Las palabras clave de cada descripción, sacadas del texto anterior a la compresión: nombres de marca,
 // tipos de tarjeta, valores de tone, acciones, opciones y sus valores. Si una desaparece, se perdió capacidad.
@@ -74,14 +78,15 @@ for (const text of ['\\frac{a}{b}, \\sqrt{x}', 'no \\begin, & or \\\\ line break
   assert.ok(desc('draw').includes(text), `draw still explains "${text.slice(0, 40)}"`);
 }
 
-// El presupuesto: 23.500 B para el turno entero, 5.000 B para cualquier descripción y 4.900 B para draw, que sola
-// era el 69 % del payload. El tope de draw es aparte para que no se coma el margen de las demás.
+// El presupuesto: 23.500 B para el turno entero, 5.000 B para cualquier descripción y 4.500 B UTF-8 para draw. El tope de
+// draw es aparte porque su esquema anidado es el doble de su descripción y no debe comerse el margen de las demás.
 const total = names.reduce((n, name) => n + wire(by[name]), 0);
 assert.ok(total <= 23_500, `the spoken turn stays under 23.500 B (${total})`);
 for (const name of names) {
   assert.ok(desc(name).length <= 5_000, `${name}: its description stays under 5.000 B (${desc(name).length})`);
 }
-assert.ok(desc('draw').length <= 4_900, `draw: its description stays under 4.900 B (${desc('draw').length})`);
+const drawBytes = Buffer.byteLength(desc('draw'), 'utf8');
+assert.ok(drawBytes <= 4_500, `draw: description exceeds 4,500 UTF-8 bytes (${drawBytes})`);
 
 const schemaBytes = (t) => { let s = {}; try { s = z.toJSONSchema(t.parameters, { io: 'input' }); } catch { s = {}; } return JSON.stringify(s).length; };
-console.log(`tool payload ok: ${names.length} tools · ${total} B · draw ${wire(by.draw)} B (desc ${desc('draw').length} · schema ${schemaBytes(by.draw)})`);
+console.log(`tool payload ok: ${names.length} tools · ${total} B · draw ${wire(by.draw)} B (desc ${drawBytes} B UTF-8 · schema ${schemaBytes(by.draw)})`);

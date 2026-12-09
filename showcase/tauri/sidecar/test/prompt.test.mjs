@@ -16,7 +16,7 @@ assert.match(side, /remember_commitment[^\n]*shows their reminders list on scree
 assert.ok(!/already show on their reminders list by themselves/.test(tools), 'the draw tool does not say it again');
 // Regression: every web search opened the card, because web answers always came as points plus sources. A quick fact
 // is just said; the card is only for answers that break down into points.
-assert.match(side, /An answer from the web is said like any other: a quick fact[^\n]*no points and no sources\. Only when the answer is genuinely a list/, 'web answers are spoken unless they are a list');
+assert.match(side, /A quick fact \(a score, a date, the weather, who someone is\), from the web or not, is just your sentences, no points and no sources\. Only when the answer is genuinely a list/, 'web answers are spoken unless they are a list');
 // Regression: the bubble style still sent every web search or fetched page to the card with points and sources, so
 // the same quick fact was a bubble when spoken and a card when typed.
 const textStyle = side.slice(side.indexOf('const TEXT_STYLE = `'), side.indexOf('`;', side.indexOf('const TEXT_STYLE = `')));
@@ -38,7 +38,7 @@ const webCase = host.slice(host.indexOf("if (e.anim.tool === 'web')"), host.inde
 assert.ok(webCase && !/panel\(\)\?\.open/.test(webCase), 'a web lookup does not open the card by itself');
 // Regression: "how are you? draw something" drew first and said "I'm doing great" only after it, and the drawing's
 // silent write held up the first words. The prompt asks for a short line before draw.
-assert.match(side, /Before you call draw, write one short line first: the answer to anything they said or asked besides the drawing/, 'a line comes before the drawing');
+assert.match(side, /Before you call draw, write one short line first: the answer to anything else they said or asked/, 'a line comes before the drawing');
 // Knowing when to draw: the prompt picks a card by the kind of question, and says what stays plain speech.
 const show = side.split('\n').find((l) => l.startsWith("Show, don't just tell."));
 for (const [ask, card] of [['How something works or happens', /a model with moving parts for a physical thing[^.]*; a flow for a process/], ['Comparing two or more things', /table/], ['How many, how much', /bars \(graph for a curve/], ['Where a place is', /map/], ['When, in what order', /timeline/],
@@ -54,7 +54,9 @@ assert.ok(!/an explanation, advice\) is spoken, not put on screen/.test(side), '
 assert.match(side, /An explanation is spoken too, in a few sentences, with a drawing beside it when a picture carries it/, 'spoken replies explain out loud and draw');
 // Regression: "how tall are the five tallest mountains" came back as "- " points two runs in three, because the
 // reply style's list card won over the drawing. Both styles now send those answers to draw.
-assert.equal(side.split('Amounts, a comparison, a place, dates, a process and maths are drawn, not listed: for those use draw').length, 3, 'the bubble style and the voice style both hand lists that draw better to draw');
+const voiceStyle = side.slice(side.indexOf('const VOICE_STYLE = `'), side.indexOf('`;', side.indexOf('const VOICE_STYLE = `')));
+assert.match(textStyle, /Amounts, a comparison, a place, dates, a process and maths are drawn, not listed: for those use draw/, 'the bubble style hands lists that draw better to draw');
+assert.match(voiceStyle, /Amounts, comparisons, places, dates, processes, maths and app walkthroughs are drawn, not listed \(see "Show, don't just tell"\): write no "- " lines for them\./, 'the voice style hands lists that draw better to draw');
 // Regression: counting out-of-stock items over three pages, the reply led with "4" and then named five, because the
 // number was written before anything was counted. Per-page counts as it goes keep the total right.
 assert.match(side, /A count or total gathered over several pages, files or results: note each one's count in a few words as you go[^\n]*check the total you lead with against the items you then name\./, 'totals are tallied before they are stated');
@@ -118,7 +120,8 @@ assert.match(side, /- Connections \(connection_tools shows a server's tools, use
 assert.match(side, /A skill is installed with install_skill, never add_connection\./, 'a skill is not a connection');
 assert.match(tools, /Given only a name \("the frontend-design skill"\), search the web for it/, 'install_skill says how to find one by name');
 // A how-to in an app on screen is drawn, never listed, in both reply styles (it used to be both "steps" and "drawn").
-assert.equal(side.split('so are the steps of a how-to in an app on their screen (a walkthrough)').length, 3, 'both styles');
+assert.match(textStyle, /so are the steps of a how-to in an app on their screen \(a walkthrough\)/, 'bubble style draws app walkthroughs');
+assert.match(voiceStyle, /maths and app walkthroughs are drawn, not listed/, 'voice style draws app walkthroughs');
 // The body tags' moments are named once, not again under Personality.
 assert.ok(!/get playfully upset when they're procrastinating/.test(side), 'personality no longer repeats the body tags');
 console.log('prompt (install_skill) tests: passed');
