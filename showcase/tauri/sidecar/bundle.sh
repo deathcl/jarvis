@@ -25,6 +25,8 @@ WEB_EXT=(--external:@mozilla/readability --external:turndown --external:turndown
   --log-level=warning
 # The sign-in pages GG Coder's libraries show in the browser say Jarvis (rebrand.mjs); fails if their words moved.
 node rebrand.mjs dist/sidekick.mjs dist/agentrun.mjs
+# Private stdio ACP worker: resolves the explicitly configured external Pi SDK at runtime.
+cp pi-acp-worker.mjs dist/
 # The readers and their dependencies, laid out as npm installed them (a nested copy travels with its parent).
 # One that's missing only costs web_fetch its Markdown: it falls back to plain text.
 node - linkedom @mozilla/readability turndown turndown-plugin-gfm unpdf onnxruntime-node phonon-tts <<'EOF'
