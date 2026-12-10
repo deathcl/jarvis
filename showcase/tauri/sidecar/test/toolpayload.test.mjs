@@ -3,6 +3,8 @@
 // cabiendo en su presupuesto para cuando se pide.
 // Run: node test/toolpayload.test.mjs
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { createTools } from '../tools.mjs';
 import { filterTools } from '../voicegroups.mjs';
@@ -13,7 +15,7 @@ const desc = (n) => String(by[n].description ?? '');
 const wire = (t) => {
   let schema = {};
   try { schema = z.toJSONSchema(t.parameters, { io: 'input' }); } catch { schema = {}; }
-  return JSON.stringify({ name: t.name, description: String(t.description ?? ''), input_schema: schema }).length;
+  return Buffer.byteLength(JSON.stringify({ name: t.name, description: String(t.description ?? ''), input_schema: schema }));
 };
 
 // Las herramientas de un turno normal ("hola lucy, cuéntame algo"): las 14 de siempre. draw no está porque solo
@@ -83,10 +85,19 @@ for (const text of ['\\frac{a}{b}, \\sqrt{x}', 'no \\begin, & or \\\\ line break
 const total = names.reduce((n, name) => n + wire(by[name]), 0);
 assert.ok(total <= 23_500, `the spoken turn stays under 23.500 B (${total})`);
 for (const name of names) {
-  assert.ok(desc(name).length <= 5_000, `${name}: its description stays under 5.000 B (${desc(name).length})`);
+  const bytes = Buffer.byteLength(desc(name));
+  assert.ok(bytes <= 5_000, `${name}: its description stays under 5.000 B (${bytes})`);
 }
 const drawBytes = Buffer.byteLength(desc('draw'), 'utf8');
 assert.ok(drawBytes <= 4_500, `draw: description exceeds 4,500 UTF-8 bytes (${drawBytes})`);
 
-const schemaBytes = (t) => { let s = {}; try { s = z.toJSONSchema(t.parameters, { io: 'input' }); } catch { s = {}; } return JSON.stringify(s).length; };
+const schemaBytes = (t) => { let s = {}; try { s = z.toJSONSchema(t.parameters, { io: 'input' }); } catch { s = {}; } return Buffer.byteLength(JSON.stringify(s)); };
+const meter = fileURLToPath(new URL('../measure-payload.mjs', import.meta.url));
+const report = execFileSync(process.execPath, [meter], { encoding: 'utf8' }).split(/\r?\n/);
+const drawTotal = wire(by.draw);
+const fmt = (bytes) => bytes.toLocaleString('en');
+assert.ok(report.includes(`draw sola: ${fmt(drawTotal)} B (desc ${fmt(drawBytes)} · schema ${fmt(schemaBytes(by.draw))})`), 'draw sizes must be UTF-8 bytes');
+assert.ok(report.includes(`las otras ${names.length}: ${fmt(total)} B`), 'the subtotal includes every other tool in the drawing turn');
+assert.ok(report.includes(`turno hablado pidiendo dibujo: ${names.length + 1} herramientas · ${fmt(total + drawTotal)} B`), 'the two subtotals must add up to the drawing turn');
+
 console.log(`tool payload ok: ${names.length} tools · ${total} B · draw ${wire(by.draw)} B (desc ${drawBytes} B UTF-8 · schema ${schemaBytes(by.draw)})`);

@@ -1,5 +1,5 @@
-// Atribución exacta de bytes del payload de un turno de voz: qué herramientas viajan y cuánto pesa cada una.
-// Reproduce las condiciones de sidekick.mjs (focus, jobs, skills, allowActions) y el filtro de voicegroups.mjs.
+// Suma los bytes UTF-8 de las definiciones JSON compactas del subconjunto creado aquí.
+// Usa el filtro de producción. Los tokens son estimaciones a 3,6 bytes por token.
 import { z } from 'zod';
 import { createTools } from './tools.mjs';
 import { filterTools } from './voicegroups.mjs';
@@ -21,9 +21,9 @@ const wire = (t) => {
   try { schema = z.toJSONSchema(t.parameters, { io: 'input' }); } catch { schema = {}; }
   return {
     name: t.name,
-    description: description.length,
-    schema: JSON.stringify(schema).length,
-    total: JSON.stringify({ name: t.name, description, input_schema: schema }).length,
+    description: Buffer.byteLength(description),
+    schema: Buffer.byteLength(JSON.stringify(schema)),
+    total: Buffer.byteLength(JSON.stringify({ name: t.name, description, input_schema: schema })),
   };
 };
 
@@ -37,7 +37,7 @@ const row = (sent) => all.filter((r) => sent.has(r.name)).sort((a, b) => b.total
 const sent = spoken(said);
 const turn = row(sent);
 
-// El chat escrito y el turno hablado no envían lo mismo: hablando, el dibujo solo viaja si se pide.
+// Compara los turnos sin dibujo con un turno hablado que sí lo pide.
 const written = row(spoken(said));
 const voiced = row(spoken(said, { voice: true }));
 const drawing = row(spoken('dibújame un diagrama del motor', { voice: true }));
@@ -57,4 +57,5 @@ console.log(`\nfuera del turno escrito: ${all.filter((r) => !sent.has(r.name)).m
 
 const draw = all.find((r) => r.name === 'draw');
 console.log(`\ndraw sola: ${draw.total.toLocaleString('en')} B (desc ${draw.description.toLocaleString('en')} · schema ${draw.schema.toLocaleString('en')})`);
-console.log(`las otras ${turn.length - 1}: ${(totalTurn - draw.total).toLocaleString('en')} B`);
+const others = drawing.filter((r) => r.name !== 'draw');
+console.log(`las otras ${others.length}: ${sum(others, 'total').toLocaleString('en')} B`);
