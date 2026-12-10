@@ -51,3 +51,24 @@ L3. T1 tiene un objetivo independiente: la descripción de `draw` quedó en 4.77
 L4. «continua con draw». T1 cumple el límite: la descripción de Windows pasó de 4.770 a 4.372 B UTF-8 (−398 B). Con el aviso adicional de Wayland son 4.493 B. El esquema JSON compacto conserva sus 10.473 B y su SHA-256 `a2269361c85c48b5686ca3471994679b482961feeff44ce71bfd893e37deaa57`. En el catálogo del escritorio, el turno con dibujo pasó de 30.537 a 30.139 B; el turno sin dibujo sigue en 15.207 B. Por separado, `node measure-payload.mjs` mide en su subconjunto 23.158 → 22.760 unidades UTF-16 con dibujo y 7.832 → 7.832 sin él.
 
 Verificación final en Windows: pasaron los 122 archivos de prueba del sidecar ejecutados (0 fallos, código de salida 0). Solo se excluyó `safety.test.mjs`, según la regla del proyecto para Windows.
+
+L5. «1 y luego 2». El arreglo del medidor (`39c412a`) conserva las cifras históricas de L4, pero corrige la unidad y el subtotal: el subconjunto con dibujo mide **22.766 B UTF-8 = 14.932 de `draw` + 7.834 de las otras 14 herramientas**. No es el cuerpo completo de una petición.
+
+L6. A/B en Windows con la petición escrita «dibújame un diagrama del motor». A usa la descripción anterior a `0919244`; B, la recortada. Mismo modelo (`deepseek-flash`), esfuerzo `low`, hora mostrada al modelo, perfil sintético vacío y 25 herramientas. Se comprobó la primera petición serializada de cada variante sin red antes de hacer inferencia. Al retirar solo `draw.description` los cuerpos dieron el mismo SHA-256 (`dc7bea8b16295d7ee2e0759147eff9a99a5e52028702401c089b21e0eae67261`). La descripción pasó de 4.770 a 4.372 B UTF-8; el **cuerpo completo inicial, de 46.833 a 46.435 B UTF-8**: 398 B menos (0,85 %). No es una medición del tráfico total del turno.
+
+| Turno | Variante | `front_first_token` (ms) | Primer evento entre texto y herramienta | Primera petición: `in` / `cacheRead` (tokens) | Segmentos de dibujo emitidos |
+| ---: | :---: | ---: | --- | ---: | ---: |
+| 1 | A | 10.400 | `draw` | 169 / 13.440 | 1 |
+| 2 | B | 4.633 | texto | 209 / 13.312 | 1 |
+| 3 | B | 2.721 | texto | 209 / 13.312 | 1 |
+| 4 | A | 5.745 | texto | 169 / 13.440 | 2 |
+| 5 | A | 3.361 | texto | 169 / 13.440 | 2 |
+| 6 | B | 2.738 | texto | 209 / 13.312 | 1 |
+
+La mediana de los tres turnos por variante fue **5.745 ms en A y 2.738 ms en B**. Solo entre los turnos que dieron texto primero: **4.553 ms en A (n=2) y 2.738 ms en B (n=3)**. En el primer turno A hubo dos llamadas a `draw` antes del primer texto. `front_first_token` mide desde el inicio del turno hasta el primer texto, no hasta el primer byte HTTP. Todas las primeras peticiones tuvieron caché caliente y `cacheWrite=0`, pero no el mismo número de tokens en caché. Con tan pocas muestras y recorridos distintos, la mediana menor de B no demuestra que ahorrar 398 B causara la mejora.
+
+Los seis turnos emitieron al menos un diagrama del motor, según sus eventos `draw`; dos turnos A emitieron además un diagrama de flujo. En el último B, «Motor de cuatro tiempos · un cilindro» contiene cilindro, bujía, pistón, biela y cigüeñal. Los acuses del ensayo de latencia fueron simulados: estos eventos prueban lo que el sidecar envió al visor, no lo que apareció en la ventana nativa.
+
+**Comprobación visual independiente.** Se reprodujo el evento del turno 6, sin editarlo ni volver a consultar al modelo, en `Jarvis.ink.play()` de `showcase/desktop.html`. En la pestaña se vio el motor con las etiquetas «Cilindro», «Biela» y «Cigüeñal»; el propio visor emitió `draw_started` y `draw_done`. Esto verifica el renderizado web de esa respuesta, no el recorrido completo por la ventana Tauri. La superposición de Windows está excluida de capturas por diseño y no había un escritorio de pruebas disponible para observarla directamente. No se capturó el escritorio personal.
+
+Al iniciar este entregable, la rama acumulaba 85 commits desde `origin/main` y 16.015 líneas de cambios sin archivos de bloqueo (13.271 inserciones + 2.744 eliminaciones). El arreglo del medidor y los resultados del ensayo quedan en commits separados.
